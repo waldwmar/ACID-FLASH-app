@@ -1,0 +1,21 @@
+name: Import ACID FLASH
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Unzip and commit
+        run: |
+          unzip -o ACID-FLASH-app-full.zip
+          rm -f ACID-FLASH-app-full.zip .github/workflows/import-acid-flash.yml
+          git config user.name "waldwmar"
+          git config user.email "waldwmar@users.noreply.github.com"
+          git add -A
+          git commit -m "Import ACID FLASH v0.55.0 with P1 fixes, GPL-3.0 license and fixed CI"
+          git push origin main

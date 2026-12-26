@@ -1,3 +1,6 @@
 # Bundled tool binaries must never be line-ending converted:
 # CI verifies their SHA-256 against tools/tools-manifest.json.
 tools/** -text
+
+# Bundled UAD-NG catalog: hash in meta must match checked-out bytes.
+ACID-Flash/src/core/data/** -text

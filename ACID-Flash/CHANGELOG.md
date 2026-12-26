@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Přidán průvodce instalací Android emulátoru na jedno kliknutí (stránka Android SDK & Emulátor): stáhne oficiální SDK Command-line Tools 22.0 z dl.google.com (pin verze + ověření SHA-256, bezpečné rozbalení do %LOCALAPPDATA%\ACIDFlash\android-sdk bez admin práv), přes sdkmanager nainstaluje platform-tools, emulátor a systémový image (výchozí API 37.0 google_apis x86_64), vytvoří AVD, spustí emulátor a počká na ADB. Licence SDK se přijímají jen po explicitním potvrzení; sdkmanager běží s přibalenou Javou, systémové JDK není potřeba.
+- Přidána integrace Genymotion Desktop přes gmtool: detekce instalace, seznam virtuálních zařízení, start/stop (funguje i ve free Personal Use verzi) a připojení přes adb connect. Genymotion je proprietární, nepřibaluje se; vytváření zařízení přes CLI je placené a nenabízí se.
+
 ## 0.57.0
 - Vrácen Android Service Audit z verze 0.47.0, ztracený při rekonstrukci zdroje 0.47.1: read-only BusyBox audit (hledání binárky v PATH i přes `su`, verze, applety) a Device Policy audit (Device Owner / Profile Owner / policy controller z `dumpsys device_policy`) v záložce Správa zařízení → BusyBox / Správa politik. Jen diagnostika na vybraném sériovém čísle; nic se neinstaluje, nemění zásady a FRP se neobchází ani nepotvrzuje.
 - Do CHANGELOGu vrácena historie verzí 0.7.0–0.48.0 z archivu 0.48.0, srovnaná sestupně a bez duplicit (sjednoceny i duplicitní záznamy 0.55.0, 0.43.0 a 0.39.0).

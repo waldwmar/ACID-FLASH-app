@@ -13,6 +13,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.core import bundled_tools
+
 
 _SERIAL_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 _PACKAGE_RE = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
@@ -100,15 +102,24 @@ class APKCompatibilityAnalyzer:
                     candidate = version / name
                     if candidate.is_file():
                         return candidate.resolve()
+        bundled = bundled_tools.tool_path(stem)
+        if bundled:
+            return Path(bundled)
         found = shutil.which(stem)
         return Path(found).resolve() if found else None
 
     @staticmethod
     def _run(args: list[str], runner, timeout: int = 60):
         try:
+            env = None
+            java = bundled_tools.tool_path("java")
+            if java and not os.environ.get("JAVA_HOME"):
+                # apksigner.bat locates Java through JAVA_HOME.
+                env = {**os.environ, "JAVA_HOME": str(Path(java).resolve().parents[1])}
             return runner(
                 args, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                timeout=timeout, env=env,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except subprocess.TimeoutExpired as exc:
             raise APKCompatibilityError(f"Příkaz překročil časový limit {timeout} s: {Path(args[0]).name}") from exc
@@ -119,6 +130,9 @@ class APKCompatibilityAnalyzer:
         path = Path(self.adb_path).expanduser() if self.adb_path else None
         if path and path.is_file():
             return str(path.resolve())
+        bundled = bundled_tools.tool_path("adb")
+        if bundled:
+            return bundled
         found = shutil.which("adb")
         if found:
             return str(Path(found).resolve())

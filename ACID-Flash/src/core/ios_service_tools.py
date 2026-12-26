@@ -17,6 +17,7 @@ from pathlib import Path, PurePosixPath
 from typing import Callable
 
 from src.core.ios_device_diagnostics import IOSDeviceDiagnostics
+from src.core import bundled_tools
 
 
 class IOSServiceToolsError(RuntimeError):
@@ -52,7 +53,7 @@ class IOSServiceTools:
                 candidate = root / filename
                 if candidate.is_file():
                     return str(candidate.resolve())
-        return shutil.which(name) or shutil.which(f"{name}.exe")
+        return bundled_tools.tool_path(name) or shutil.which(name) or shutil.which(f"{name}.exe")
 
     def available_tools(self) -> dict[str, bool]:
         return {name: bool(self._tool(name)) for name in self.TOOL_NAMES}

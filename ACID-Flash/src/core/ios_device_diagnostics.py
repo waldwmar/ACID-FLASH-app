@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from src.core import bundled_tools
 from typing import Callable
 
 
@@ -46,7 +47,7 @@ class IOSDeviceDiagnostics:
                 candidate = root / filename
                 if candidate.is_file():
                     return str(candidate.resolve())
-        return shutil.which(name) or shutil.which(f"{name}.exe")
+        return bundled_tools.tool_path(name) or shutil.which(name) or shutil.which(f"{name}.exe")
 
     def available_tools(self) -> dict[str, bool]:
         return {name: bool(self._tool(name)) for name in ("idevice_id", "ideviceinfo", "irecovery")}

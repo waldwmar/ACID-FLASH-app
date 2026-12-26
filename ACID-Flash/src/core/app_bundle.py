@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import zipfile
 from pathlib import Path
+from src.core import bundled_tools
 
 
 _SERIAL_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
@@ -35,6 +36,9 @@ class AppBundleManager:
         path = Path(self.java_path).expanduser() if self.java_path else None
         if path and path.is_file():
             return str(path.resolve())
+        bundled = bundled_tools.tool_path("java")
+        if bundled:
+            return bundled
         found = shutil.which("java")
         if found:
             return str(Path(found).resolve())

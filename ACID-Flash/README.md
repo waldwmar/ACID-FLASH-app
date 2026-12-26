@@ -1,5 +1,9 @@
 # ACID FLASH
 
+## Version 0.58.0 - Emulator Setup Wizard and Genymotion
+
+One-click emulator installation: ACID FLASH downloads the official Android Command-line Tools from Google (pinned build, SHA-256 verified), installs the emulator and a system image with sdkmanager using the bundled JRE, creates an AVD and boots it over ADB — no Android Studio or JDK required, licenses confirmed explicitly in the wizard. Genymotion Desktop integration detects an existing installation, lists virtual devices via gmtool, starts/stops them and connects over ADB; Personal Use is free with a Genymotion account (proprietary, not bundled).
+
 ## Version 0.57.0 - Restored Service Audit
 
 The BusyBox / Device Policy audit lost in 0.47.1 is back: a read-only, serial-scoped tab in Device Management that detects BusyBox (including via `su`), lists its applets, and parses Device Owner / Profile Owner state from `dumpsys device_policy`. Diagnostics only, no policy or FRP bypass. The changelog history back to 0.7.0 was also restored.

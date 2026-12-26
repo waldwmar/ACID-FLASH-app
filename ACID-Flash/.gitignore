@@ -1,0 +1,29 @@
+# Python / build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.spec
+
+# Secrets and credentials - never commit these
+.env
+.env.*
+!.env.example
+*service-account*.json
+*service_account*.json
+credentials*.json
+client_secret*.json
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local application data and logs
+*.log
+ACIDFlash/
+ServiceCenter/
+settings.json

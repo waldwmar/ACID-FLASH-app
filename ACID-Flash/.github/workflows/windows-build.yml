@@ -87,8 +87,9 @@ jobs:
         shell: pwsh
         run: |
           Set-Location ACID-Flash
-          python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 main.py
+          python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 --add-data "src/core/data;src/core/data" main.py
           if (-not (Test-Path "dist/ACID-Flash/ACID-Flash.exe")) { throw "PyInstaller did not create ACID-Flash.exe" }
+          if (-not (Test-Path "dist/ACID-Flash/_internal/src/core/data/uad_lists.json")) { throw "Bundled UAD-NG catalog missing from dist" }
 
       - name: Stage bundled external tools
         shell: pwsh

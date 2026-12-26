@@ -55,3 +55,40 @@ The existing APK Manager continues to support split APK sets, XAPK and bundletoo
 - [Start the emulator from the command line](https://developer.android.com/studio/run/emulator-commandline)
 - [Emulator hardware acceleration](https://developer.android.com/studio/run/emulator-acceleration)
 - [Android 17 API level 37](https://developer.android.com/about/versions/17/behavior-changes-all)
+
+## One-click emulator setup (no SDK yet)
+
+**Android SDK & Emulátor → Nainstalovat emulátor na jedno kliknutí** bootstraps
+everything for users without an Android SDK:
+
+1. Downloads Google's official SDK Command-line Tools (pinned build
+   15859902 / 22.0, ~156 MB) from `dl.google.com`, verifies size and
+   SHA-256, safely extracts it and installs it as `cmdline-tools/latest`
+   under `%LOCALAPPDATA%\ACIDFlash\android-sdk` (or the SDK root already
+   selected on the page). No admin rights are needed.
+2. Installs `platform-tools`, `emulator`, the selected
+   `platforms;android-<api>` and `system-images;android-<api>;<variant>;x86_64`
+   packages through `sdkmanager`. The default is API 37.0 (Android 17),
+   `google_apis`, x86_64. SDK licences are accepted only after the operator
+   confirms them in the wizard dialog; the total download can exceed 1 GB.
+3. Creates the AVD (default `ACID-Android-37`, Pixel 6 profile), starts the
+   emulator and waits until ADB reports `sys.boot_completed=1`, then the
+   device appears in the normal ADB target lists.
+
+`sdkmanager`/`avdmanager` run with the bundled Temurin JRE (`JAVA_HOME`), so
+no system JDK is required. CPU virtualization / Windows Hypervisor Platform
+is still required for acceptable performance.
+
+## Genymotion Desktop (optional, proprietary)
+
+The **Genymotion Desktop** section on the same page drives a user-installed
+Genymotion through `gmtool` (auto-detected in
+`C:\Program Files\Genymobile\Genymotion\gmtool.exe`, or a manually selected
+path). It lists virtual devices (`gmtool --format json admin list`), starts
+and stops them (`admin start/stop` — available in the free Personal Use
+licence) and connects running devices with plain `adb connect <adb_serial>`
+instead of the paid `gmtool device adbconnect`. Creating devices from the
+CLI is a paid Genymotion feature and is not offered; create devices in the
+Genymotion GUI. Genymotion is proprietary, Personal Use is free after
+creating an account for personal use only, and it is not bundled with
+ACID FLASH.

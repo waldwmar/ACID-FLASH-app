@@ -42,7 +42,11 @@ def verify(manifest: dict) -> list[str]:
         if not path.is_file():
             problems.append(f"missing: tools/{relative}")
         elif sha256(path) != expected:
-            problems.append(f"sha256 mismatch: tools/{relative}")
+            # Tolerate CRLF conversion of text files (e.g. checkouts made
+            # before .gitattributes landed): compare LF-normalized bytes.
+            normalized = path.read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(normalized).hexdigest() != expected:
+                problems.append(f"sha256 mismatch: tools/{relative}")
     return problems
 
 

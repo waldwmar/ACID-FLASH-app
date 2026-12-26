@@ -1,0 +1,99 @@
+name: ACID FLASH Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (without leading v)"
+        required: true
+        default: "0.55.0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ACID-Flash/requirements.txt
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r ACID-Flash/requirements.txt pyinstaller
+
+      - name: Run unit tests
+        shell: pwsh
+        run: |
+          Set-Location ACID-Flash
+          python -m unittest discover -s tests
+
+      - name: Build portable Windows application
+        shell: pwsh
+        run: |
+          Set-Location ACID-Flash
+          python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 main.py
+          if (-not (Test-Path "dist/ACID-Flash/ACID-Flash.exe")) { throw "PyInstaller did not create ACID-Flash.exe" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          Set-Location ACID-Flash
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "installer/ACIDFlash.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package release assets
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          Set-Location ACID-Flash/dist
+          Compress-Archive -Path "ACID-Flash" -DestinationPath "ACID-FLASH-Portable-$env:VERSION-x64.zip" -Force
+          $assets = @(
+            "ACID-FLASH-Setup-$env:VERSION-x64.exe",
+            "ACID-FLASH-Portable-$env:VERSION-x64.zip"
+          )
+          foreach ($asset in $assets) {
+            if (-not (Test-Path $asset)) { throw "Missing release asset: $asset" }
+          }
+          $lines = foreach ($asset in $assets) {
+            $hash = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $asset"
+          }
+          $lines | Set-Content "SHA256SUMS.txt" -Encoding ascii
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          Set-Location ACID-Flash/dist
+          gh release create "v$env:VERSION" `
+            "ACID-FLASH-Setup-$env:VERSION-x64.exe" `
+            "ACID-FLASH-Portable-$env:VERSION-x64.zip" `
+            "SHA256SUMS.txt" `
+            --repo $env:GITHUB_REPOSITORY `
+            --title "ACID FLASH v$env:VERSION" `
+            --notes-file "../../.github/release-notes-$env:VERSION.md"

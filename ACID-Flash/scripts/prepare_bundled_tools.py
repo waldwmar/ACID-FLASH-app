@@ -71,6 +71,22 @@ def main() -> int:
         shutil.rmtree(DIST_TOOLS)
     shutil.copytree(TOOLS_DIR, DIST_TOOLS)
 
+    # Files over GitHub's 25 MB web-upload limit are stored as .partNN
+    # chunks; reassemble them and verify the whole-file hash.
+    for relative, info in sorted(manifest.get("split_files", {}).items()):
+        target = DIST_TOOLS / relative
+        with target.open("wb") as out:
+            for part in info["parts"]:
+                part_path = DIST_TOOLS / part
+                with part_path.open("rb") as stream:
+                    shutil.copyfileobj(stream, out)
+                part_path.unlink()
+        if sha256(target) != info["sha256"]:
+            print(f"Reassembled file hash mismatch: tools/{relative}",
+                  file=sys.stderr)
+            return 1
+        print(f"Reassembled tools/{relative} from {len(info['parts'])} parts")
+
     # The JRE ships as one archive in the repository; extract it in place
     # so tools/jre/bin/java.exe exists in the installer and portable ZIP.
     jre_dir = DIST_TOOLS / "jre"

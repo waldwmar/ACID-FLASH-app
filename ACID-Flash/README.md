@@ -1,5 +1,9 @@
 # ACID FLASH
 
+## Version 0.59.0 - Debloater Overhaul, Fully Offline
+
+The Android Debloater now ships the complete UAD-NG catalog (5,417 packages with descriptions, dependencies and risk levels) inside the app, so every debloater feature works offline; catalog updates stay optional and explicit. New: removed-packages list with one-click restore, selection import (including UAD-NG lists), automatic journal with undo of the last batch, disable-first workflow, package name/version/size columns, APK backup before removal, dynamic protection of the device's current launcher/dialer/SMS/browser/keyboard, saved presets with diff preview, and an expert root mode that truly deletes from /system (mandatory APK backup, typed confirmation, Magisk overlay fallback on read-only partitions).
+
 ## Version 0.58.0 - Emulator Setup Wizard and Genymotion
 
 One-click emulator installation: ACID FLASH downloads the official Android Command-line Tools from Google (pinned build, SHA-256 verified), installs the emulator and a system image with sdkmanager using the bundled JRE, creates an AVD and boots it over ADB — no Android Studio or JDK required, licenses confirmed explicitly in the wizard. Genymotion Desktop integration detects an existing installation, lists virtual devices via gmtool, starts/stops them and connects over ADB; Personal Use is free with a Genymotion account (proprietary, not bundled).

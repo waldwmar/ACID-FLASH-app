@@ -81,7 +81,10 @@ class DynamicPartitionEditorTests(unittest.TestCase):
             previous = sum(1 for call in self.runner.call_args_list if call.args[0][0] == str(self.lpdump))
             text = LPDUMP_BEFORE if previous == 1 else LPDUMP_AFTER
             return subprocess.CompletedProcess(command, 0, text, "")
-        staged = next(Path(item) for item in command if str(item).startswith(str(self.root / ".acid-lpadd-")) and Path(item).suffix == ".img")
+        # Match by file name only: on Windows the staged path may use the
+        # long form of the temp directory while self.root uses the short form.
+        staged = next(Path(item) for item in command
+                      if any(part.startswith(".acid-lpadd-") for part in Path(item).parts) and Path(item).suffix == ".img")
         staged.write_bytes(staged.read_bytes() + b"-edited")
         return subprocess.CompletedProcess(command, 0, "Done.", "")
 

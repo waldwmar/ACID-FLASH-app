@@ -48,7 +48,7 @@ class PerfettoRecorderTests(unittest.TestCase):
         self.assertEqual(command[:3], ["adb", "-s", "serial-1"])
         self.assertIn("--time", command)
         self.assertIn("10s", command)
-        self.assertEqual(result.output_path, target)
+        self.assertEqual(result.output_path, target.resolve())
         self.assertEqual(target.read_bytes(), b"trace-data")
         self.assertEqual(len(result.sha256), 64)
         self.assertTrue(any("pull" in argv for argv, _ in self.calls))

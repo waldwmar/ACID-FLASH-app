@@ -98,7 +98,7 @@ class DynamicPartitionComparatorTests(unittest.TestCase):
         self.second.write_bytes(b"second-super")
         self.runner = Mock()
         self.runner.side_effect = lambda command, **kwargs: subprocess.CompletedProcess(
-            command, 0, FIRST if Path(command[-1]) == self.first else SECOND, ""
+            command, 0, FIRST if Path(command[-1]).resolve() == self.first.resolve() else SECOND, ""
         )
         self.inspector = DynamicPartitionInspector(lpdump_path=str(self.lpdump), runner=self.runner)
         self.comparator = DynamicPartitionComparator(self.inspector)

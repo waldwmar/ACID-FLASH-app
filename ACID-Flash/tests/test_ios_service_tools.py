@@ -132,7 +132,7 @@ class IOSServiceToolsTests(unittest.TestCase):
             self.tools._runner = runner
             result = self.tools.screenshot(UDID, str(target))
             self.assertTrue(target.exists())
-            self.assertIn(str(target), result)
+            self.assertIn(str(target.resolve()), result)
 
     def test_screenshot_refuses_overwrite_without_explicit_flag(self):
         with tempfile.TemporaryDirectory() as td:

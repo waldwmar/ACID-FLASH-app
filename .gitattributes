@@ -1,0 +1,3 @@
+# Bundled tool binaries must never be line-ending converted:
+# CI verifies their SHA-256 against tools/tools-manifest.json.
+tools/** -text

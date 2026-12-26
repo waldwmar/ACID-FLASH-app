@@ -396,7 +396,8 @@ class DebloaterPackage1Tests(unittest.TestCase):
             self.assertTrue(sample.description)
             meta = json.loads((manager.bundled_catalog_path.with_name("uad_lists.meta.json"))
                               .read_text(encoding="utf-8"))
-            digest = hashlib.sha256(manager.bundled_catalog_path.read_bytes()).hexdigest()
+            # Normalize line endings: a Windows checkout may store CRLF.
+            digest = hashlib.sha256(manager.bundled_catalog_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
             self.assertEqual(meta["sha256"], digest)
             self.assertEqual(meta["entries"], info.entries)
 

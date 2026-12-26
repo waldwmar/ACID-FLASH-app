@@ -3,7 +3,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from src.core.apk_compatibility import APKCompatibilityAnalyzer, APKCompatibilityError
 
@@ -112,8 +112,11 @@ uses-feature: name='android.hardware.nfc' required='false'
 
     def test_missing_aapt_fails_with_sdk_guidance(self):
         analyzer = APKCompatibilityAnalyzer(str(self.adb), self.root / "missing", self.runner)
-        with self.assertRaisesRegex(APKCompatibilityError, "AAPT nebylo nalezeno"):
-            analyzer.analyze("SERIAL", self.apk)
+        # Bundled build-tools normally provide aapt; simulate their absence.
+        with patch("src.core.apk_compatibility.bundled_tools.tool_path", return_value=None), \
+                patch("src.core.apk_compatibility.shutil.which", return_value=None):
+            with self.assertRaisesRegex(APKCompatibilityError, "AAPT nebylo nalezeno"):
+                analyzer.analyze("SERIAL", self.apk)
 
     def test_parser_rejects_bad_package_metadata(self):
         with self.assertRaises(APKCompatibilityError):

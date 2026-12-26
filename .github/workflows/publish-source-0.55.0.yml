@@ -1,12 +1,6 @@
 name: Publish ACID FLASH v0.55.0 source release
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - ".github/workflows/publish-source-0.55.0.yml"
-      - "ACID-Flash/**"
-      - "release/0.55.0/**"
   workflow_dispatch:
 
 permissions:

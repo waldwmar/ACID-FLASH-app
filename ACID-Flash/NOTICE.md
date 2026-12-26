@@ -14,10 +14,15 @@ to those components, not to ACID FLASH as a whole.
 | google-auth | Apache-2.0 |
 | keyring | MIT |
 
-## Data fetched at runtime on explicit user request (not bundled)
+## Bundled data
 
-- **Universal Android Debloater Next Generation (UAD-NG)** package catalogue,
-  GPL-3.0. See `NOTICE-UAD-NG.md` for details and attribution.
+- **Universal Android Debloater Next Generation (UAD-NG)** package catalogue:
+  a complete snapshot of `uad_lists.json` is bundled at
+  `src/core/data/uad_lists.json` for full offline use (GPL-3.0). An updated
+  copy can be fetched on explicit user request. See `NOTICE-UAD-NG.md` for
+  details and attribution.
+
+## Data fetched at runtime on explicit user request (not bundled)
 - **LineageOS Device Wiki** device data, CC BY-SA 3.0. See
   `docs/DEVICE_DATABASE.md`.
 

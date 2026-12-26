@@ -27,9 +27,27 @@ to those components, not to ACID FLASH as a whole.
   the owner's known password. Review its license before redistributing it with
   a packaged application.
 
-## External tools (not bundled, supplied by the user)
+## Bundled external tools (in `tools/` at the repository root)
 
-ACID FLASH invokes tools the user installs separately, such as Android
-Platform-Tools (`adb`/`fastboot`), Android SDK tools, scrcpy, bundletool,
-libimobiledevice utilities and payload-dumper-go. Those tools remain under
-their own licenses; ACID FLASH does not redistribute them.
+The repository and the Windows installer/portable ZIP ship verified copies
+of the following tools under `tools/` (versions, sources and SHA-256 hashes
+in `tools/tools-manifest.json`). Each remains under its own license, included
+next to the binaries:
+
+| Tool | Version | License |
+|---|---|---|
+| Android SDK Platform-Tools | 37.0.3 | Apache-2.0 |
+| Android SDK Build-Tools (aapt/aapt2/apksigner/zipalign subset) | 36.1.0 | Apache-2.0 |
+| scrcpy | 5.2 | Apache-2.0 |
+| payload-dumper-go | 2.1.0 | MIT |
+| libimobiledevice suite | v20261220-74585f8 | LGPL-2.1 |
+| bundletool | 1.18.3 | Apache-2.0 |
+| Eclipse Temurin JRE | 21.0.13.1+2 | GPL-2.0 with Classpath exception |
+| Python embeddable distribution | 3.12.8 | PSF License |
+| AOSP unpack_bootimg.py / avbtool.py | android-15.0.0_r1 | Apache-2.0 |
+
+Not bundled: AOSP partition tools (lpdump/lpadd/lpunpack/lpmake/simg2img),
+ideviceinstaller, irecovery and idevicerestore have no trustworthy official
+Windows build; proprietary vendor tools (Octoplus, Chimera, Mi Unlock,
+Dr.Fone, ...) are not redistributable. User-supplied copies remain supported
+and user-configured paths take precedence over the bundled tools.

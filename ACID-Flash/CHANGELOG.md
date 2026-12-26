@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Přibaleny externí nástroje přímo do repozitáře (`tools/` v kořeni) a do Windows instalátoru/portable ZIPu: Android Platform-Tools 37.0.3, Build-Tools subset (aapt/aapt2/apksigner/zipalign) 36.1.0, scrcpy 5.2, payload-dumper-go 2.1.0, libimobiledevice suite, bundletool 1.18.3, Temurin JRE 21, Python embeddable 3.12.8 a AOSP skripty unpack_bootimg/avbtool. Verze, zdroje, licence a SHA-256 hashe jsou v `tools/tools-manifest.json`; CI hashe ověřuje a nástroje kopíruje vedle exe. Aplikace přibalené nástroje najde automaticky (nový modul `src/core/bundled_tools.py`), uživatelské nastavení má přednost. AOSP partition tools, ideviceinstaller, irecovery a idevicerestore přibaleny nejsou (chybí důvěryhodný Windows build).
 - Projekt je nově open source pod licencí GPL-3.0-only: přidán soubor `LICENSE`, souhrnný `NOTICE.md` s licencemi třetích stran a sekce License v README.
 - Opraveno `build_windows.bat`: `compileall` už nekompiluje vytvořené `.venv`, jen `main.py`, `src` a `tests`.
 - Opraveno `launch_windows.bat`: používá projektové `.venv` (vytvoří ho a nainstaluje závislosti při prvním spuštění) místo libovolného Pythonu 3 bez závislostí.

@@ -118,6 +118,7 @@ from src.core.remote_operations import (
     open_android_account_settings, FIND_HUB_URL, GOOGLE_RECOVERY_URL, GOOGLE_DEVICE_PROTECTION_URL,
 )
 from src.core.device_access import AndroidDeviceAccess, DeviceAccessError
+from src.core.android_service_audit import AndroidServiceAudit, ServiceAuditError
 from src import APP_NAME, __version__
 from src.core.app_logging import configure_logging
 
@@ -306,6 +307,7 @@ class AcidFlashApp:
         self.scrcpy_manager = ScrcpyManager(bundled_tools.prefer(self.saved_settings.get("scrcpy_path"), "scrcpy"))
         self.device_control = DeviceControlManager(self.service.adb)
         self.device_access = AndroidDeviceAccess(self.service.adb)
+        self.android_service_audit = AndroidServiceAudit(self.service.adb or "adb")
         self.process_monitor = AndroidProcessMonitor(self.service.adb)
         self.device_health = DeviceHealthMonitor(self.service.adb)
         self.device_intelligence = DeviceIntelligence(self.service, self.device_health)
@@ -2746,6 +2748,7 @@ class AcidFlashApp:
         storage_tab = tk.Frame(notebook, bg=BG)
         privilege_tab = tk.Frame(notebook, bg=BG)
         permissions_tab = tk.Frame(notebook, bg=BG)
+        service_audit_tab = tk.Frame(notebook, bg=BG)
         notebook.add(wireless_tab, text="Bezdrátové ADB")
         notebook.add(connection_tab, text="ADB server & porty")
         notebook.add(process_tab, text="Procesy a aplikace")
@@ -2754,6 +2757,7 @@ class AcidFlashApp:
         notebook.add(storage_tab, text="Úložiště a oddíly")
         notebook.add(privilege_tab, text="ADB / Root / Shell")
         notebook.add(permissions_tab, text="Oprávnění a aplikace")
+        notebook.add(service_audit_tab, text="BusyBox / Správa politik")
         notebook.add(control_tab, text="Restart zařízení")
 
         # Wireless ADB pairing uses Android's temporary six-digit pairing code.
@@ -2906,6 +2910,7 @@ class AcidFlashApp:
         self._set_text(self.control_output, "Vyber zařízení. Restart se provede až po potvrzení.")
         self._build_privilege_tab(privilege_tab)
         self._build_permissions_tab(permissions_tab)
+        self._build_service_audit_tab(service_audit_tab)
         self._refresh_management_targets()
 
     @staticmethod
@@ -4298,11 +4303,94 @@ class AcidFlashApp:
             ),
         )
 
+    def _build_service_audit_tab(self, parent):
+        # Restored from 0.47.0 (lost in the 0.47.1 reconstruction):
+        # read-only BusyBox and Device Owner / Profile Owner diagnostics.
+        self._section_heading_in(
+            parent, "BusyBox a správa zařízení",
+            "Read-only kontrola BusyBoxu, root PATH a Android Device Owner / Profile Owner. "
+            "Nástroj nic neinstaluje, nemění zásady a neumí potvrdit ani obejít FRP."
+        )
+        audit_card = self._card(
+            parent, "Cílové ADB zařízení",
+            "Vyber autorizované zařízení. Root kontrola může vyvolat systémový dialog Magisk/Superuser."
+        )
+        audit_card.pack(fill="x", pady=(0, 12))
+        audit_row = tk.Frame(audit_card, bg=PANEL)
+        audit_row.pack(fill="x", padx=14, pady=14)
+        self.service_audit_target = tk.StringVar()
+        self.service_audit_combo = ttk.Combobox(
+            audit_row, textvariable=self.service_audit_target, state="readonly", width=48
+        )
+        self.service_audit_combo.pack(side="left", padx=(0, 8))
+        self._button(audit_row, "Obnovit zařízení", self._refresh_management_targets).pack(side="left")
+        audit_actions = tk.Frame(audit_card, bg=PANEL)
+        audit_actions.pack(fill="x", padx=14, pady=(0, 14))
+        self._button(audit_actions, "Zkontrolovat BusyBox", self._inspect_busybox, True).pack(side="left", padx=(0, 8))
+        self._button(audit_actions, "Zkontrolovat Device Owner / FRP indikátory", self._inspect_device_policy).pack(side="left", padx=8)
+        audit_output_card = self._card(
+            parent, "Výsledek auditu",
+            "FRP je ochrana proti neoprávněnému obnovení. Tento diagnostický přehled ji nevypíná ani neobchází."
+        )
+        audit_output_card.pack(fill="both", expand=True)
+        self.service_audit_output = tk.Text(
+            audit_output_card, bg=PANEL, fg=TEXT, insertbackground=TEXT,
+            relief="flat", font=("Consolas", 9), wrap="word"
+        )
+        self.service_audit_output.pack(fill="both", expand=True, padx=14, pady=12)
+        self._set_text(self.service_audit_output, "Vyber zařízení a spusť jednu z read-only kontrol.")
+
+    def _inspect_busybox(self):
+        serial = self._serial_from_combo(self.service_audit_target)
+        if not serial:
+            messagebox.showwarning("BusyBox", "Nejprve vyber autorizované ADB zařízení.")
+            return
+        try:
+            report = self.android_service_audit.inspect_busybox(serial)
+            lines = [
+                "BUSYBOX AUDIT",
+                f"Zařízení: {report.serial}",
+                f"PATH uživatele: {report.system_path}",
+                f"PATH přes su: {report.root_path}",
+                f"Verze: {report.version}",
+                f"Root shell dostupný: {'Ano' if report.root_available else 'Ne / nepotvrzeno'}",
+                f"Appletů rozpoznáno: {len(report.applets)}",
+                "",
+                "Poznámky:",
+                *[f"- {note}" for note in report.notes],
+            ]
+            if report.applets:
+                lines.extend(["", "Příklady appletů:", ", ".join(report.applets[:100])])
+            self._set_text(self.service_audit_output, "\n".join(lines))
+            self.status.set("Kontrola BusyBoxu dokončena; systém nebyl změněn.")
+        except ServiceAuditError as exc:
+            messagebox.showerror("BusyBox audit", str(exc))
+
+    def _inspect_device_policy(self):
+        serial = self._serial_from_combo(self.service_audit_target)
+        if not serial:
+            messagebox.showwarning("Správa politik", "Nejprve vyber autorizované ADB zařízení.")
+            return
+        try:
+            report = self.android_service_audit.inspect_device_policy(serial)
+            content = (
+                "ANDROID DEVICE POLICY AUDIT\n"
+                f"Zařízení: {report.serial}\n\n"
+                f"{report.raw_summary}\n\n"
+                "DŮLEŽITÉ: FRP stav nelze spolehlivě odvodit z přítomnosti/nepřítomnosti "
+                "Device Owner nebo Profile Owner. Tento výpis není kontrola vlastnictví "
+                "Google účtu a nic na zařízení nemění."
+            )
+            self._set_text(self.service_audit_output, content)
+            self.status.set("Kontrola Device Policy dokončena.")
+        except ServiceAuditError as exc:
+            messagebox.showerror("Device Policy audit", str(exc))
+
     def _refresh_management_targets(self):
         self.refresh_devices()
         eligible = [d for d in self.devices if d.mode == "ADB" and d.state == "device"]
         values = [f"{d.serial}  [{d.mode} / {d.state}]" for d in eligible]
-        for combo_name in ("adb_connection_combo", "process_combo", "control_combo", "health_combo", "network_combo", "storage_combo", "access_combo", "permissions_combo"):
+        for combo_name in ("adb_connection_combo", "process_combo", "control_combo", "health_combo", "network_combo", "storage_combo", "access_combo", "permissions_combo", "service_audit_combo"):
             combo = getattr(self, combo_name, None)
             if combo and combo.winfo_exists():
                 current = combo.get()

@@ -198,7 +198,7 @@ class DynamicPartitionEditorTests(unittest.TestCase):
         def invalid_verify(command, **kwargs):
             if command[0] == str(self.lpdump):
                 return subprocess.CompletedProcess(command, 0, LPDUMP_BEFORE, "")
-            staged = next(Path(item) for item in command if str(item).startswith(str(self.root / ".acid-lpadd-")) and Path(item).suffix == ".img")
+            staged = next(Path(item) for item in command if any(part.startswith(".acid-lpadd-") for part in Path(item).parts) and Path(item).suffix == ".img")
             staged.write_bytes(staged.read_bytes() + b"-edited")
             return subprocess.CompletedProcess(command, 0, "Done", "")
         self.runner.side_effect = invalid_verify
@@ -224,7 +224,7 @@ class DynamicPartitionEditorTests(unittest.TestCase):
                 calls["lpdump"] += 1
                 metadata = LPDUMP_BEFORE if calls["lpdump"] == 1 else wrong_group
                 return subprocess.CompletedProcess(command, 0, metadata, "")
-            staged = next(Path(item) for item in command if str(item).startswith(str(self.root / ".acid-lpadd-")) and Path(item).suffix == ".img")
+            staged = next(Path(item) for item in command if any(part.startswith(".acid-lpadd-") for part in Path(item).parts) and Path(item).suffix == ".img")
             staged.write_bytes(staged.read_bytes() + b"-edited")
             return subprocess.CompletedProcess(command, 0, "Done", "")
 

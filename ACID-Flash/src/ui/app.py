@@ -17,6 +17,7 @@ from src.core.device_service import Device, DeviceService
 from src.core.rom_inspector import RomInspector, RomReport
 from src.core.compatibility import CompatibilityAnalyzer
 from src.core.platform_tools import PlatformToolsManager, OFFICIAL_RELEASES_URL
+from src.core import bundled_tools
 from src.core.android_runtime import (
     AndroidSDKManager, AndroidRuntimeError, ANDROID_STUDIO_URL,
     ANDROID_CMDLINE_TOOLS_URL, ANDROID_CLI_URL, ANDROID_EMULATOR_URL,
@@ -185,12 +186,19 @@ class AcidFlashApp:
         self.theme_choice = tk.StringVar(value=self.theme_name)
         self._theme_cycle_after = None
         self._apply_palette_values(self.theme_name)
-        self.bundletool_jar_path = self.saved_settings.get("bundletool_jar", "")
-        self.java_path = self.saved_settings.get("java_path", "")
-        self.platform_manager = PlatformToolsManager(self.saved_settings.get("platform_tools_dir") or None)
+        # Bundled tools (tools/ next to the exe or in the repository) are
+        # the default; explicit user settings always take precedence.
+        self.bundletool_jar_path = bundled_tools.prefer(
+            self.saved_settings.get("bundletool_jar"), "bundletool") or ""
+        self.java_path = bundled_tools.prefer(
+            self.saved_settings.get("java_path"), "java") or ""
+        self.platform_manager = PlatformToolsManager(
+            bundled_tools.prefer_dir(self.saved_settings.get("platform_tools_dir"), "platform-tools"))
         managed = self.platform_manager.status()
-        adb_override = self.saved_settings.get("adb_path") or managed.adb_path
-        fastboot_override = self.saved_settings.get("fastboot_path") or managed.fastboot_path
+        adb_override = (self.saved_settings.get("adb_path") or managed.adb_path
+                        or bundled_tools.tool_path("adb"))
+        fastboot_override = (self.saved_settings.get("fastboot_path") or managed.fastboot_path
+                             or bundled_tools.tool_path("fastboot"))
         self.service = DeviceService(adb_override, fastboot_override)
         self.android_sdk_manager = AndroidSDKManager(
             self.saved_settings.get("android_sdk_root") or None,
@@ -256,7 +264,7 @@ class AcidFlashApp:
         self.payload_dumper = PayloadDumper()
         self.image_analyzer = ImageAnalyzer()
         self.firmware_lab = FirmwareLab(self.payload_dumper, self.image_analyzer)
-        self.payload_dumper_go = PayloadDumperGo(self.saved_settings.get("payload_dumper_go_path") or None)
+        self.payload_dumper_go = PayloadDumperGo(bundled_tools.prefer(self.saved_settings.get("payload_dumper_go_path"), "payload-dumper-go"))
         self.sparse_converter = SparseImageConverter(self.image_analyzer)
         self.device_database = DeviceDatabase()
         self.sideload_manager = SideloadManager()
@@ -295,7 +303,7 @@ class AcidFlashApp:
         self.battery_stats_last_report: BatteryStatsReport | None = None
         self.battery_trend_last_result: BatteryTrend | None = None
         self.cli_capability_auditor = CLICapabilityAuditor()
-        self.scrcpy_manager = ScrcpyManager(self.saved_settings.get("scrcpy_path") or None)
+        self.scrcpy_manager = ScrcpyManager(bundled_tools.prefer(self.saved_settings.get("scrcpy_path"), "scrcpy"))
         self.device_control = DeviceControlManager(self.service.adb)
         self.device_access = AndroidDeviceAccess(self.service.adb)
         self.process_monitor = AndroidProcessMonitor(self.service.adb)
@@ -308,27 +316,28 @@ class AcidFlashApp:
         self.network_diagnostics = AndroidNetworkDiagnostics(self.service.adb)
         self.storage_inspector = AndroidStorageInspector(self.service.adb)
         self.dynamic_partition_inspector = DynamicPartitionInspector(
-            self.service.adb, self.saved_settings.get("lpdump_path") or None,
-            self.saved_settings.get("lpunpack_path") or None,
-            simg2img_path=self.saved_settings.get("simg2img_path") or None,
+            self.service.adb, bundled_tools.prefer(self.saved_settings.get("lpdump_path"), "lpdump"),
+            bundled_tools.prefer(self.saved_settings.get("lpunpack_path"), "lpunpack"),
+            simg2img_path=bundled_tools.prefer(self.saved_settings.get("simg2img_path"), "simg2img"),
         )
-        self.dynamic_partition_builder = DynamicPartitionBuilder(self.saved_settings.get("lpmake_path") or None)
+        self.dynamic_partition_builder = DynamicPartitionBuilder(bundled_tools.prefer(self.saved_settings.get("lpmake_path"), "lpmake"))
         self.dynamic_partition_editor = DynamicPartitionEditor(
-            self.saved_settings.get("lpadd_path") or None,
-            self.saved_settings.get("lpdump_path") or None,
-            self.saved_settings.get("simg2img_path") or None,
+            bundled_tools.prefer(self.saved_settings.get("lpadd_path"), "lpadd"),
+            bundled_tools.prefer(self.saved_settings.get("lpdump_path"), "lpdump"),
+            bundled_tools.prefer(self.saved_settings.get("simg2img_path"), "simg2img"),
         )
         self.dynamic_partition_comparator = DynamicPartitionComparator(self.dynamic_partition_inspector)
         self.boot_image_inspector = BootImageInspector(
-            self.saved_settings.get("python_path") or None,
-            self.saved_settings.get("unpack_bootimg_path") or None,
-            self.saved_settings.get("avbtool_path") or None,
+            bundled_tools.prefer(self.saved_settings.get("python_path"), "python"),
+            bundled_tools.prefer(self.saved_settings.get("unpack_bootimg_path"), "unpack_bootimg"),
+            bundled_tools.prefer(self.saved_settings.get("avbtool_path"), "avbtool"),
         )
         self.fastboot_diagnostics = FastbootDiagnostics(self.service.fastboot)
         self.package_inspector = AndroidPackageInspector(self.service.adb)
         self.package_inventory_records = []
-        self.ios_device_diagnostics = IOSDeviceDiagnostics(self.saved_settings.get("ios_tools_dir") or None)
-        self.ios_service_tools = IOSServiceTools(self.saved_settings.get("ios_tools_dir") or None)
+        _ios_tools_dir = bundled_tools.prefer_dir(self.saved_settings.get("ios_tools_dir"), "ios")
+        self.ios_device_diagnostics = IOSDeviceDiagnostics(_ios_tools_dir)
+        self.ios_service_tools = IOSServiceTools(_ios_tools_dir)
         self.ios_recovery_planner = IOSRecoveryPlanner(self.ios_device_diagnostics)
         self.ios_device_map = {}
         self.ios_backup_records: list[IOSBackupFileRecord] = []

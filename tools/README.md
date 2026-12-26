@@ -29,3 +29,15 @@ AOSP partition tools (`lpdump`, `lpadd`, `lpunpack`, `lpmake`, `simg2img`),
 `ideviceinstaller`, `irecovery`, `idevicerestore`, and vendor tools such as
 Octoplus, Chimera or Mi Unlock. The application still supports pointing it
 at user-supplied copies of those tools.
+
+## Split files
+
+`bundletool/bundletool-all-1.18.3.jar` and the Temurin JRE archive in
+`jre/` exceed GitHub's 25 MB web-upload limit, so they are stored as
+`.partNN` chunks. The build reassembles and hash-verifies them
+automatically (`ACID-Flash/scripts/prepare_bundled_tools.py`). To join
+manually on Windows:
+
+```
+copy /b bundletool-all-1.18.3.jar.part01+bundletool-all-1.18.3.jar.part02 bundletool-all-1.18.3.jar
+```

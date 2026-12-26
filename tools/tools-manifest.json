@@ -1,5 +1,5 @@
 {
-  "description": "Bundled external tools shipped in the repository. CI verifies every file hash before packaging.",
+  "description": "Bundled external tools shipped in the repository. CI verifies every file hash before packaging. Files over GitHub's 25 MB web-upload limit (bundletool JAR, JRE archive) are stored as .partNN chunks and reassembled by prepare_bundled_tools.py; join manually with: copy /b file.part01+file.part02 file",
   "tools": [
     {
       "name": "Android SDK Platform-Tools",
@@ -89,7 +89,7 @@
     }
   ],
   "files": {
-    "README.md": "2c9bb5030bfd409a09401c03fe96fa582769a6ea63557a3a2bc5c2da07408037",
+    "README.md": "6d4f49abe46cc4a7c66f2826ddb665dab32b55094b188b79bc7157c67010728d",
     "aosp/avbtool.py": "78a50c8620985709f2e131cf948dcd66ecc43f09ed735e09d75751a7e21e4eb8",
     "aosp/unpack_bootimg.py": "a9d260978a63bd06a24b6347e7dee8a28ff96639793caea15dff6aa491316308",
     "build-tools/NOTICE.txt": "cad05d19ff8b3665963952c358ba6be3a488e1f7038095187a84e12bd0948016",
@@ -100,8 +100,6 @@
     "build-tools/source.properties": "cde98413251206c52e50cfcefc2e0627b2660c03814e9c9ab7e2c56fdf5a9472",
     "build-tools/zipalign.exe": "e067e7333ffbb305eefa510e42ccda8589fefd66a040e95e43a216f1e558c2d2",
     "bundletool/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "bundletool/bundletool-all-1.18.3.jar": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29",
-    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip": "e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1",
     "libimobiledevice/LICENSE-LGPL-2.1.txt": "7619c753cac95d4740220223bde48a032606fcaccde5e546f9bc444c81ab356d",
     "libimobiledevice/afcclient.exe": "baea6ca8ddf9cede174b1d917ec48e1c9ed9f3c7a1da750cfb3bb4740639b8da",
     "libimobiledevice/idevice_id.exe": "57676c1b6cda74bb3b2f01509dbf558179062d71f005a853adff488216f710c2",
@@ -215,6 +213,28 @@
     "scrcpy/scrcpy-server": "24c077cb675b72adfa759e9d46a561585201a999fba172e196de85c71aae7e56",
     "scrcpy/scrcpy.exe": "ab93971344fe2a46b50fd8417337abe10c86e1fd1d8f9f585a7edc9ef7b36c56",
     "scrcpy/scrcpy.png": "8e8ca237898faa16014cdd118396af53405b423f3db0508c50cc3edce08eb313",
-    "scrcpy/swresample-7.dll": "81a4123012dddac9e3f807b751f642df419d2b58a166673a5b5fdd9c058270ba"
+    "scrcpy/swresample-7.dll": "81a4123012dddac9e3f807b751f642df419d2b58a166673a5b5fdd9c058270ba",
+    "bundletool/bundletool-all-1.18.3.jar.part01": "92bdc2b503f84d62ed23f49aa183ba2e0789e8d75af5e9311556601a0cf7dee2",
+    "bundletool/bundletool-all-1.18.3.jar.part02": "2d1580f30498dfcd88a2177e0d5c4d419b07514c547908575a6c8dcae0adc941",
+    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part01": "3a14fb155fff3f37270c9565436e7a94be8aca7b4bbb96d5f5209a91241a2f0f",
+    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part02": "deea539edceceb54b7c18109de03cf1c290bd64179dcc96f616da652db7594da",
+    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part03": "ab57c4c4fc144d26055ab40cb323fd2bf3194c9ae9059f7d382d12654cc6005c"
+  },
+  "split_files": {
+    "bundletool/bundletool-all-1.18.3.jar": {
+      "sha256": "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29",
+      "parts": [
+        "bundletool/bundletool-all-1.18.3.jar.part01",
+        "bundletool/bundletool-all-1.18.3.jar.part02"
+      ]
+    },
+    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip": {
+      "sha256": "e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1",
+      "parts": [
+        "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part01",
+        "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part02",
+        "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part03"
+      ]
+    }
   }
 }

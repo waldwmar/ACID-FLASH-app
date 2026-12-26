@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.57.0
 - Vrácen Android Service Audit z verze 0.47.0, ztracený při rekonstrukci zdroje 0.47.1: read-only BusyBox audit (hledání binárky v PATH i přes `su`, verze, applety) a Device Policy audit (Device Owner / Profile Owner / policy controller z `dumpsys device_policy`) v záložce Správa zařízení → BusyBox / Správa politik. Jen diagnostika na vybraném sériovém čísle; nic se neinstaluje, nemění zásady a FRP se neobchází ani nepotvrzuje.
 - Do CHANGELOGu vrácena historie verzí 0.7.0–0.48.0 z archivu 0.48.0, srovnaná sestupně a bez duplicit (sjednoceny i duplicitní záznamy 0.55.0, 0.43.0 a 0.39.0).
 

@@ -1,5 +1,9 @@
 # ACID FLASH
 
+## Version 0.57.0 - Restored Service Audit
+
+The BusyBox / Device Policy audit lost in 0.47.1 is back: a read-only, serial-scoped tab in Device Management that detects BusyBox (including via `su`), lists its applets, and parses Device Owner / Profile Owner state from `dumpsys device_policy`. Diagnostics only, no policy or FRP bypass. The changelog history back to 0.7.0 was also restored.
+
 ## Version 0.56.0 - Bundled External Tools
 
 External tools now ship in the repository (`tools/`) and inside the Windows installer/portable ZIP: Android Platform-Tools and Build-Tools subset, scrcpy, payload-dumper-go, libimobiledevice suite, bundletool with a bundled Temurin JRE, Python embeddable and AOSP unpack_bootimg/avbtool. The app finds them automatically; user-configured paths take precedence. Versions, sources, licenses and SHA-256 hashes are in `tools/tools-manifest.json` and verified by CI.

@@ -25,7 +25,7 @@ ANDROID_EMULATOR_URL = "https://developer.android.com/studio/run/emulator"
 _AVD_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 _SERIAL_RE = re.compile(r"^emulator-[0-9]{2,6}$")
 _DEVICE_SERIAL_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
-_API_RE = re.compile(r"^[0-9]{2,3}$")
+_API_RE = re.compile(r"^[0-9]{2,3}(\.[0-9]{1,2})?$")
 _PACKAGE_RE = re.compile(r"^[A-Za-z0-9_.;/+-]{1,180}$")
 
 
@@ -69,9 +69,13 @@ class AndroidAdbTarget:
 class AndroidSDKManager:
     """Discover and manage Google's Android SDK and Android Virtual Devices."""
 
-    def __init__(self, sdk_root: str | Path | None = None, adb_path: str | Path | None = None) -> None:
+    def __init__(self, sdk_root: str | Path | None = None, adb_path: str | Path | None = None,
+                 java_home: str | Path | None = None) -> None:
         self.sdk_root = Path(sdk_root).expanduser() if sdk_root else self.default_sdk_root()
         self.adb_override = str(adb_path) if adb_path else None
+        # sdkmanager/avdmanager are Java launchers; the bundled Temurin JRE
+        # lets them run without a system JDK installation.
+        self.java_home = Path(java_home).expanduser() if java_home else None
         self._emulator_processes: dict[str, subprocess.Popen] = {}
 
     @staticmethod
@@ -146,12 +150,17 @@ class AndroidSDKManager:
             return [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/s", "/c", command_line]
         return args
 
-    @staticmethod
-    def _run(args: list[str], timeout: int = 120, input_text: str | None = None) -> tuple[str, str, int | None]:
+    def _run(self, args: list[str], timeout: int = 120, input_text: str | None = None) -> tuple[str, str, int | None]:
+        env = None
+        if self.java_home and (self.java_home / "bin").is_dir():
+            env = dict(os.environ)
+            env["JAVA_HOME"] = str(self.java_home)
+            env["PATH"] = str(self.java_home / "bin") + os.pathsep + env.get("PATH", "")
         try:
             proc = subprocess.run(
                 AndroidSDKManager._command_for_script(args),
                 capture_output=True,
+                env=env,
                 text=True,
                 encoding="utf-8",
                 errors="replace",
@@ -343,7 +352,7 @@ class AndroidSDKManager:
         if not _AVD_RE.fullmatch(avd_name):
             raise AndroidRuntimeError("Název AVD smí obsahovat pouze písmena, číslice, tečku, podtržítko a pomlčku (max. 64 znaků).")
         if not _API_RE.fullmatch(api):
-            raise AndroidRuntimeError("Android API Level musí být číslo, například 37 (Android 17).")
+            raise AndroidRuntimeError("Android API Level musí být číslo, například 37.0 (Android 17) nebo 36 (Android 16).")
         if image_variant not in {"google_apis", "google_apis_playstore", "default"}:
             raise AndroidRuntimeError("Nepodporovaná varianta system image.")
         if abi not in {"x86_64", "arm64-v8a"}:

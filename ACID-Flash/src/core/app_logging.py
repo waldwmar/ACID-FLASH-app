@@ -45,9 +45,16 @@ def configure_logging() -> tuple[logging.Logger, Path]:
     logger.propagate = False
 
     # Avoid duplicate handlers when the app is initialized repeatedly in tests.
-    if not any(getattr(handler, "baseFilename", None) == str(path.resolve()) for handler in logger.handlers):
+    # Compare resolved paths: on Windows the handler may hold the short
+    # (8.3) form of the same path while resolve() returns the long form.
+    resolved = path.resolve()
+    if not any(
+        getattr(handler, "baseFilename", None)
+        and Path(handler.baseFilename).resolve() == resolved
+        for handler in logger.handlers
+    ):
         handler = RotatingFileHandler(
-            path, maxBytes=2 * 1024 * 1024, backupCount=3, encoding="utf-8"
+            resolved, maxBytes=2 * 1024 * 1024, backupCount=3, encoding="utf-8"
         )
         handler.addFilter(SecretRedactionFilter())
         handler.setFormatter(logging.Formatter(

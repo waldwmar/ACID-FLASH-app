@@ -116,7 +116,9 @@ class AndroidSDKManager:
         path_android = shutil.which("android")
         path_sdkmanager = shutil.which("sdkmanager")
         adb = (Path(self.adb_override).expanduser() if self.adb_override else None)
-        if not (adb and adb.is_file()):
+        if adb and adb.is_file():
+            adb = adb.resolve()
+        else:
             adb = self._find_in([root / "platform-tools"], "adb")
         fastboot = self._find_in([root / "platform-tools"], "fastboot")
         android_cli = self._find_in([*cmdline, root / "cmdline-tools" / "latest" / "bin"], "android")

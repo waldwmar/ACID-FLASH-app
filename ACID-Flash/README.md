@@ -1,5 +1,9 @@
 # ACID FLASH
 
+## Version 0.56.0 - Bundled External Tools
+
+External tools now ship in the repository (`tools/`) and inside the Windows installer/portable ZIP: Android Platform-Tools and Build-Tools subset, scrcpy, payload-dumper-go, libimobiledevice suite, bundletool with a bundled Temurin JRE, Python embeddable and AOSP unpack_bootimg/avbtool. The app finds them automatically; user-configured paths take precedence. Versions, sources, licenses and SHA-256 hashes are in `tools/tools-manifest.json` and verified by CI.
+
 ## Version 0.55.0 - Expanded Service Operations
 
 Lock Service Center can now collect a minimal allowlisted set of read-only ADB/Fastboot evidence directly from a selected device. The collector avoids broad `getvar all` output, writes, resets and account operations; common identifiers are redacted. See `docs/LOCK_EVIDENCE_COLLECTOR.md`.

@@ -7727,11 +7727,15 @@ class AcidFlashApp:
         self.debloater_user_combo.pack(side="left", padx=(0, 8))
         self._button(target_row, "Načíst profily", self._refresh_debloater_users).pack(side="left")
 
-        catalog = self._card(self.content, "2. Komunitní databáze UAD-NG", "Databáze obsahuje popisy, výrobce/zdroj, závislosti a úroveň rizika. Síťové stahování proběhne pouze po stisku tlačítka.")
+        catalog = self._card(self.content, "2. Komunitní databáze UAD-NG", "Kompletní databáze je přibalená v aplikaci a všechny funkce fungují offline. Stažení aktualizace je jediná síťová akce a proběhne pouze po stisku tlačítka.")
         catalog.pack(fill="x", pady=(0, 10))
         catalog_row = tk.Frame(catalog, bg=PANEL)
         catalog_row.pack(fill="x", padx=14, pady=12)
-        self.debloater_catalog_status = tk.StringVar(value="Databáze zatím nebyla načtena; aplikace může zobrazit balíčky i bez ní.")
+        try:
+            catalog_status = self.debloater_manager.catalog_info().describe()
+        except Exception:
+            catalog_status = "Databázi se nepodařilo načíst; balíčky se zobrazí bez doporučení."
+        self.debloater_catalog_status = tk.StringVar(value=catalog_status)
         tk.Label(catalog_row, textvariable=self.debloater_catalog_status, bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True)
         self._button(catalog_row, "Stáhnout / aktualizovat databázi", self._update_debloater_catalog, True).pack(side="right")
 
@@ -7753,7 +7757,7 @@ class AcidFlashApp:
         self.debloater_source_combo.pack(side="left", padx=(0, 8))
         self.debloater_state_var = tk.StringVar(value="Všechny stavy")
         ttk.Combobox(filter_row, textvariable=self.debloater_state_var, state="readonly", width=15,
-                     values=["Všechny stavy", "Povoleno", "Zakázáno"]).pack(side="left", padx=(0, 8))
+                     values=["Všechny stavy", "Povoleno", "Zakázáno", "Odebráno"]).pack(side="left", padx=(0, 8))
         self.debloater_include_third_party = tk.BooleanVar(value=False)
         ttk.Checkbutton(filter_row, text="Zobrazit i uživatelské aplikace (jen náhled)", variable=self.debloater_include_third_party,
                         command=self._refresh_debloater_packages).pack(side="left", padx=(8, 0))
@@ -7761,16 +7765,21 @@ class AcidFlashApp:
         table_frame = tk.Frame(listing, bg=PANEL)
         table_frame.pack(fill="both", expand=True, padx=14, pady=6)
         self.debloater_tree = ttk.Treeview(
-            table_frame, columns=("package", "risk", "source", "state"), show="headings", height=11, selectmode="extended"
+            table_frame, columns=("name", "package", "version", "size", "risk", "source", "state"),
+            show="headings", height=11, selectmode="extended"
         )
-        for col, title, width in (("package", "BALÍČEK", 330), ("risk", "DOPORUČENÍ", 112), ("source", "ZDROJ", 100), ("state", "STAV", 100)):
-            self.debloater_tree.heading(col, text=title)
+        for col, title, width in (("name", "NÁZEV", 170), ("package", "BALÍČEK", 250),
+                                  ("version", "VERZE", 95), ("size", "VELIKOST APK", 95),
+                                  ("risk", "DOPORUČENÍ", 105), ("source", "ZDROJ", 85),
+                                  ("state", "STAV", 90)):
+            self.debloater_tree.heading(col, text=title,
+                                        command=lambda c=col: self._debloater_sort_by(c))
             self.debloater_tree.column(col, width=width, anchor="w")
         tree_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.debloater_tree.yview)
         self.debloater_tree.configure(yscrollcommand=tree_scroll.set)
         self.debloater_tree.pack(side="left", fill="both", expand=True)
         tree_scroll.pack(side="right", fill="y")
-        self.debloater_tree.bind("<<TreeviewSelect>>", lambda _event: self._debloater_show_details())
+        self.debloater_tree.bind("<<TreeviewSelect>>", lambda _event: self._debloater_selection_changed())
         self.debloater_tree.bind("<Double-1>", lambda _event: self._debloater_show_details())
 
         filters_actions = tk.Frame(listing, bg=PANEL)
@@ -7782,6 +7791,22 @@ class AcidFlashApp:
         self._button(filters_actions, "Obnovit snapshot", self._debloater_apply_snapshot).pack(side="left", padx=7)
         self.debloater_allow_risky = tk.BooleanVar(value=False)
         ttk.Checkbutton(filters_actions, text="Povolit Expert / Unsafe / neznámé balíčky", variable=self.debloater_allow_risky).pack(side="left", padx=(12, 0))
+        filters_actions2 = tk.Frame(listing, bg=PANEL)
+        filters_actions2.pack(fill="x", padx=14, pady=(0, 10))
+        self._button(filters_actions2, "Import výběru (CSV/txt)", self._debloater_import_selection).pack(side="left")
+        self._button(filters_actions2, "Vybrat vše zobrazené", self._debloater_select_all_shown).pack(side="left", padx=7)
+        self._button(filters_actions2, "Historie / Vrátit poslední dávku", self._debloater_history).pack(side="left", padx=7)
+        self._button(filters_actions2, "Uložit preset z výběru", self._debloater_save_preset).pack(side="left", padx=7)
+        self._button(filters_actions2, "Presety…", self._debloater_presets).pack(side="left", padx=7)
+        tk.Label(filters_actions2, text="Výběr se zachovává i při změně filtru; kliknutím na záhlaví sloupce se řadí (i podle velikosti).",
+                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        self.debloater_roles_status = tk.StringVar(
+            value="Výchozí role (launcher, volání, SMS, prohlížeč, klávesnice, asistent) se zjistí po načtení aplikací a budou chráněné.")
+        tk.Label(listing, textvariable=self.debloater_roles_status, bg=PANEL, fg=MUTED,
+                 font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 4))
+        self.debloater_selection_info = tk.StringVar(value="Vybráno: 0 balíčků.")
+        tk.Label(listing, textvariable=self.debloater_selection_info, bg=PANEL, fg=TEXT,
+                 font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=14, pady=(0, 10))
 
         detail = self._card(self.content, "4. Detail a operace", "Odebírání a vypínání probíhá po potvrzení a pouze pro vybraný user ID. Obnova používá install-existing / enable.")
         detail.pack(fill="x", pady=(0, 10))
@@ -7792,10 +7817,36 @@ class AcidFlashApp:
         self.debloater_details.configure(state="disabled")
         action_row = tk.Frame(detail, bg=PANEL)
         action_row.pack(fill="x", padx=14, pady=(0, 12))
-        self._button(action_row, "Odebrat pro tento profil", lambda: self._debloater_execute("uninstall"), True).pack(side="left")
-        self._button(action_row, "Vypnout vybrané", lambda: self._debloater_execute("disable")).pack(side="left", padx=7)
+        self._button(action_row, "Vypnout vybrané (doporučeno)", lambda: self._debloater_execute("disable"), True).pack(side="left")
+        self._button(action_row, "Odebrat pro tento profil", lambda: self._debloater_execute("uninstall")).pack(side="left", padx=7)
         self._button(action_row, "Povolit vybrané", lambda: self._debloater_execute("enable")).pack(side="left", padx=7)
-        self._button(action_row, "Obnovit systémový balíček…", self._debloater_restore_manual).pack(side="left", padx=7)
+        self._button(action_row, "Obnovit vybrané odebrané", lambda: self._debloater_execute("restore")).pack(side="left", padx=7)
+        self._button(action_row, "Obnovit ručně…", self._debloater_restore_manual).pack(side="left", padx=7)
+        backup_row = tk.Frame(detail, bg=PANEL)
+        backup_row.pack(fill="x", padx=14, pady=(0, 8))
+        self.debloater_backup_before = tk.BooleanVar(value=True)
+        ttk.Checkbutton(
+            backup_row,
+            text=r"Před vypnutím/odebráním zálohovat APK (base+split) do %APPDATA%\ACIDFlash\debloat-backups",
+            variable=self.debloater_backup_before).pack(side="left")
+        tk.Label(backup_row, text="Když záloha selže, dávka se neprovede.",
+                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        tk.Label(detail, text="Doporučený postup: nejdřív balíček vypnout a pár dní otestovat telefon; odebrání pro profil je až druhý krok. Odebrané balíčky najdeš ve filtru stavu „Odebráno“ a vrátíš je tlačítkem Obnovit vybrané odebrané.",
+                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
+
+        root_card = self._card(self.content, "5. Expertní: skutečné mazání z /system přes root",
+                               "Jen pro zařízení s funkčním rootem (su). Před smazáním se povinně zálohují base+split APK; bez zálohy se nemaže. Na zařízeních s dynamickými oddíly může být /system read-only – pak pomůže Magisk overlay. OTA aktualizace může po zásahu selhat a obnova může vyžadovat reflash.")
+        root_card.pack(fill="x", pady=(0, 10))
+        root_row = tk.Frame(root_card, bg=PANEL)
+        root_row.pack(fill="x", padx=14, pady=(12, 6))
+        self._button(root_row, "Zjistit root / Magisk", self._debloater_detect_root).pack(side="left")
+        self._button(root_row, "Smazat vybraný z /system (root)…", self._debloater_root_delete).pack(side="left", padx=7)
+        self._button(root_row, "Skrýt přes Magisk modul…", self._debloater_magisk_hide).pack(side="left", padx=7)
+        self._button(root_row, "Obnovit ze zálohy…", self._debloater_restore_backup).pack(side="left", padx=7)
+        self._button(root_row, "Restartovat zařízení", self._debloater_reboot).pack(side="left", padx=7)
+        self.debloater_root_status = tk.StringVar(value="Root zatím nebyl zjišťován. Kritické balíčky jsou chráněné i v root režimu.")
+        tk.Label(root_card, textvariable=self.debloater_root_status, bg=PANEL, fg=MUTED,
+                 font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
 
         result = self._card(self.content, "Protokol", "Výsledek každého balíčku je zaznamenán samostatně. Pokud Android/OEM zásah odmítne, ACID FLASH zobrazí odpověď Package Manageru.")
         result.pack(fill="x")
@@ -7807,6 +7858,13 @@ class AcidFlashApp:
 
         self.debloater_records = []
         self.debloater_record_map = {}
+        self.debloater_selected_packages = set()
+        self.debloater_dynamic_protected = {}
+        self.debloater_device_info = {}
+        self._debloater_context_token = 0
+        self.debloater_sort_column = "package"
+        self.debloater_sort_reverse = False
+        self._debloater_rendering = False
         self._debloater_trace_ids = [
             self.debloater_search_var.trace_add("write", lambda *_: self._debloater_render_records()),
             self.debloater_risk_var.trace_add("write", lambda *_: self._debloater_render_records()),
@@ -7875,7 +7933,7 @@ class AcidFlashApp:
             return
         self._start_background_task(
             "Aktualizace UAD-NG databáze",
-            lambda: self.debloater_manager.load_catalog(force_refresh=True),
+            lambda: self.debloater_manager.refresh_catalog(),
             self._debloater_catalog_done,
         )
 
@@ -7884,8 +7942,10 @@ class AcidFlashApp:
             self.debloater_catalog_status.set(f"Aktualizace selhala: {error}")
             self._debloater_write_output(f"UAD-NG databáze se nepodařila aktualizovat:\n{error}")
             return
-        self.debloater_catalog_status.set(f"Načteno {len(result)} záznamů z UAD-NG; aktualizováno na vyžádání.")
-        self._debloater_write_output(f"Komunitní databáze UAD-NG aktualizována. Počet záznamů: {len(result)}.")
+        catalog, diff = result
+        self.debloater_catalog_status.set(self.debloater_manager.catalog_info().describe() + " " + diff.describe())
+        self._debloater_write_output(
+            f"Komunitní databáze UAD-NG aktualizována. Počet záznamů: {len(catalog)}.\n{diff.describe()}")
         self._refresh_debloater_packages()
 
     def _refresh_debloater_packages(self):
@@ -7907,16 +7967,85 @@ class AcidFlashApp:
             return
         self.debloater_records = list(records)
         self.debloater_record_map = {item.package: item for item in records}
+        self.debloater_selected_packages &= set(self.debloater_record_map)
+        try:
+            self.debloater_catalog_status.set(self.debloater_manager.catalog_info().describe())
+        except Exception:
+            pass
         sources = ["Všechny zdroje"] + sorted({item.catalog.source for item in records if item.catalog.source != "Unknown"})
         self.debloater_source_combo.configure(values=sources)
         if self.debloater_source_var.get() not in sources:
             self.debloater_source_var.set("Všechny zdroje")
         self._debloater_render_records()
         systems = sum(1 for item in records if item.is_system)
+        removed = sum(1 for item in records if item.state == "Odebráno")
         self._debloater_write_output(
             f"Načteno {len(records)} aplikací pro profil {self._debloater_selected_user()}; systémové: {systems}; "
-            f"s databázovým doporučením: {sum(1 for item in records if item.catalog.removal != 'Unknown')}."
+            f"odebrané pro tento profil: {removed}; "
+            f"s databázovým doporučením: {sum(1 for item in records if item.catalog.removal != 'Unknown')}. "
+            "Na pozadí se načítají názvy, verze, velikosti APK a výchozí role…"
         )
+        # Async enrichment (metadata + dynamic roles + device info); the list
+        # above is already usable and stays as-is if enrichment fails.
+        serial = self._debloater_selected_serial()
+        if serial:
+            self._debloater_context_token = getattr(self, "_debloater_context_token", 0) + 1
+            token = self._debloater_context_token
+            user_id = self._debloater_selected_user()
+            self._start_background_task(
+                "Debloater – metadata a výchozí role",
+                lambda: self.debloater_manager.fetch_device_context(serial, user_id),
+                lambda context, error: self._debloater_context_done(context, error, token, serial, user_id),
+            )
+
+    def _debloater_context_done(self, context, error, token, serial, user_id):
+        if token != getattr(self, "_debloater_context_token", 0):
+            return  # stale result for another device/profile listing
+        if error or context is None:
+            self._debloater_write_output(
+                f"Metadata/výchozí role se nepodařilo načíst ({error}); seznam zůstává v základní podobě.")
+            return
+        self.debloater_dynamic_protected = dict(context.roles.reasons)
+        self.debloater_device_info = dict(context.device_info)
+        self.debloater_records = self.debloater_manager.apply_metadata(
+            self.debloater_records, context.metadata, context.roles.reasons)
+        self.debloater_record_map = {item.package: item for item in self.debloater_records}
+        if hasattr(self, "debloater_roles_status"):
+            self.debloater_roles_status.set(context.roles.describe())
+        self._debloater_render_records()
+        self._debloater_show_details()
+        with_size = sum(1 for item in self.debloater_records if item.size_bytes is not None)
+        with_label = sum(1 for item in self.debloater_records if item.label)
+        ota = sum(1 for item in self.debloater_records if item.ota_warning)
+        lines = [
+            f"Metadata načtena: velikost APK u {with_size} balíčků, název aplikace u {with_label} "
+            "(název je jen tam, kde ho zařízení v dumpsys uvádí; jinak se ukazuje identifikátor balíčku).",
+            context.roles.describe(),
+        ]
+        if ota:
+            lines.append(f"Varování OTA/aktualizace firmwaru: {ota} balíčků (detail u balíčku).")
+        lines.extend(context.errors)
+        self._debloater_write_output("\n".join(lines))
+
+    def _debloater_update_selection_info(self):
+        if not hasattr(self, "debloater_selection_info"):
+            return
+        selected = self._debloater_selected_records()
+        total, unknown = self.debloater_manager.selection_size(selected)
+        text = f"Vybráno: {len(selected)} balíčků"
+        if selected:
+            text += f" • celková velikost APK: {self.debloater_manager.format_size(total)}"
+            if unknown:
+                text += f" (+ {unknown} bez zjištěné velikosti)"
+        self.debloater_selection_info.set(text + ".")
+
+    def _debloater_sort_by(self, column):
+        if getattr(self, "debloater_sort_column", "package") == column:
+            self.debloater_sort_reverse = not self.debloater_sort_reverse
+        else:
+            self.debloater_sort_column = column
+            self.debloater_sort_reverse = False
+        self._debloater_render_records()
 
     def _debloater_render_records(self):
         if not hasattr(self, "debloater_tree") or not self.debloater_tree.winfo_exists():
@@ -7925,10 +8054,10 @@ class AcidFlashApp:
         risk = self.debloater_risk_var.get()
         source = self.debloater_source_var.get()
         state = self.debloater_state_var.get()
-        self.debloater_tree.delete(*self.debloater_tree.get_children())
         shown = []
         for item in getattr(self, "debloater_records", []):
-            if query and query not in (item.package + " " + item.catalog.description).casefold():
+            if query and query not in (item.package + " " + item.label + " " + item.version_name
+                                       + " " + item.catalog.description).casefold():
                 continue
             if risk != "Všechny úrovně" and item.catalog.removal != risk:
                 continue
@@ -7937,34 +8066,85 @@ class AcidFlashApp:
             if state != "Všechny stavy" and item.state != state:
                 continue
             shown.append(item)
-            self.debloater_tree.insert(
-                "", "end", iid=item.package,
-                values=(item.package, item.catalog.localized_removal, item.catalog.source, item.state),
+        risk_order = {"Recommended": 0, "Advanced": 1, "Expert": 2, "Unsafe": 3, "Unknown": 4}
+        sort_keys = {
+            "name": lambda item: (item.display_name.casefold(), item.package.casefold()),
+            "package": lambda item: item.package.casefold(),
+            "version": lambda item: (item.version_name.casefold(), item.package.casefold()),
+            "size": lambda item: (item.size_bytes if item.size_bytes is not None else -1,
+                                  item.package.casefold()),
+            "risk": lambda item: (risk_order.get(item.catalog.removal, 9), item.package.casefold()),
+            "source": lambda item: (item.catalog.source.casefold(), item.package.casefold()),
+            "state": lambda item: (item.state, item.package.casefold()),
+        }
+        shown.sort(key=sort_keys.get(getattr(self, "debloater_sort_column", "package"), sort_keys["package"]),
+                   reverse=bool(getattr(self, "debloater_sort_reverse", False)))
+        self._debloater_rendering = True
+        try:
+            self.debloater_tree.delete(*self.debloater_tree.get_children())
+            for item in shown:
+                state_text = item.state + (" 🔒" if item.is_protected else "") + (" ⚠ OTA" if item.ota_warning else "")
+                self.debloater_tree.insert(
+                    "", "end", iid=item.package,
+                    values=(item.label or "—", item.package,
+                            item.version_name or "—",
+                            self.debloater_manager.format_size(item.size_bytes),
+                            item.catalog.localized_removal, item.catalog.source, state_text),
+                )
+            for package in getattr(self, "debloater_selected_packages", set()):
+                if self.debloater_tree.exists(package):
+                    self.debloater_tree.selection_add(package)
+        finally:
+            self._debloater_rendering = False
+        self.status.set(
+            f"Debloater: zobrazeno {len(shown)} / {len(getattr(self, 'debloater_records', []))} balíčků; "
+            f"vybráno {len(getattr(self, 'debloater_selected_packages', set()))}.")
+        self._debloater_update_selection_info()
+
+    def _debloater_selection_changed(self):
+        if getattr(self, "_debloater_rendering", False):
+            return
+        if hasattr(self, "debloater_tree") and self.debloater_tree.winfo_exists():
+            visible = set(self.debloater_tree.get_children())
+            selected_visible = set(self.debloater_tree.selection())
+            self.debloater_selected_packages = (
+                (getattr(self, "debloater_selected_packages", set()) - visible) | selected_visible
             )
-        self.status.set(f"Debloater: zobrazeno {len(shown)} / {len(getattr(self, 'debloater_records', []))} balíčků.")
+        self._debloater_update_selection_info()
+        self._debloater_show_details()
 
     def _debloater_selected_records(self):
-        if not hasattr(self, "debloater_tree") or not self.debloater_tree.winfo_exists():
-            return []
-        return [self.debloater_record_map[item] for item in self.debloater_tree.selection() if item in self.debloater_record_map]
+        selected = getattr(self, "debloater_selected_packages", set())
+        return [self.debloater_record_map[item] for item in sorted(selected)
+                if item in self.debloater_record_map]
 
     def _debloater_show_details(self):
         selected = self._debloater_selected_records()
         if not selected or not hasattr(self, "debloater_details") or not self.debloater_details.winfo_exists():
             return
         item = selected[0]
+        version = item.version_name or "nezjištěna"
+        if item.version_code:
+            version += f" (kód {item.version_code})"
+        warnings = []
+        if item.protection_reason:
+            warnings.append(f"🔒 Chráněný balíček: {item.protection_reason}. Odebrat ani vypnout ho nelze "
+                            "(ani přes root), dokud pro roli nezvolíš jinou výchozí aplikaci.")
+        if item.ota_warning:
+            warnings.append("⚠ Pravděpodobný OTA/aktualizační balíček výrobce: odebrání nebo vypnutí "
+                            "může rozbít aktualizace firmwaru.")
         text = (
-            f"Balíček: {item.package}\nStav profilu {item.user_id}: {item.state}\nTyp: {'Systémový' if item.is_system else 'Uživatelský'}\n"
+            f"Název: {item.label or 'nezjištěn (zařízení ho v dumpsys neuvádí)'}\n"
+            f"Balíček: {item.package}\nVerze: {version}\n"
+            f"Velikost APK (base+split): {self.debloater_manager.format_size(item.size_bytes)}\n"
+            + (f"Cesty APK: {'; '.join(item.apk_paths)}\n" if item.apk_paths else "")
+            + f"Stav profilu {item.user_id}: {item.state}\nTyp: {'Systémový' if item.is_system else 'Uživatelský'}\n"
             f"Zdroj databáze: {item.catalog.source}\nÚroveň odstranění: {item.catalog.localized_removal} ({item.catalog.removal})\n\n"
-            f"Popis: {item.catalog.description}\n\nZávislosti: {', '.join(item.catalog.dependencies) or 'neuvedeny'}\n"
+            + ("\n".join(warnings) + "\n\n" if warnings else "")
+            + f"Popis: {item.catalog.description}\n\nZávislosti: {', '.join(item.catalog.dependencies) or 'neuvedeny'}\n"
             f"Používají tento balíček: {', '.join(item.catalog.needed_by) or 'neuvedeno'}\n"
             f"Štítky: {', '.join(item.catalog.labels) or 'žádné'}\n\n"
-            + ("Tento balíček je chráněná základní součást Androidu." if item.package in {
-                "android", "com.android.systemui", "com.android.settings", "com.android.phone",
-                "com.android.server.telecom", "com.android.providers.telephony", "com.android.providers.settings",
-                "com.android.permissioncontroller", "com.google.android.permissioncontroller", "com.google.android.gms",
-                "com.google.android.gsf", "com.android.vending",
-            } else "Před změnou zkontroluj, zda máš náhradní aplikaci a rozumíš uvedeným závislostem.")
+            "Před změnou zkontroluj, zda máš náhradní aplikaci a rozumíš uvedeným závislostem."
         )
         self.debloater_details.configure(state="normal")
         self.debloater_details.delete("1.0", "end")
@@ -7975,20 +8155,22 @@ class AcidFlashApp:
         if not hasattr(self, "debloater_tree"):
             return
         self.debloater_tree.selection_remove(self.debloater_tree.selection())
-        installed = set(self.debloater_record_map)
+        installed = {name for name, item in self.debloater_record_map.items() if item.state != "Odebráno"}
         chosen = [
             item.package for item in self.debloater_records
             if item.can_recommend_removal
             and not (set(item.catalog.needed_by) & installed)
             and self.debloater_tree.exists(item.package)
         ]
-        for package in chosen:
-            self.debloater_tree.selection_add(package)
+        self.debloater_selected_packages = set(chosen)
+        self._debloater_render_records()
         if chosen:
             self.debloater_tree.focus(chosen[0])
             self.debloater_tree.see(chosen[0])
         self._debloater_show_details()
-        self._debloater_write_output(f"Vybráno {len(chosen)} balíčků s úrovní Recommended. Výběr před odebráním zkontroluj.")
+        self._debloater_write_output(
+            f"Vybráno {len(chosen)} balíčků s úrovní Recommended (bez chráněných výchozích aplikací a OTA balíčků). "
+            "Výběr před odebráním zkontroluj.")
 
     def _debloater_export_selection(self):
         selected = self._debloater_selected_records()
@@ -8004,6 +8186,454 @@ class AcidFlashApp:
             self._debloater_write_output(f"Exportováno {len(selected)} balíčků:\n{path}")
         except DebloaterError as exc:
             messagebox.showerror("Debloater – export", str(exc), parent=self.root)
+
+
+    def _debloater_select_all_shown(self):
+        if not hasattr(self, "debloater_tree") or not self.debloater_tree.winfo_exists():
+            return
+        self.debloater_selected_packages |= set(self.debloater_tree.get_children())
+        self._debloater_render_records()
+        self._debloater_write_output(
+            f"Vybráno celkem {len(self.debloater_selected_packages)} balíčků (včetně dříve vybraných mimo filtr).")
+
+    def _debloater_import_selection(self):
+        if not getattr(self, "debloater_records", []):
+            messagebox.showinfo("Debloater", "Nejdřív načti aplikace ze zařízení, aby šlo import spárovat se seznamem.", parent=self.root)
+            return
+        path = filedialog.askopenfilename(
+            title="Import výběru balíčků",
+            filetypes=[("CSV / text", "*.csv *.txt"), ("Všechny soubory", "*.*")])
+        if not path:
+            return
+        try:
+            imported = self.debloater_manager.import_selection(path)
+        except DebloaterError as exc:
+            messagebox.showerror("Debloater – import", str(exc), parent=self.root)
+            return
+        matched, missing = self.debloater_manager.match_selection(imported.packages, self.debloater_records)
+        self.debloater_selected_packages = set(matched)
+        self._debloater_render_records()
+        lines = [f"Import z {path}:", f"Označeno v seznamu: {len(matched)} balíčků."]
+        if missing:
+            lines.append(f"V aktuálním seznamu profilu chybí {len(missing)} balíčků (jiné zařízení/profil, nebo už nejsou v ROM):")
+            lines.extend(f"• {name}" for name in missing[:30])
+            if len(missing) > 30:
+                lines.append(f"… a dalších {len(missing) - 30}")
+        if imported.invalid:
+            lines.append(f"Neplatné řádky přeskočeny ({len(imported.invalid)}): " + "; ".join(imported.invalid[:10]))
+        if imported.duplicates:
+            lines.append(f"Duplicitní řádky sloučeny: {imported.duplicates}.")
+        lines.append("Výběr před jakoukoli akcí zkontroluj; import sám nic nemění.")
+        self._debloater_write_output("\n".join(lines))
+        self._debloater_show_details()
+
+    def _debloater_save_preset(self):
+        selected = self._debloater_selected_records()
+        if not selected:
+            messagebox.showinfo("Debloater – preset", "Nejdřív vyber balíčky v seznamu.", parent=self.root)
+            return
+        name = simpledialog.askstring(
+            "Uložit preset", f"Název presetu ({len(selected)} balíčků):", parent=self.root)
+        if not name:
+            return
+        note = simpledialog.askstring(
+            "Uložit preset", "Poznámka (nepovinná):", parent=self.root) or ""
+        info = getattr(self, "debloater_device_info", {}) or {}
+        try:
+            preset = self.debloater_manager.create_preset(
+                name, [item.package for item in selected],
+                manufacturer=info.get("manufacturer", ""), model=info.get("model", ""),
+                android_version=info.get("android_version", ""), note=note)
+            try:
+                path = self.debloater_manager.save_preset(preset)
+            except DebloaterError:
+                if not messagebox.askyesno(
+                        "Uložit preset", f"Preset „{preset.name}“ už existuje. Přepsat?",
+                        parent=self.root):
+                    return
+                path = self.debloater_manager.save_preset(preset, overwrite=True)
+        except DebloaterError as exc:
+            messagebox.showerror("Debloater – preset", str(exc), parent=self.root)
+            return
+        self._debloater_write_output(f"Preset uložen (offline): {preset.describe()}\n{path}")
+
+    def _debloater_presets(self):
+        if not getattr(self, "debloater_records", []):
+            messagebox.showinfo(
+                "Debloater – presety",
+                "Nejdřív načti aplikace ze zařízení, aby šel preset porovnat s aktuálním seznamem.",
+                parent=self.root)
+            return
+        protected = dict(getattr(self, "debloater_dynamic_protected", {}))
+        builtin = self.debloater_manager.builtin_presets(self.debloater_records, protected)
+        saved = self.debloater_manager.list_presets()
+        presets = builtin + saved
+        window = tk.Toplevel(self.root)
+        window.title("Debloater – presety")
+        window.geometry("820x520")
+        tk.Label(window, text="Vestavěné úrovně z UAD-NG a uložené presety (fungují offline)",
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        listing = tk.Listbox(window, font=("Consolas", 9), height=10)
+        listing.pack(fill="both", expand=True, padx=14, pady=6)
+        for preset in presets:
+            listing.insert("end", preset.describe())
+        if not saved:
+            listing.insert("end", "(žádný uložený preset – vytvoř ho tlačítkem Uložit preset z výběru)")
+        detail = tk.Text(window, height=9, font=("Consolas", 9), wrap="word")
+        detail.pack(fill="both", expand=True, padx=14, pady=6)
+
+        def chosen_preset():
+            selection = listing.curselection()
+            if not selection or selection[0] >= len(presets):
+                return None
+            return presets[selection[0]]
+
+        def show_diff(_event=None):
+            preset = chosen_preset()
+            if preset is None:
+                return
+            diff = self.debloater_manager.diff_preset(
+                preset, self.debloater_records,
+                selected=getattr(self, "debloater_selected_packages", set()),
+                protected=protected)
+            detail.configure(state="normal")
+            detail.delete("1.0", "end")
+            detail.insert("1.0", diff.describe())
+            detail.configure(state="disabled")
+
+        def apply_preset():
+            preset = chosen_preset()
+            if preset is None:
+                return
+            diff = self.debloater_manager.diff_preset(
+                preset, self.debloater_records,
+                selected=getattr(self, "debloater_selected_packages", set()),
+                protected=protected)
+            if not diff.selectable:
+                messagebox.showinfo("Debloater – preset",
+                                    "Z presetu není na tomto zařízení co označit.\n\n" + diff.describe(),
+                                    parent=window)
+                return
+            if not messagebox.askyesno(
+                    "Použít preset",
+                    diff.describe() + "\n\nOznačit tyto balíčky ve výběru? Samotné použití presetu nic nemění; "
+                    "akci zvolíš až tlačítky Vypnout/Odebrat.", parent=window):
+                return
+            self.debloater_selected_packages = set(diff.selectable)
+            window.destroy()
+            self._debloater_render_records()
+            self._debloater_show_details()
+            self._debloater_write_output(
+                f"Preset „{preset.name}“: označeno {len(diff.selectable)} balíčků. "
+                f"Chybí {len(diff.missing)}, chráněných přeskočeno {len(diff.protected)}, "
+                f"rizikových {len(diff.risky)}, OTA varování {len(diff.ota)}. Výběr před akcí zkontroluj.")
+
+        def delete_preset():
+            preset = chosen_preset()
+            if preset is None or preset in builtin:
+                messagebox.showinfo("Debloater – preset", "Vestavěný preset smazat nelze; vyber uložený preset.",
+                                    parent=window)
+                return
+            if not messagebox.askyesno("Smazat preset", f"Smazat preset „{preset.name}“?", parent=window):
+                return
+            try:
+                self.debloater_manager.delete_preset(preset.name)
+            except DebloaterError as exc:
+                messagebox.showerror("Debloater – preset", str(exc), parent=window)
+                return
+            window.destroy()
+            self._debloater_write_output(f"Preset „{preset.name}“ smazán.")
+
+        def export_preset():
+            preset = chosen_preset()
+            if preset is None:
+                return
+            path = filedialog.asksaveasfilename(
+                title="Export presetu", defaultextension=".json",
+                filetypes=[("ACID FLASH preset", "*.json")], parent=window)
+            if not path:
+                return
+            try:
+                self.debloater_manager.export_preset(path, preset)
+                self._debloater_write_output(f"Preset exportován:\n{path}")
+            except DebloaterError as exc:
+                messagebox.showerror("Debloater – preset", str(exc), parent=window)
+
+        def import_preset():
+            path = filedialog.askopenfilename(
+                title="Import presetu", filetypes=[("ACID FLASH preset", "*.json")], parent=window)
+            if not path:
+                return
+            try:
+                preset = self.debloater_manager.import_preset(path)
+                if messagebox.askyesno(
+                        "Import presetu",
+                        f"Importovat a uložit preset „{preset.name}“ ({len(preset.packages)} balíčků)?",
+                        parent=window):
+                    try:
+                        self.debloater_manager.save_preset(preset)
+                    except DebloaterError:
+                        if messagebox.askyesno("Import presetu",
+                                               "Preset se stejným názvem už existuje. Přepsat?",
+                                               parent=window):
+                            self.debloater_manager.save_preset(preset, overwrite=True)
+                window.destroy()
+                self._debloater_presets()
+            except DebloaterError as exc:
+                messagebox.showerror("Debloater – preset", str(exc), parent=window)
+
+        listing.bind("<<ListboxSelect>>", show_diff)
+        if presets:
+            listing.selection_set(0)
+            show_diff()
+        buttons = tk.Frame(window)
+        buttons.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(buttons, "Použít (označit výběr)", apply_preset, True).pack(side="left")
+        self._button(buttons, "Export presetu", export_preset).pack(side="left", padx=7)
+        self._button(buttons, "Import presetu", import_preset).pack(side="left", padx=7)
+        self._button(buttons, "Smazat preset", delete_preset).pack(side="left", padx=7)
+        self._button(buttons, "Zavřít", window.destroy).pack(side="left", padx=7)
+
+    def _debloater_history(self):
+        serial = self._debloater_selected_serial()
+        if not serial:
+            messagebox.showinfo("Debloater", "Vyber online autorizované ADB zařízení.", parent=self.root)
+            return
+        user_id = self._debloater_selected_user()
+        entries = self.debloater_manager.list_history(serial, user_id, limit=50)
+        window = tk.Toplevel(self.root)
+        window.title("Debloater – historie dávek")
+        window.geometry("760x460")
+        tk.Label(window, text=f"Žurnál dávek pro {serial}, profil {user_id} "
+                              f"({self.debloater_manager.history_dir})",
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        listing = tk.Listbox(window, font=("Consolas", 9), height=12)
+        listing.pack(fill="both", expand=True, padx=14, pady=6)
+        if entries:
+            for entry in entries:
+                listing.insert("end", entry.describe())
+        else:
+            listing.insert("end", "Zatím žádná dávka. Žurnál se zapisuje automaticky před každou dávkovou změnou.")
+        detail = tk.Text(window, height=7, font=("Consolas", 9), wrap="word")
+        detail.pack(fill="both", expand=True, padx=14, pady=6)
+        def show_entry(_event=None):
+            selection = listing.curselection()
+            if not selection or not entries:
+                return
+            entry = entries[selection[0]]
+            lines = [entry.describe(), f"Akce: {entry.action}  Stav žurnálu: {entry.status}", ""]
+            for package in entry.packages:
+                lines.append(f"• {package}  (předchozí stav: {entry.previous_states.get(package, 'neznámý')})")
+            if entry.note:
+                lines.append("")
+                lines.append(entry.note)
+            detail.configure(state="normal")
+            detail.delete("1.0", "end")
+            detail.insert("1.0", "\n".join(lines))
+            detail.configure(state="disabled")
+        listing.bind("<<ListboxSelect>>", show_entry)
+        buttons = tk.Frame(window)
+        buttons.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(buttons, "Vrátit poslední dávku", lambda: (window.destroy(), self._debloater_undo_last()), True).pack(side="left")
+        self._button(buttons, "Zavřít", window.destroy).pack(side="left", padx=7)
+
+    def _debloater_undo_last(self):
+        serial = self._debloater_selected_serial()
+        if not serial or not getattr(self, "debloater_records", []):
+            messagebox.showinfo("Debloater", "Vyber zařízení a nejdřív načti jeho balíčky.", parent=self.root)
+            return
+        user_id = self._debloater_selected_user()
+        records = tuple(self.debloater_records)
+        preview = self.debloater_manager.preview_undo(serial, user_id, records)
+        if preview is None:
+            messagebox.showinfo("Debloater", "Pro toto zařízení a profil není v žurnálu žádná dávka k vrácení.", parent=self.root)
+            return
+        allow_risky = bool(self.debloater_allow_risky.get())
+        if preview.risky_packages:
+            if not allow_risky:
+                messagebox.showinfo(
+                    "Debloater – vrácení dávky",
+                    "Vrácení dávky by vypínalo/odebíralo expertní nebo závislé balíčky:\n"
+                    + "\n".join(preview.risky_packages[:12])
+                    + "\n\nZaškrtni nejdřív „Povolit Expert / Unsafe / neznámé balíčky“.", parent=self.root)
+                return
+            typed = simpledialog.askstring(
+                "Expertní zásah",
+                "Vrácení dávky zasáhne expertní/závislé balíčky:\n"
+                + "\n".join(preview.risky_packages[:12])
+                + "\n\nNapiš RIZIKO pro potvrzení:", parent=self.root)
+            if typed != "RIZIKO":
+                return
+        step_lines = []
+        action_labels = {"restore": "obnovit", "enable": "povolit", "disable": "vypnout",
+                         "uninstall": "odebrat", "restore-backup": "obnovit ze zálohy"}
+        for package, actions in preview.steps:
+            step_lines.append(f"• {package}: " + " → ".join(action_labels.get(a, a) for a in actions))
+        if not messagebox.askyesno(
+            "Vrátit poslední dávku",
+            f"Poslední dávka: {preview.entry.describe()}\nZařízení: {serial}\nProfil: {user_id}\n\n"
+            + ("\n".join(step_lines[:20]) if step_lines else "Všechny balíčky už jsou v původním stavu.")
+            + (f"\nPřeskočeno (už v původním stavu): {len(preview.skipped)}" if preview.skipped else "")
+            + "\n\nPokračovat?", parent=self.root):
+            return
+        self._start_background_task(
+            "Debloater – vrácení poslední dávky",
+            lambda: self.debloater_manager.undo_last_batch(serial, user_id, records, allow_risky=allow_risky, protected=dict(getattr(self, 'debloater_dynamic_protected', {}))),
+            self._debloater_actions_done,
+        )
+
+    def _debloater_detect_root(self):
+        serial = self._debloater_selected_serial()
+        if not serial:
+            messagebox.showinfo("Debloater", "Vyber online autorizované ADB zařízení.", parent=self.root)
+            return
+        self._start_background_task(
+            "Debloater – zjištění rootu",
+            lambda: self.debloater_manager.detect_root(serial),
+            self._debloater_root_status_done,
+        )
+
+    def _debloater_root_status_done(self, status, error):
+        if error:
+            self.debloater_root_status.set(f"Zjištění rootu selhalo: {error}")
+            return
+        self.debloater_root_status.set(status.describe())
+        self._debloater_write_output(status.describe())
+
+    def _debloater_root_single_selection(self):
+        selected = self._debloater_selected_records()
+        serial = self._debloater_selected_serial()
+        if not serial or len(selected) != 1:
+            messagebox.showinfo("Debloater – root",
+                                "Vyber zařízení a právě jeden balíček; root akce se provádějí po jednom.",
+                                parent=self.root)
+            return None, None
+        return serial, selected[0]
+
+    def _debloater_root_confirm(self, title, item, extra):
+        if item.protection_reason:
+            messagebox.showinfo(
+                "Debloater – chráněný balíček",
+                f"{item.package} je na tomto zařízení chráněný: {item.protection_reason}. "
+                "Nejdřív zvol jinou výchozí aplikaci pro tuto roli.", parent=self.root)
+            return False
+        if item.ota_warning:
+            extra += "\n⚠ Pravděpodobný OTA/aktualizační balíček výrobce – zásah může rozbít aktualizace firmwaru."
+        typed = simpledialog.askstring(
+            title,
+            f"Balíček: {item.package} ({item.catalog.localized_removal})\n{extra}\n\n"
+            "Před akcí se povinně zálohují APK do %APPDATA%\\ACIDFlash\\debloat-backups.\n"
+            "Napiš SMAZAT pro potvrzení:", parent=self.root)
+        return typed == "SMAZAT"
+
+    def _debloater_root_delete(self):
+        serial, item = self._debloater_root_single_selection()
+        if item is None:
+            return
+        if not self._debloater_root_confirm(
+                "Skutečné smazání z /system", item,
+                "APK se fyzicky smaže ze systémového oddílu. OTA aktualizace může poté selhat "
+                "a obnova může vyžadovat reflash firmwaru."):
+            return
+        user_id = self._debloater_selected_user()
+        records = tuple(self.debloater_records)
+        allow_risky = bool(self.debloater_allow_risky.get())
+        self._start_background_task(
+            "Debloater – mazání z /system (root)",
+            lambda: self.debloater_manager.root_delete_package(serial, user_id, item.package, records, allow_risky, protected=dict(getattr(self, 'debloater_dynamic_protected', {}))),
+            self._debloater_root_action_done,
+        )
+
+    def _debloater_magisk_hide(self):
+        serial, item = self._debloater_root_single_selection()
+        if item is None:
+            return
+        if not self._debloater_root_confirm(
+                "Skrytí přes Magisk modul", item,
+                "Balíček se překryje Magisk overlay modulem (.replace); systémový oddíl zůstane "
+                "nedotčený a změna se projeví po restartu."):
+            return
+        user_id = self._debloater_selected_user()
+        records = tuple(self.debloater_records)
+        allow_risky = bool(self.debloater_allow_risky.get())
+        self._start_background_task(
+            "Debloater – Magisk overlay",
+            lambda: self.debloater_manager.magisk_hide_package(serial, user_id, item.package, records, allow_risky, protected=dict(getattr(self, 'debloater_dynamic_protected', {}))),
+            self._debloater_root_action_done,
+        )
+
+    def _debloater_root_action_done(self, outcome, error):
+        if error:
+            self._debloater_write_output(f"Root akce nebyla provedena:\n{error}")
+            return
+        result, backup = outcome
+        self._debloater_write_output(
+            f"[{'OK' if result.success else 'CHYBA'}] {result.package} | {result.action}\n{result.message}")
+        self.debloater_selected_packages = set()
+        if result.success and messagebox.askyesno(
+                "Debloater – root", "Akce dokončena. Restartovat zařízení nyní?", parent=self.root):
+            self._debloater_reboot()
+            return
+        self._refresh_debloater_packages()
+
+    def _debloater_restore_backup(self):
+        serial = self._debloater_selected_serial()
+        if not serial:
+            messagebox.showinfo("Debloater", "Vyber online autorizované ADB zařízení.", parent=self.root)
+            return
+        backups = self.debloater_manager.list_backups(serial)
+        if not backups:
+            messagebox.showinfo("Debloater – zálohy",
+                                "Pro toto zařízení zatím nejsou žádné zálohy APK "
+                                "(z root režimu ani zálohy před odebráním).",
+                                parent=self.root)
+            return
+        window = tk.Toplevel(self.root)
+        window.title("Debloater – obnova ze zálohy")
+        window.geometry("760x380")
+        tk.Label(window, text="Zálohy balíčků pro toto zařízení (root, Magisk i před odebráním)",
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        listing = tk.Listbox(window, font=("Consolas", 9), height=10)
+        listing.pack(fill="both", expand=True, padx=14, pady=6)
+        for backup in backups:
+            listing.insert("end", backup.describe())
+        listing.selection_set(0)
+        buttons = tk.Frame(window)
+        buttons.pack(fill="x", padx=14, pady=(0, 12))
+        def restore_selected():
+            selection = listing.curselection()
+            if not selection:
+                return
+            backup = backups[selection[0]]
+            window.destroy()
+            if not messagebox.askyesno(
+                    "Obnovit ze zálohy",
+                    f"Obnovit {backup.package} ze zálohy {backup.created_at}?\n"
+                    "S rootem se APK zkopíruje zpět na původní místo, bez rootu se nainstaluje jako aktualizace.",
+                    parent=self.root):
+                return
+            user_id = self._debloater_selected_user()
+            self._start_background_task(
+                "Debloater – obnova ze zálohy",
+                lambda: [self.debloater_manager.restore_backup(serial, user_id, backup)],
+                self._debloater_actions_done,
+            )
+        self._button(buttons, "Obnovit vybranou zálohu", restore_selected, True).pack(side="left")
+        self._button(buttons, "Zavřít", window.destroy).pack(side="left", padx=7)
+
+    def _debloater_reboot(self):
+        serial = self._debloater_selected_serial()
+        if not serial:
+            messagebox.showinfo("Debloater", "Vyber online autorizované ADB zařízení.", parent=self.root)
+            return
+        if not messagebox.askyesno("Restart zařízení", f"Restartovat zařízení {serial}?", parent=self.root):
+            return
+        self._start_background_task(
+            "Restart zařízení",
+            lambda: self.debloater_manager.reboot_device(serial),
+            lambda _result, error: self._debloater_write_output(
+                f"Restart selhal: {error}" if error else "Zařízení se restartuje."),
+        )
 
     def _debloater_save_snapshot(self):
         serial = self._debloater_selected_serial()
@@ -8048,7 +8678,7 @@ class AcidFlashApp:
         user_id = self._debloater_selected_user()
         self._start_background_task(
             "Obnovení snapshotu Debloateru",
-            lambda: self.debloater_manager.apply_snapshot(serial, user_id, snapshot, current_records),
+            lambda: self.debloater_manager.apply_snapshot(serial, user_id, snapshot, current_records, protected=dict(getattr(self, 'debloater_dynamic_protected', {}))),
             self._debloater_actions_done,
         )
 
@@ -8058,8 +8688,52 @@ class AcidFlashApp:
         if not serial or not selected:
             messagebox.showinfo("Debloater", "Vyber ADB zařízení a alespoň jeden balíček.", parent=self.root)
             return
+        # Keep removed packages and installed packages in separate actions.
+        if action == "restore":
+            applicable = [item for item in selected if item.state == "Odebráno"]
+            if not applicable:
+                messagebox.showinfo("Debloater",
+                                    "Ve výběru není žádný odebraný balíček. Odebrané najdeš ve filtru stavu „Odebráno“.",
+                                    parent=self.root)
+                return
+            if len(applicable) < len(selected) and not messagebox.askyesno(
+                    "Debloater – obnova",
+                    f"Obnoví se jen {len(applicable)} odebraných balíčků z výběru; ostatní se přeskočí. Pokračovat?",
+                    parent=self.root):
+                return
+            selected = applicable
+        elif any(item.state == "Odebráno" for item in selected):
+            applicable = [item for item in selected if item.state != "Odebráno"]
+            if not applicable:
+                messagebox.showinfo("Debloater",
+                                    "Vybrané balíčky jsou pro tento profil už odebrané. Použij „Obnovit vybrané odebrané“.",
+                                    parent=self.root)
+                return
+            if not messagebox.askyesno(
+                    "Debloater",
+                    f"{len(selected) - len(applicable)} odebraných balíčků ve výběru se pro tuto akci přeskočí. Pokračovat?",
+                    parent=self.root):
+                return
+            selected = applicable
         user_id = self._debloater_selected_user()
         allow_risky = bool(self.debloater_allow_risky.get())
+        # Disable-first: for Advanced and riskier packages offer disabling
+        # and testing the phone before a profile uninstall.
+        if action == "uninstall":
+            candidates = self.debloater_manager.disable_first_candidates(selected)
+            if candidates:
+                answer = messagebox.askyesnocancel(
+                    "Nejdřív vypnout a otestovat?",
+                    f"Výběr obsahuje {len(candidates)} balíčků úrovně Advanced a rizikovějších:\n"
+                    + "\n".join(candidates[:12])
+                    + "\n\nDoporučený postup je balíčky nejdřív VYPNOUT, pár dní otestovat telefon "
+                      "a teprve pak je odebrat. Vypnutí se dá kdykoli vrátit tlačítkem Povolit.\n\n"
+                      "Ano = místo odebrání vypnout\nNe = pokračovat odebráním\nZrušit = nic nedělat",
+                    parent=self.root)
+                if answer is None:
+                    return
+                if answer:
+                    action = "disable"
         risky = [item for item in selected if item.catalog.removal in {"Expert", "Unsafe", "Unknown"}]
         if risky and allow_risky and action in {"uninstall", "disable"}:
             expected = "RIZIKO"
@@ -8072,22 +8746,44 @@ class AcidFlashApp:
             )
             if typed != expected:
                 return
-        action_label = {"uninstall": "odebrat pouze pro vybraný profil", "disable": "vypnout", "enable": "povolit"}.get(action, action)
-        package_lines = "\n".join(f"• {item.package} — {item.catalog.localized_removal}" for item in selected[:20])
+        action_label = {"uninstall": "odebrat pouze pro vybraný profil", "disable": "vypnout",
+                        "enable": "povolit", "restore": "obnovit odebrané"}.get(action, action)
+        ota_selected = [item.package for item in selected if item.ota_warning]
+        if ota_selected and action in {"uninstall", "disable"} and not messagebox.askyesno(
+                "Varování: OTA / aktualizace firmwaru",
+                "Výběr obsahuje pravděpodobné OTA/aktualizační balíčky výrobce:\n"
+                + "\n".join(ota_selected[:12])
+                + "\n\nJejich odebrání/vypnutí může rozbít aktualizace firmwaru. Opravdu pokračovat?",
+                parent=self.root):
+            return
+        package_lines = "\n".join(
+            f"• {item.package} — {item.catalog.localized_removal}"
+            + (f" — {self.debloater_manager.format_size(item.size_bytes)}" if item.size_bytes else "")
+            + (" — ⚠ OTA" if item.ota_warning else "")
+            for item in selected[:20])
         if len(selected) > 20:
             package_lines += f"\n… a dalších {len(selected) - 20} balíčků"
         if not messagebox.askyesno(
             "Zkontrolovat výběr",
             f"Operace: {action_label}\nZařízení: {serial}\nAndroid user ID: {user_id}\nPočet balíčků: {len(selected)}\n\n{package_lines}\n\n"
-            "Při odebrání systémový APK soubor zůstane v ROM; data se zachovají přes -k. Některé OEM balíčky mohou být chráněné a Android operaci odmítne.",
+            "Při odebrání systémový APK soubor zůstane v ROM; data se zachovají přes -k. Některé OEM balíčky mohou být chráněné a Android operaci odmítne. "
+            + ("Před dávkou se zálohují APK vybraných balíčků; když záloha selže, dávka se neprovede. "
+               if action in {"uninstall", "disable"} and getattr(self, "debloater_backup_before", None)
+               and self.debloater_backup_before.get() else "")
+            + "Dávka se zapíše do žurnálu a půjde vrátit přes Historie / Vrátit poslední dávku.",
             parent=self.root,
         ):
             return
         records = tuple(self.debloater_records)
         packages = tuple(item.package for item in selected)
+        backup_before = bool(getattr(self, "debloater_backup_before", None)
+                             and self.debloater_backup_before.get())
+        protected = dict(getattr(self, "debloater_dynamic_protected", {}))
         self._start_background_task(
             "Debloater – " + action_label,
-            lambda: self.debloater_manager.batch_change(serial, user_id, packages, action, records, allow_risky=allow_risky),
+            lambda: self.debloater_manager.batch_change(
+                serial, user_id, packages, action, records, allow_risky=allow_risky,
+                protected=protected, backup_before=backup_before),
             self._debloater_actions_done,
         )
 
@@ -8133,6 +8829,7 @@ class AcidFlashApp:
                 lines.append(item.message)
             lines.append("")
         self._debloater_write_output("\n".join(lines))
+        self.debloater_selected_packages = set()
         self._refresh_debloater_packages()
 
     def _android_runtime_page(self):

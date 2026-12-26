@@ -1,0 +1,10 @@
+{
+  "format": "acid-flash-uad-ng-snapshot-v1",
+  "source": "Universal Android Debloater Next Generation (UAD-NG)",
+  "project_url": "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation",
+  "catalog_url": "https://raw.githubusercontent.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/refs/heads/main/resources/assets/uad_lists.json",
+  "snapshot_date": "2026-12-26",
+  "entries": 5417,
+  "sha256": "bf4afd3107a6fe3c8dcce4835b563dcc9a7257b962cb0c9a8b75aad1749a3015",
+  "license": "GPL-3.0 (see NOTICE-UAD-NG.md)"
+}

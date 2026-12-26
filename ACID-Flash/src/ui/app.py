@@ -23,6 +23,13 @@ from src.core.android_runtime import (
     ANDROID_CMDLINE_TOOLS_URL, ANDROID_CLI_URL, ANDROID_EMULATOR_URL,
 )
 from src.core.android_settings_shortcuts import AndroidSettingsShortcuts, AndroidSettingsShortcutError
+from src.core.genymotion import (
+    GENYMOTION_DOWNLOAD_URL, GenymotionError, GenymotionManager,
+)
+from src.core.emulator_setup import (
+    API_CHOICES, DEFAULT_API_LEVEL, EmulatorSetup, EmulatorSetupError,
+    default_setup_sdk_root,
+)
 from src.core.apk_compatibility import APKCompatibilityAnalyzer, APKCompatibilityError
 from src.core.apk_component_inspector import APKComponentInspector, APKComponentInspectorError, APKManifestReport
 from src.core.app_bundle import AppBundleManager, AppBundleError
@@ -8199,6 +8206,26 @@ class AcidFlashApp:
         ).pack(side="left", padx=(0, 14))
         self._button(package_row, "Instalovat doporučenou sadu", self._android_sdk_install_recommended, True).pack(side="left")
         self._button(package_row, "Otevřít oficiální návod", lambda: webbrowser.open(ANDROID_EMULATOR_URL)).pack(side="left", padx=8)
+        wizard_row = tk.Frame(packages, bg=PANEL)
+        wizard_row.pack(fill="x", padx=14, pady=(0, 8))
+        tk.Label(wizard_row, text="Nemáš Android SDK?", bg=PANEL, fg=TEXT).pack(side="left", padx=(0, 7))
+        tk.Label(wizard_row, text="API", bg=PANEL, fg=TEXT).pack(side="left", padx=(0, 7))
+        self.emulator_setup_api_var = tk.StringVar(value=DEFAULT_API_LEVEL)
+        ttk.Combobox(
+            wizard_row, textvariable=self.emulator_setup_api_var, state="readonly", width=8,
+            values=API_CHOICES,
+        ).pack(side="left", padx=(0, 14))
+        self._button(wizard_row, "Nainstalovat emulátor na jedno kliknutí", self._emulator_setup_wizard, True).pack(side="left")
+        tk.Label(
+            wizard_row,
+            text="Stáhne oficiální SDK nástroje, emulátor a systémový image, vytvoří virtuální telefon a spustí ho.",
+            bg=PANEL, fg=MUTED,
+        ).pack(side="left", padx=10)
+        self.emulator_setup_output = tk.Text(packages, height=4, bg=PANEL, fg=TEXT, insertbackground=TEXT,
+                                             relief="flat", font=("Consolas", 9), wrap="word")
+        self.emulator_setup_output.pack(fill="x", padx=14, pady=(0, 12))
+        self.emulator_setup_output.insert("1.0", "Průvodce zatím nebyl spuštěn.")
+        self.emulator_setup_output.configure(state="disabled")
 
         avd = self._card(
             self.content,
@@ -8236,9 +8263,37 @@ class AcidFlashApp:
         self._button(avd_actions, "Vypnout vybraný emulátor", self._android_avd_stop).pack(side="left", padx=8)
         self._button(avd_actions, "Kontrola hardwarové akcelerace", self._android_acceleration_check).pack(side="left", padx=8)
 
+        geny = self._card(
+            self.content,
+            "Genymotion Desktop",
+            "Volitelná integrace proprietárního Genymotionu (nepřibaluje se). Personal Use verze je zdarma po vytvoření účtu, jen pro osobní použití; seznam, start a stop zařízení fungují i v ní, vytváření zařízení přes CLI je placené. Připojení probíhá přes běžné adb connect.",
+        )
+        geny.pack(fill="x", pady=(0, 10))
+        geny_row = tk.Frame(geny, bg=PANEL)
+        geny_row.pack(fill="x", padx=14, pady=(12, 8))
+        tk.Label(geny_row, text="Zařízení", bg=PANEL, fg=TEXT).pack(side="left", padx=(0, 7))
+        self.genymotion_choice_var = tk.StringVar()
+        self.genymotion_combo = ttk.Combobox(geny_row, textvariable=self.genymotion_choice_var,
+                                             state="readonly", width=46)
+        self.genymotion_combo.pack(side="left", padx=(0, 8))
+        self._button(geny_row, "Obnovit Genymotion", self._genymotion_refresh).pack(side="left")
+        self._button(geny_row, "Vybrat gmtool.exe", self._genymotion_pick_gmtool).pack(side="left", padx=8)
+        self._button(geny_row, "Stáhnout Genymotion", lambda: webbrowser.open(GENYMOTION_DOWNLOAD_URL)).pack(side="left", padx=8)
+        geny_actions = tk.Frame(geny, bg=PANEL)
+        geny_actions.pack(fill="x", padx=14, pady=(0, 8))
+        self._button(geny_actions, "Spustit zařízení", self._genymotion_start, True).pack(side="left")
+        self._button(geny_actions, "Zastavit zařízení", self._genymotion_stop).pack(side="left", padx=8)
+        self._button(geny_actions, "Připojit přes ADB", self._genymotion_connect).pack(side="left", padx=8)
+        self.genymotion_output = tk.Text(geny, height=3, bg=PANEL, fg=TEXT, insertbackground=TEXT,
+                                         relief="flat", font=("Consolas", 9), wrap="word")
+        self.genymotion_output.pack(fill="x", padx=14, pady=(0, 12))
+        self.genymotion_output.insert("1.0", "Stav Genymotionu se načte po obnovení.")
+        self.genymotion_output.configure(state="disabled")
+        self._genymotion_devices = []
+
         apk = self._card(
             self.content,
-            "4. Instalace a spuštění APK",
+            "5. Instalace a spuštění APK",
             "Vyber připojený telefon nebo běžící emulátor. Instalace probíhá přes ADB a Android Package Manager; stav zařízení musí být 'device' (autorizováno).",
         )
         apk.pack(fill="x", pady=(0, 10))
@@ -8285,7 +8340,7 @@ class AcidFlashApp:
 
         aab = self._card(
             self.content,
-            "5. Android App Bundle (.aab) → APK set → zařízení",
+            "6. Android App Bundle (.aab) → APK set → zařízení",
             "Vytvoří APK set přizpůsobený přesně vybranému telefonu/emulátoru pomocí oficiálního bundletool a následně ho nainstaluje. Bez keystore použije bundletool debug signing; takto podepsaný balík není náhradou produkčního podpisu a nemusí aktualizovat aplikaci podepsanou jiným klíčem.",
         )
         aab.pack(fill="x", pady=(0, 10))
@@ -8433,8 +8488,8 @@ class AcidFlashApp:
             return
         api = self.android_sdk_api_var.get().strip()
         image_variant = self.android_sdk_image_var.get().strip()
-        if not re.fullmatch(r"[0-9]{2,3}", api):
-            messagebox.showerror("Android SDK", "API Level musí být číslo, například 37 (Android 17).", parent=self.root)
+        if not re.fullmatch(r"[0-9]{2,3}(\.[0-9]{1,2})?", api):
+            messagebox.showerror("Android SDK", "API Level musí být číslo, například 37.0 (Android 17) nebo 36.", parent=self.root)
             return
         packages = [
             "platform-tools",
@@ -8485,6 +8540,146 @@ class AcidFlashApp:
             text = f"SDK operace dokončena.\n{result}"
         self._android_runtime_set_text("android_sdk_status", text)
         self.status.set(text.splitlines()[0])
+
+    def _emulator_setup_wizard(self):
+        api = self.emulator_setup_api_var.get().strip() or DEFAULT_API_LEVEL
+        image_variant = self.android_sdk_image_var.get().strip()
+        avd_name = self.android_avd_name_var.get().strip() or "ACID-Android-37"
+        profile = self.android_avd_profile_var.get().strip() or "pixel_6"
+        current_root = self.android_sdk_manager.sdk_root
+        sdk_root = current_root if current_root.is_dir() else default_setup_sdk_root()
+        setup = EmulatorSetup(sdk_root, java_path=self.java_path or shutil.which("java"),
+                              progress=lambda msg: self.root.after(
+                                  0, self._android_runtime_set_text, "emulator_setup_output", msg))
+        try:
+            missing = setup.missing_pieces(api, image_variant, avd_name=avd_name)
+        except Exception:
+            missing = []
+        plan = "\n".join(f"• {item}" for item in missing) or "• vše už je nainstalované, jen se vytvoří/spustí AVD"
+        if not messagebox.askyesno(
+            "Instalace Android emulátoru",
+            "Průvodce na jedno kliknutí provede:\n\n" + plan +
+            f"\n\nSDK složka: {sdk_root}\nAPI: {api} ({image_variant}, x86_64), AVD: {avd_name} ({profile})"
+            "\n\nCelkové stažení může být přes 1 GB a instalace trvat desítky minut. "
+            "Součástí je přijetí licencí Android SDK od Googlu – pokračuj jen tehdy, pokud s nimi souhlasíš. "
+            "Admin práva nejsou potřeba.",
+            parent=self.root,
+        ):
+            return
+        self._android_runtime_set_text("emulator_setup_output", "Instalace emulátoru běží…")
+        self._start_background_task(
+            "Instalace Android emulátoru",
+            lambda: setup.run(accept_licenses=True, api_level=api, image_variant=image_variant,
+                              avd_name=avd_name, device_profile=profile),
+            self._emulator_setup_done,
+        )
+
+    def _emulator_setup_done(self, result, error):
+        if error:
+            text = f"Instalace emulátoru selhala:\n{error}"
+            self._android_runtime_set_text("emulator_setup_output", text)
+            self.status.set("Instalace emulátoru selhala.")
+            return
+        # Point the page at the SDK the wizard used and refresh everything.
+        try:
+            self.android_sdk_root_var.set(result.sdk_root)
+            self._android_sdk_apply_root(show_errors=False)
+        except Exception:
+            pass
+        self._android_sdk_refresh()
+        self._android_avd_refresh(silent=True)
+        self._android_runtime_refresh_targets(silent=True)
+        self._android_runtime_set_text("emulator_setup_output", result.render_text())
+        self.status.set(f"Android Emulator připraven: {result.serial}")
+
+    def _genymotion_manager(self):
+        return GenymotionManager(
+            self.saved_settings.get("genymotion_gmtool_path") or None,
+            adb_path=self.service.adb,
+        )
+
+    def _genymotion_pick_gmtool(self):
+        path = filedialog.askopenfilename(
+            title="Vybrat gmtool.exe z instalace Genymotion",
+            filetypes=[("gmtool", "gmtool.exe"), ("Všechny soubory", "*.*")],
+        )
+        if not path:
+            return
+        self.saved_settings["genymotion_gmtool_path"] = path
+        self.settings_store.save({"genymotion_gmtool_path": path})
+        self._genymotion_refresh()
+
+    def _genymotion_refresh(self):
+        self._start_background_task(
+            "Kontrola Genymotionu",
+            lambda: self._genymotion_manager().status(),
+            self._genymotion_status_done,
+        )
+
+    def _genymotion_status_done(self, result, error):
+        if error:
+            self._android_runtime_set_text("genymotion_output", f"Kontrola Genymotionu selhala:\n{error}")
+            return
+        self._genymotion_devices = list(result.devices)
+        if hasattr(self, "genymotion_combo") and self.genymotion_combo.winfo_exists():
+            labels = [device.label() for device in self._genymotion_devices]
+            self.genymotion_combo.configure(values=labels)
+            if labels and self.genymotion_choice_var.get() not in labels:
+                self.genymotion_choice_var.set(labels[0])
+            elif not labels:
+                self.genymotion_choice_var.set("")
+        self._android_runtime_set_text("genymotion_output", result.message)
+        self.status.set(result.message)
+
+    def _genymotion_selected(self):
+        label = self.genymotion_choice_var.get().strip()
+        for device in getattr(self, "_genymotion_devices", []):
+            if device.label() == label:
+                return device
+        messagebox.showinfo("Genymotion", "Nejdřív obnov seznam a vyber virtuální zařízení.", parent=self.root)
+        return None
+
+    def _genymotion_start(self):
+        device = self._genymotion_selected()
+        if device is None:
+            return
+        if not messagebox.askyesno("Spustit Genymotion zařízení", f"Spustit {device.name}?", parent=self.root):
+            return
+        def task():
+            manager = self._genymotion_manager()
+            fresh = manager.start_device(device)
+            serial = manager.connect_adb(fresh)
+            return f"Genymotion zařízení {fresh.name} běží a je připojené přes ADB: {serial}"
+        self._start_background_task("Spuštění Genymotion zařízení", task, self._genymotion_action_done)
+
+    def _genymotion_stop(self):
+        device = self._genymotion_selected()
+        if device is None:
+            return
+        if not messagebox.askyesno("Zastavit Genymotion zařízení", f"Zastavit {device.name}?", parent=self.root):
+            return
+        self._start_background_task(
+            "Zastavení Genymotion zařízení",
+            lambda: self._genymotion_manager().stop_device(device),
+            self._genymotion_action_done,
+        )
+
+    def _genymotion_connect(self):
+        device = self._genymotion_selected()
+        if device is None:
+            return
+        def task():
+            serial = self._genymotion_manager().connect_adb(device)
+            return f"Genymotion zařízení {device.name} připojeno přes ADB: {serial}"
+        self._start_background_task("Připojení Genymotion přes ADB", task, self._genymotion_action_done)
+
+    def _genymotion_action_done(self, result, error):
+        text = f"Genymotion operace selhala:\n{error}" if error else str(result)
+        self._android_runtime_set_text("genymotion_output", text)
+        self.status.set(text.splitlines()[0])
+        if not error:
+            self._android_runtime_refresh_targets(silent=True)
+            self._genymotion_refresh()
 
     def _android_avd_refresh(self, silent: bool = False):
         try:

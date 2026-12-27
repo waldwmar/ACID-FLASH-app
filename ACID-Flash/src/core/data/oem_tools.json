@@ -1,0 +1,193 @@
+{
+  "note": "Proprietární nástroje výrobců se k ACID FLASH nepřibalují. Stahují se výhradně z oficiálního zdroje výrobce po potvrzení uživatele a ověří se podpis vydavatele (Authenticode) a/nebo SHA-256, pokud ho výrobce publikuje. URL ověřeny 2026-12-27.",
+  "schema": 1,
+  "tools": [
+    {
+      "acquisition": "winget",
+      "capabilities": [
+        "Záloha a obnova dat",
+        "Aktualizace softwaru Galaxy zařízení",
+        "Nouzové obnovení softwaru a inicializace",
+        "Instalace Samsung USB ovladačů"
+      ],
+      "caveats": [
+        "Nouzové obnovení maže data zařízení.",
+        "Pro stažení firmwaru a flash v Download Mode má ACID FLASH vlastní implementaci FUS + Odin protokolu (samsung_fus.py, odin_protocol.py)."
+      ],
+      "download_url": "",
+      "install_paths_windows": [
+        "%ProgramFiles(x86)%\\Samsung\\Smart Switch PC\\SmartSwitch.exe",
+        "%ProgramFiles%\\Samsung\\Smart Switch PC\\SmartSwitch.exe"
+      ],
+      "key": "samsung-smart-switch",
+      "launch_args": [],
+      "license": "Vlastnický software Samsung (zdarma pro vlastníky Galaxy zařízení)",
+      "name": "Samsung Smart Switch",
+      "official_url": "https://www.samsung.com/uk/support/mobile-devices/smart-switch-app/",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "publisher": "Samsung Electronics Co., Ltd.",
+      "sha256": "",
+      "sha256_note": "Samsung hash instalátoru nepublikuje; ověř Authenticode podpis vydavatele, winget manifest hash ověřuje sám.",
+      "summary": "Oficiální PC nástroj Samsungu: záloha/obnova, aktualizace softwaru a Nouzové obnovení softwaru a inicializace (Emergency Software Recovery) po nepovedené aktualizaci.",
+      "vendor": "Samsung",
+      "winget_id": "Samsung.SmartSwitch"
+    },
+    {
+      "acquisition": "not-public",
+      "capabilities": [
+        "Flash BL/AP/CP/CSC v Download Mode (v ACID FLASH vlastní implementace protokolu)"
+      ],
+      "caveats": [
+        "Nestahuj Odin z neoficiálních webů.",
+        "Oficiální veřejná cesta Samsungu je Smart Switch; firmware lze stáhnout přes FUS v ACID FLASH."
+      ],
+      "download_url": "",
+      "install_paths_windows": [],
+      "key": "samsung-odin",
+      "launch_args": [],
+      "license": "Vlastnický interní software Samsung; není veřejně licencován",
+      "name": "Samsung Odin (interní servisní nástroj)",
+      "official_url": "https://www.samsung.com/uk/support/mobile-devices/smart-switch-app/",
+      "platforms": [
+        "Windows"
+      ],
+      "publisher": "Samsung Electronics Co., Ltd.",
+      "sha256": "",
+      "sha256_note": "Bez oficiální distribuce nelze ověřit hash ani podpis – proto se nestahuje.",
+      "summary": "Odin je interní servisní nástroj Samsungu pro flash v Download Mode. Samsung ho veřejně nedistribuuje – kopie na internetu nejsou oficiální a mohou obsahovat malware. ACID FLASH proto implementuje Odin protokol vlastní cestou a Odin nestahuje ani nepřibaluje.",
+      "vendor": "Samsung",
+      "winget_id": ""
+    },
+    {
+      "acquisition": "download",
+      "capabilities": [
+        "Oprava softwaru (reinstalace oficiálního systému)",
+        "Obnova po nepovedené aktualizaci / bootloopu"
+      ],
+      "caveats": [
+        "Oprava softwaru maže uživatelská data.",
+        "Po opravě může být nutné přihlášení původním Google účtem (FRP).",
+        "Emma je nástroj pro partnery/servis, Xperia Flash Tool pro odemčený bootloader (Open Devices) – ani jeden není běžná veřejná cesta."
+      ],
+      "download_url": "",
+      "install_paths_windows": [
+        "%ProgramFiles(x86)%\\Sony\\Xperia Companion\\XperiaCompanion.exe",
+        "%ProgramFiles%\\Sony\\Xperia Companion\\XperiaCompanion.exe"
+      ],
+      "key": "sony-xperia-companion",
+      "launch_args": [],
+      "license": "Vlastnický software Sony Mobile Communications AB (zdarma)",
+      "name": "Sony Xperia Companion",
+      "official_url": "https://www.sony.com/electronics/support/articles/00236877",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "publisher": "Sony Mobile Communications AB",
+      "sha256": "",
+      "sha256_note": "Sony hash nepublikuje; stáhni jen z oficiální stránky a ověř Authenticode podpis. Verze starší než 24.9.1 nejsou podporované a samy se neaktualizují.",
+      "summary": "Oficiální nástroj Sony pro Xperia: dnes hlavně Oprava softwaru (Software repair) – přeinstaluje oficiální systém přes USB, i když telefon nenabíhá. Záloha/obnova/přenos už podporované nejsou.",
+      "vendor": "Sony",
+      "winget_id": ""
+    },
+    {
+      "acquisition": "download",
+      "capabilities": [
+        "Rescue – reinstalace oficiálního softwaru",
+        "Aktualizace softwaru",
+        "Záloha/obnova kontaktů, fotek a hudby",
+        "Diagnostika"
+      ],
+      "caveats": [
+        "Rescue maže všechna uživatelská data.",
+        "Jen Windows 10/11 64-bit; macOS verze není.",
+        "Přihlašovací údaje zadávej jen v klientu výrobce, ne v ACID FLASH."
+      ],
+      "download_url": "",
+      "install_paths_windows": [
+        "%ProgramFiles(x86)%\\Motorola\\Software Fix\\SoftwareFix.exe",
+        "%ProgramFiles%\\Motorola\\Software Fix\\SoftwareFix.exe",
+        "%ProgramFiles(x86)%\\Lenovo\\Rescue and Smart Assistant\\Rescue and Smart Assistant.exe"
+      ],
+      "key": "motorola-software-fix",
+      "launch_args": [],
+      "license": "Vlastnický software Lenovo/Motorola (zdarma, vyžaduje přihlášení Lenovo ID/Google v klientu)",
+      "name": "Motorola Software Fix (Rescue and Smart Assistant)",
+      "official_url": "https://support.lenovo.com/ag/en/solutions/ht102605",
+      "platforms": [
+        "Windows"
+      ],
+      "publisher": "Lenovo / Motorola Mobility",
+      "sha256": "",
+      "sha256_note": "Instalátor se stahuje z oficiální stránky podpory (soubor na download.lenovo.com, verze se mění); ověř Authenticode podpis. Hash zde záměrně není připnutý, protože se s každou verzí mění.",
+      "summary": "Oficiální Windows nástroj Motoroly/Lenova (dříve Rescue and Smart Assistant / RSA / LMSA): Rescue přeinstaluje oficiální software podle modelu/IMEI přes fastboot, dále záloha/obnova a diagnostika.",
+      "vendor": "Motorola / Lenovo",
+      "winget_id": ""
+    },
+    {
+      "acquisition": "download",
+      "capabilities": [
+        "Záloha a obnova",
+        "Aktualizace systému",
+        "System Recovery (návrat do továrního stavu při pádu systému)",
+        "Správa souborů/kontaktů"
+      ],
+      "caveats": [
+        "Pro staré EMUI 4.1 a nižší je samostatný legacy balíček.",
+        "System Recovery maže data; FRP/Huawei ID zámek zůstává."
+      ],
+      "download_url": "",
+      "install_paths_windows": [
+        "%ProgramFiles(x86)%\\HiSuite\\HiSuite.exe",
+        "%ProgramFiles%\\HiSuite\\HiSuite.exe"
+      ],
+      "key": "huawei-hisuite",
+      "launch_args": [],
+      "license": "Vlastnický software Huawei (zdarma)",
+      "name": "Huawei HiSuite",
+      "official_url": "https://consumer.huawei.com/uk/support/hisuite/",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "publisher": "Huawei Technologies Co., Ltd.",
+      "sha256": "28f0786004358beab5dba1dca82a734d36bf6a95b5b13f148c5fbf662e0bf7cc",
+      "sha256_note": "SHA-256 Windows instalátoru V14.0.0.380 publikované Huawei na oficiální stránce (ověřeno 2026-12-27). U novější verze se hash změní – vždy porovnej s aktuální hodnotou na stránce výrobce.",
+      "summary": "Oficiální PC správce Huawei: záloha/obnova, správa souborů, aktualizace systému a System Recovery pro podporované modely.",
+      "vendor": "Huawei",
+      "winget_id": ""
+    },
+    {
+      "acquisition": "link",
+      "capabilities": [
+        "OTA aktualizace v zařízení",
+        "Local upgrade plného oficiálního ZIPu (přesný model + region)"
+      ],
+      "caveats": [
+        "MSM Download Tool nestahuj z neoficiálních webů a neobcházej servisní autorizaci.",
+        "Špatný model/region ZIP může zařízení poškodit; anti-rollback může starší balíček odmítnout.",
+        "Když zařízení nenabíhá a Local upgrade není dostupný, oficiální cesta je servis výrobce."
+      ],
+      "download_url": "",
+      "install_paths_windows": [],
+      "key": "oneplus-oxygenos-local-upgrade",
+      "launch_args": [],
+      "license": "Vlastnický software OnePlus/OPPO/realme; MSM není veřejně licencován",
+      "name": "OnePlus / OPPO / realme – oficiální OTA a Local upgrade (MSM není veřejný)",
+      "official_url": "https://www.oneplus.com/global/support/softwareupgrade",
+      "platforms": [
+        "Android (v zařízení)"
+      ],
+      "publisher": "OnePlus / OPPO / realme",
+      "sha256": "",
+      "sha256_note": "Balíček ověřuje samo zařízení podpisem výrobce při Local upgrade; stahuj jen z oficiální stránky pro přesný model.",
+      "summary": "MSM Download Tool je interní servisní nástroj pro EDL flash a výrobce ho veřejně nedistribuuje (vyžaduje servisní autorizaci). Veřejná oficiální cesta je OTA aktualizace v zařízení, případně stažení plného oficiálního ZIPu pro přesný model/region a instalace přes Local upgrade / Local install v Nastavení.",
+      "vendor": "OnePlus / OPPO / realme (BBK)",
+      "winget_id": ""
+    }
+  ],
+  "updated": "2026-12-27"
+}

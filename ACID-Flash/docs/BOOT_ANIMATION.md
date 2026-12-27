@@ -28,9 +28,22 @@ výchozí automatika je ideální pro zařízení.
 
 ## Defaultní animace
 
-V `src/core/data/boot_animations/` je 12 hotových animací
+V `src/core/data/boot_animations/` je 25 hotových animací
 (logo ACID FLASH, pulzující kruh, spinner, gradient, částice, vlna,
-progress, minimalistický bod, ripple, neon mřížka, ekvalizér, orbit)
+progress, minimalistický bod, ripple, neon mřížka, ekvalizér, orbit,
+Matrix rain s padajícími znaky v několika vrstvách hloubky,
+obrácený pentagram obkreslovaný světelnou stopou, temný sigil
+s kozlí hlavou a svícemi, ninja vrhající řetěz s harpunou
+„GET OVER HERE!“, minimalistické bílé jablko na černém pozadí
+a osm animací inspirovaných konzolemi: Xbox se zelenou září,
+Xbox 360 s tekutým kruhem na světlém pozadí, minimalistický
+Xbox One, barevné logo PlayStation 1, modré věže PlayStation 2,
+stříbrná vlna PlayStation 3 a minimalistická loga PlayStation 4
+a PlayStation 5 s tvary △○×□).
+Všechny jsou kreslené vlastními tvary v Pillow – žádné převzaté
+obrázky, loga ani herní/konzolové assety; jablko i konzolové
+animace jsou neoficiální animace ve stylu/inspirované konzolemi,
+ne oficiální assety Apple, Microsoftu ani Sony
 jako validované `bootanimation.zip` (720×720, 30 fps) s animovanými
 náhledy a manifestem (hash, velikosti). Generuje je opakovatelný
 `scripts/build_boot_animations.py`. Vybranou animaci aplikace sama

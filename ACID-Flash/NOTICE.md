@@ -32,6 +32,16 @@ to those components, not to ACID FLASH as a whole.
   redistributed with attribution); iOS product types from AppleDB
   (MIT). See `docs/DEVICE_DATABASE.md` for sources and attribution.
 
+## USB drivers fetched at runtime on explicit user request (not bundled)
+
+Proprietary drivers are never bundled. On explicit user confirmation the
+app downloads them from the official source and verifies the pinned
+SHA-256 and/or Authenticode publisher before installing: Google USB Driver
+(Android SDK License, via sdkmanager after licence consent), Samsung
+Android USB Driver, Huawei HiSuite, Motorola Mobile Drivers (winget),
+Apple Devices (Microsoft Store) and MediaTek VCOM (Windows Update).
+Sony/LG/Unisoc are link/import only. See `docs/USB_DRIVERS.md`.
+
 ## Data fetched at runtime on explicit user request (not bundled)
 - Updated **Google Play supported-devices** list, cached locally only
   when the user explicitly requests a catalog refresh.
@@ -60,6 +70,8 @@ next to the binaries:
 | Eclipse Temurin JRE | 21.0.13.1+2 | GPL-2.0 with Classpath exception |
 | Python embeddable distribution | 3.12.8 | PSF License |
 | AOSP unpack_bootimg.py / avbtool.py | android-15.0.0_r1 | Apache-2.0 |
+| Qualcomm QUD USB kernel drivers (EDL 9008) | 1.00.95.10 | BSD-3-Clause |
+| Zadig / libwdi (expert WinUSB binding) | 2.9 / 1.5.1 | GPL-3.0 |
 
 Not bundled: AOSP partition tools (lpdump/lpadd/lpunpack/lpmake/simg2img),
 ideviceinstaller, irecovery and idevicerestore have no trustworthy official

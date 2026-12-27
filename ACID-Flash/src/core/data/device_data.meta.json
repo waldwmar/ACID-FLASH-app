@@ -1,0 +1,29 @@
+{
+  "format": "acid-flash-device-data-v1",
+  "snapshot_date": "2026-12-27",
+  "counts": {
+    "google": 55193,
+    "lineage": 812,
+    "ios": 190,
+    "rom": 982,
+    "usb_vendors": 3430,
+    "usb_products": 20587,
+    "usb_android_modes": 395,
+    "tac": 277523
+  },
+  "sha256": {
+    "devices.json.gz": "78ddee0741a299730a4a6cd3c423d452ead95ca48589deb2b9e819c305fe7e43",
+    "usb_ids.json.gz": "8a5a09ed8f6c88bc25b1b7f9d8cceb41861efd89d33abb41d06e5ac5e9a65f5a",
+    "tac.json.gz": "abc8b115b410b34b31dfe310b6e6cab0cfbde67e854949c5fce187862a28c8da"
+  },
+  "sources": {
+    "google": "https://storage.googleapis.com/play_public/supported_devices.csv",
+    "lineage": "https://github.com/LineageOS/lineage_wiki/archive/refs/heads/main.zip",
+    "usb_ids": "http://www.linux-usb.org/usb.ids",
+    "udev": "https://raw.githubusercontent.com/M0Rf30/android-udev-rules/main/51-android.rules",
+    "tac": "https://raw.githubusercontent.com/MoazEb/tac-database/main/tac_full.csv",
+    "ios": "https://api.appledb.dev/device/main.json.gz",
+    "rom_devices": "https://android-rom-compat.peng.ly/api/devices.json",
+    "rom_support": "https://android-rom-compat.peng.ly/api/support.json"
+  }
+}

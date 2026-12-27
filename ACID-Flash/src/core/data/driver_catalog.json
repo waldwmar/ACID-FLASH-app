@@ -1,0 +1,363 @@
+{
+  "schema": 1,
+  "catalog_version": "2026-12-27",
+  "update_url": "https://raw.githubusercontent.com/waldwmar/ACID-FLASH-app/main/ACID-Flash/src/core/data/driver_catalog.json",
+  "entries": [
+    {
+      "version": "",
+      "license": "Součást Windows",
+      "source_url": "",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "modes": [
+        "mtp",
+        "ptp",
+        "rndis",
+        "adb"
+      ],
+      "vid_pids": [],
+      "notes": "Moderní Windows mají inbox ovladače pro MTP/PTP/RNDIS a generické ADB rozhraní. Nic se neinstaluje.",
+      "install_kind": "none",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "windows-inbox",
+      "name": "Windows inbox ovladač (MTP/RNDIS/WinUSB ADB)",
+      "vendor": "Microsoft",
+      "acquisition": "inbox"
+    },
+    {
+      "version": "r13 (extras;google;usb_driver)",
+      "license": "Android SDK License – redistribuce zakázána",
+      "source_url": "https://developer.android.com/studio/run/win-usb",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "modes": [
+        "adb",
+        "fastboot",
+        "recovery"
+      ],
+      "vid_pids": [
+        "18d1:*"
+      ],
+      "notes": "Univerzální ADB/fastboot/recovery ovladač. Stahuje se přes sdkmanager až po potvrzení SDK licence, pak se android_winusb.inf přidá přes PnPUtil.",
+      "install_kind": "sdkmanager",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "google-usb",
+      "name": "Google USB Driver",
+      "vendor": "Google",
+      "acquisition": "online"
+    },
+    {
+      "version": "1.9.9.0",
+      "license": "Proprietární Samsung",
+      "source_url": "https://developer.samsung.com/android-usb-driver",
+      "download_url": "https://developer.samsung.com/SDP/file/0b673b1e-0592-41ff-8ac2-db4cd5a468b2",
+      "expected_publisher": "Samsung",
+      "sha256": "19faaca58d4e5ff44730c968fca2217eea96779c1c52ba5d4c1af4307a80b9c1",
+      "size_bytes": 32803520,
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "modes": [
+        "download",
+        "adb",
+        "mtp"
+      ],
+      "vid_pids": [
+        "04e8:685d",
+        "04e8:*"
+      ],
+      "notes": "Nutný pro Samsung Download/Odin režim (CDC composite 685D); univerzální ovladač nestačí.",
+      "install_kind": "exe_silent",
+      "winget_id": "",
+      "silent_args": [
+        "/s"
+      ],
+      "filename": "SAMSUNG_USB_Driver_for_Mobile_Phones.exe",
+      "id": "samsung-usb",
+      "name": "Samsung Android USB Driver",
+      "vendor": "Samsung",
+      "acquisition": "online"
+    },
+    {
+      "version": "1.00.95.10",
+      "license": "BSD-3-Clause",
+      "source_url": "https://github.com/qualcomm/qcom-usb-kernel-drivers/releases/tag/release-win-v1.00.95.10",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "440d493643ff54aa8145fdcd38029203a437c577797c774352f788390cfde36f",
+      "size_bytes": 935355,
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "modes": [
+        "edl",
+        "diag"
+      ],
+      "vid_pids": [
+        "05c6:9008",
+        "05c6:*"
+      ],
+      "notes": "Podepsaný balíček přibalený offline v tools/drivers/qualcomm-qud (x64 i ARM64). EDL potřebuje COM port, WinUSB vazba je špatně.",
+      "install_kind": "inf_dir",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "qualcomm-qud",
+      "name": "Qualcomm QUD (QDLoader 9008 / EDL)",
+      "vendor": "Qualcomm",
+      "acquisition": "offline"
+    },
+    {
+      "version": "",
+      "license": "Proprietární, přes Microsoft Update Catalog",
+      "source_url": "https://www.catalog.update.microsoft.com/Search.aspx?q=MediaTek%20USB%20VCOM",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64"
+      ],
+      "modes": [
+        "brom",
+        "preloader",
+        "da"
+      ],
+      "vid_pids": [
+        "0e8d:0003",
+        "0e8d:2000",
+        "0e8d:2001",
+        "0e8d:2002"
+      ],
+      "notes": "Veřejná stránka MediaTeku neexistuje. Legální cesta je Windows Update / Microsoft Update Catalog; aplikace vyvolá vyhledání a PnP scan. ARM64 varianta neexistuje.",
+      "install_kind": "windows_update",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "mediatek-vcom",
+      "name": "MediaTek VCOM / Preloader / BROM",
+      "vendor": "MediaTek",
+      "acquisition": "online"
+    },
+    {
+      "version": "",
+      "license": "Proprietární, veřejně nepublikováno",
+      "source_url": "",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64"
+      ],
+      "modes": [
+        "download",
+        "diag"
+      ],
+      "vid_pids": [
+        "1782:4d00",
+        "1782:*"
+      ],
+      "notes": "Oficiální veřejný zdroj neexistuje a není v MS Catalogu. Nepřibaluje se ani nestahuje z mirrorů – importuj balíček od výrobce/servisu přes instalaci INF.",
+      "install_kind": "import",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "unisoc-spd",
+      "name": "Unisoc / SPRD SCI ovladač",
+      "vendor": "Unisoc",
+      "acquisition": "import"
+    },
+    {
+      "version": "",
+      "license": "Proprietární Sony",
+      "source_url": "https://developer.sony.com/open-source/aosp-on-xperia-open-devices/guides/flash-tool",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64"
+      ],
+      "modes": [
+        "flashmode",
+        "fastboot",
+        "adb"
+      ],
+      "vid_pids": [
+        "0fce:*"
+      ],
+      "notes": "Oficiálně přes Xperia Companion nebo per-model ZIP z developer.sony.com. Odkaz lze upřesnit podle modelu z databáze telefonů.",
+      "install_kind": "link",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "sony-xperia",
+      "name": "Sony Xperia ovladače (Flashmode/fastboot)",
+      "vendor": "Sony",
+      "acquisition": "link"
+    },
+    {
+      "version": "14.0.0.380",
+      "license": "Proprietární Huawei",
+      "source_url": "https://consumer.huawei.com/en/support/hisuite/",
+      "download_url": "https://consumer-tkb.huawei.com/weknow/servlet/download/public?contextNo=W00018218",
+      "expected_publisher": "Huawei",
+      "sha256": "28f0786004358beab5dba1dca82a734d36bf6a95b5b13f148c5fbf662e0bf7cc",
+      "size_bytes": 62300000,
+      "architectures": [
+        "x64"
+      ],
+      "modes": [
+        "hdb",
+        "fastboot",
+        "adb",
+        "mtp"
+      ],
+      "vid_pids": [
+        "12d1:*"
+      ],
+      "notes": "Ovladač je uvnitř HiSuite. Stažení z oficiálního zdroje s ověřením SHA-256 publikovaného Huawei; instalace je interaktivní.",
+      "install_kind": "exe_interactive",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "HiSuite_14.0.0.380_OVE.exe",
+      "id": "huawei-hisuite",
+      "name": "Huawei HiSuite (HDB/fastboot ovladače)",
+      "vendor": "Huawei",
+      "acquisition": "online"
+    },
+    {
+      "version": "6.4.0",
+      "license": "Proprietární Motorola",
+      "source_url": "https://en-us.support.motorola.com/app/usb-drivers",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 3500000,
+      "architectures": [
+        "x64"
+      ],
+      "modes": [
+        "adb",
+        "fastboot"
+      ],
+      "vid_pids": [
+        "22b8:*"
+      ],
+      "notes": "Instalace přes winget (hash ověřuje winget, MSI z oficiálního serveru Motoroly). ARM64 varianta neexistuje.",
+      "install_kind": "winget",
+      "winget_id": "Motorola.MobileDrivers",
+      "silent_args": [],
+      "filename": "",
+      "id": "motorola-mobile",
+      "name": "Motorola Mobile Drivers",
+      "vendor": "Motorola",
+      "acquisition": "online"
+    },
+    {
+      "version": "",
+      "license": "Proprietární Apple",
+      "source_url": "https://support.apple.com/en-us/118659",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "modes": [
+        "normal",
+        "recovery",
+        "dfu"
+      ],
+      "vid_pids": [
+        "05ac:*"
+      ],
+      "notes": "Samostatně se nedistribuuje – instaluje se aplikace Apple Devices z Microsoft Store.",
+      "install_kind": "store",
+      "winget_id": "9NP83LWLPZ9K",
+      "silent_args": [],
+      "filename": "",
+      "id": "apple-devices",
+      "name": "Apple Devices (Mobile Device USB / DFU)",
+      "vendor": "Apple",
+      "acquisition": "online"
+    },
+    {
+      "version": "",
+      "license": "Proprietární LG, oficiální zdroj nedostupný",
+      "source_url": "",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "",
+      "size_bytes": 0,
+      "architectures": [
+        "x64"
+      ],
+      "modes": [
+        "download",
+        "adb"
+      ],
+      "vid_pids": [
+        "1004:*"
+      ],
+      "notes": "LG z mobilů odešla, oficiální zdroj prakticky neexistuje. Jen katalog a import INF od uživatele; žádné archivy třetích stran.",
+      "install_kind": "import",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "lg-mobile",
+      "name": "LG Mobile ovladač",
+      "vendor": "LG",
+      "acquisition": "import"
+    },
+    {
+      "version": "Zadig 2.9 (libwdi 1.5.1)",
+      "license": "GPL-3.0",
+      "source_url": "https://github.com/pbatard/libwdi/releases/tag/v1.5.1",
+      "download_url": "",
+      "expected_publisher": "",
+      "sha256": "4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b",
+      "size_bytes": 5334088,
+      "architectures": [
+        "x64",
+        "arm64"
+      ],
+      "modes": [
+        "adb",
+        "fastboot",
+        "libusb"
+      ],
+      "vid_pids": [],
+      "notes": "EXPERTNÍ: nahrazuje vazbu ovladače libovolného VID/PID WinUSB/libusbK a vkládá self-signed certifikát. Špatná volba odpojí myš/klávesnici/COM port. Jen když nástroj výslovně vyžaduje libusb vazbu.",
+      "install_kind": "zadig",
+      "winget_id": "",
+      "silent_args": [],
+      "filename": "",
+      "id": "zadig-winusb",
+      "name": "Zadig / libwdi WinUSB (expertní)",
+      "vendor": "Akeo / libwdi",
+      "acquisition": "expert"
+    }
+  ]
+}

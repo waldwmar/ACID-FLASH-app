@@ -40,6 +40,7 @@ TOOL_PATHS: dict[str, tuple[str, ...]] = {
     "aapt2": ("build-tools/aapt2.exe", "build-tools/aapt2"),
     "apksigner": ("build-tools/apksigner.bat", "build-tools/apksigner"),
     "zipalign": ("build-tools/zipalign.exe", "build-tools/zipalign"),
+    "zadig": ("drivers/zadig/zadig-2.9.exe",),
     "unpack_bootimg": ("aosp/unpack_bootimg.py",),
     "avbtool": ("aosp/avbtool.py",),
     # AOSP partition tools have no trustworthy official Windows build yet;
@@ -73,6 +74,9 @@ TOOL_DIRS: dict[str, str] = {
     "python": "python",
     "aosp": "aosp",
     "partition-tools": "partition-tools",
+    "drivers": "drivers",
+    "qualcomm-drivers": "drivers/qualcomm-qud",
+    "zadig": "drivers/zadig",
 }
 
 

@@ -21,9 +21,16 @@ class UsbDevice:
     pid: str = ""
     vendor: str = ""
     product: str = ""
+    problem_code: int | None = None
+    driver_inf: str = ""
+    driver_version: str = ""
+    driver_provider: str = ""
+    driver_date: str = ""
 
     @property
     def healthy(self) -> bool:
+        if self.problem_code not in (None, 0):
+            return False
         return self.status.casefold() in {"ok", "started", "unknown"}
 
 
@@ -41,14 +48,22 @@ class UsbDiagnosticReport:
 class UsbDiagnostics:
     """Queries present Plug-and-Play USB devices without changing drivers."""
 
+    # Problem code + bound driver come from DEVPKEY properties; without them
+    # the app cannot tell "driver missing" (28) from "wrong binding".
     POWERSHELL_QUERY = (
         "$ErrorActionPreference='SilentlyContinue'; "
-        "$d = Get-PnpDevice -PresentOnly | Where-Object { "
+        "$keys = @('DEVPKEY_Device_ProblemCode','DEVPKEY_Device_DriverInfPath',"
+        "'DEVPKEY_Device_DriverVersion','DEVPKEY_Device_DriverProvider','DEVPKEY_Device_DriverDate'); "
+        "$devs = Get-PnpDevice -PresentOnly | Where-Object { "
         "$_.InstanceId -match '^(USB|USBSTOR)\\\\' -or "
-        "$_.FriendlyName -match 'Android|ADB|MTP|Fastboot|WinUSB' } | "
-        "Select-Object -First 300 @{Name='Name';Expression={$_.FriendlyName}}, "
-        "Status, @{Name='DeviceClass';Expression={$_.Class}}, InstanceId; "
-        "if ($d) { $d | ConvertTo-Json -Compress -Depth 3 } else { '[]' }"
+        "$_.FriendlyName -match 'Android|ADB|MTP|Fastboot|WinUSB' } | Select-Object -First 300; "
+        "$out = foreach ($x in $devs) { $props = @{}; "
+        "foreach ($k in $keys) { try { $props[$k] = (Get-PnpDeviceProperty -InstanceId $x.InstanceId -KeyName $k -ErrorAction Stop).Data } catch { $props[$k] = $null } }; "
+        "[pscustomobject]@{ Name=$x.FriendlyName; Status=[string]$x.Status; DeviceClass=$x.Class; InstanceId=$x.InstanceId; "
+        "ProblemCode=$props['DEVPKEY_Device_ProblemCode']; DriverInf=$props['DEVPKEY_Device_DriverInfPath']; "
+        "DriverVersion=$props['DEVPKEY_Device_DriverVersion']; DriverProvider=$props['DEVPKEY_Device_DriverProvider']; "
+        "DriverDate=[string]$props['DEVPKEY_Device_DriverDate'] } }; "
+        "if ($out) { @($out) | ConvertTo-Json -Compress -Depth 3 } else { '[]' }"
     )
 
     # Labels for modes classified by src.service_core from exact USB VID/PID.
@@ -122,6 +137,41 @@ class UsbDiagnostics:
             return "Android USB (režim neurčen)"
         return "Ostatní USB zařízení"
 
+    @classmethod
+    def parse_pnp_items(cls, raw) -> list[UsbDevice]:
+        """Build UsbDevice records from decoded PnP JSON (unit-testable)."""
+        if isinstance(raw, dict):
+            raw = [raw]
+        built = []
+        for item in raw or []:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("Name") or "Neznámé USB zařízení")
+            instance_id = str(item.get("InstanceId") or "")
+            vid, pid = cls.parse_vid_pid(instance_id)
+            identity = cls.usb_identity(instance_id)
+            problem = item.get("ProblemCode")
+            try:
+                problem_code = int(problem) if problem is not None and str(problem) != "" else None
+            except (TypeError, ValueError):
+                problem_code = None
+            built.append(UsbDevice(
+                name=name,
+                status=str(item.get("Status") or "Unknown"),
+                device_class=str(item.get("DeviceClass") or ""),
+                instance_id=instance_id,
+                service_mode=cls.classify_service_mode(name, instance_id),
+                vid=vid, pid=pid,
+                vendor=identity.vendor if identity else "",
+                product=identity.product if identity else "",
+                problem_code=problem_code,
+                driver_inf=str(item.get("DriverInf") or ""),
+                driver_version=str(item.get("DriverVersion") or ""),
+                driver_provider=str(item.get("DriverProvider") or ""),
+                driver_date=str(item.get("DriverDate") or ""),
+            ))
+        return built
+
     def scan(self) -> UsbDiagnosticReport:
         if os.name != "nt":
             return UsbDiagnosticReport(False, (), "USB PnP diagnostika je dostupná pouze ve Windows 10/11.")
@@ -140,25 +190,5 @@ class UsbDiagnostics:
             raw = json.loads(proc.stdout.strip() or "[]")
         except json.JSONDecodeError as exc:
             return UsbDiagnosticReport(True, (), f"Výstup Windows PnP nebylo možné přečíst: {exc}")
-        if isinstance(raw, dict):
-            raw = [raw]
-        built = []
-        for item in raw:
-            if not isinstance(item, dict):
-                continue
-            name = str(item.get("Name") or "Neznámé USB zařízení")
-            instance_id = str(item.get("InstanceId") or "")
-            vid, pid = self.parse_vid_pid(instance_id)
-            identity = self.usb_identity(instance_id)
-            built.append(UsbDevice(
-                name=name,
-                status=str(item.get("Status") or "Unknown"),
-                device_class=str(item.get("DeviceClass") or ""),
-                instance_id=instance_id,
-                service_mode=self.classify_service_mode(name, instance_id),
-                vid=vid, pid=pid,
-                vendor=identity.vendor if identity else "",
-                product=identity.product if identity else "",
-            ))
-        devices = tuple(built)
+        devices = tuple(self.parse_pnp_items(raw))
         return UsbDiagnosticReport(True, devices, f"Nalezeno {len(devices)} přítomných USB/PnP zařízení.")

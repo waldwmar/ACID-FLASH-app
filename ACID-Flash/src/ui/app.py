@@ -10,10 +10,21 @@ import csv
 import shutil
 import re
 import subprocess
+import tempfile
 from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 
 from src.core.device_service import Device, DeviceService
+from src.core.boot_animation import (
+    AnimationLibrary, COLOR_VARIANTS, DeviceProfile, QMG_WARNING,
+    adapt_bootanimation_zip, analyze_media, build_bootanimation_zip,
+    build_magisk_module, build_xiaomi_mtz, convert_media, ensure_ffmpeg,
+    export_samsung_theme_designer_frames, ideal_params,
+    render_preview_frames, render_template_frames,
+)
+from src.core.boot_animation_device import (
+    BootAnimationDeviceManager, needs_bind_mount,
+)
 from src.core.rom_inspector import RomInspector, RomReport
 from src.core.compatibility import CompatibilityAnalyzer
 from src.core.platform_tools import PlatformToolsManager, OFFICIAL_RELEASES_URL
@@ -152,7 +163,7 @@ NAV_GROUPS = [
     ("DOMŮ", ["Přehled"]),
     ("VZDÁLENÉ OPERACE", ["Vzdálené operace", "Servisní poskytovatelé"]),
     ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Skrytá nastavení", "Dial Codes"]),
-    ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "Root Platform Manager", "TWRP & Recovery", "ADB Sideload", "Databáze zařízení"]),
+    ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "Boot animace", "Root Platform Manager", "TWRP & Recovery", "ADB Sideload", "Databáze zařízení"]),
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
     ("NÁSTROJE", ["Servisní centrum", "USB Lab", "Lock Service Center", "Service Token Center", "Příručka ADB / Fastboot", "Nástroje", "Kontrola souborů", "Pokročilé mazání", "Ovladače USB", "Šifrovaná data", "Záloha APK", "Záloha a obnova dat"]),
@@ -164,7 +175,7 @@ NAV_ICONS = {
     "Správce souborů": "▤", "Logcat & Bugreport": "≋", "Správa zařízení": "⌘", "Skrytá nastavení": "⚙",
     "Zrcadlení a ovládání": "▣", "Dial Codes": "⌗", "Payload Dumper": "⇩", "Oddíly IMG": "▧", "Boot Image / AVB": "◉",
     "Dynamické oddíly": "▱", "Firmware Manager": "▥", "Fastboot Diagnostika": "⌁",
-    "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
+    "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
     "iOS Diagnostika": "●", "iOS Backup Inspector": "◫", "Příručka ADB / Fastboot": "?",
     "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Šifrovaná data": "◇",
     "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙",
@@ -779,6 +790,504 @@ class AcidFlashApp:
         widget.delete("1.0", "end")
         widget.insert("1.0", value)
         widget.configure(state="disabled")
+
+    # ------------------------------------------------------------------
+    # Boot animace
+    # ------------------------------------------------------------------
+    def _boot_animation_page(self):
+        self.clear_content()
+        self._section_heading(
+            "Boot animace",
+            "Vyber hotovou animaci nebo nahraj vlastní soubor v jakémkoli formátu – "
+            "aplikace sama vytvoří ideální animaci podle zařízení a nahraje ji do telefonu.")
+        self.bootanim_state = None
+        self.bootanim_frames = None
+        self.bootanim_preview_images = []
+        self.bootanim_preview_index = 0
+        self.bootanim_preview_after = None
+        self.bootanim_custom_path = tk.StringVar()
+        self.bootanim_color = tk.StringVar(value="green")
+        self.bootanim_quality = tk.StringVar(value="auto")
+        self.bootanim_audio_path = tk.StringVar()
+        self.bootanim_library = AnimationLibrary()
+        self.bootanim_device_manager = BootAnimationDeviceManager(self.service.adb)
+
+        device_card = self._card(self.content, "Zařízení",
+                                 "Aplikace zjistí rozlišení, výkon a původní animaci a sama zvolí ideální parametry.")
+        device_card.pack(fill="x", pady=(0, 12))
+        row = tk.Frame(device_card, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(12, 6))
+        self._button(row, "Rozpoznat připojené zařízení", self._bootanim_detect, True).pack(side="left")
+        self._button(row, "Obnovit původní (odebrat modul)", self._bootanim_remove).pack(side="left", padx=8)
+        self._button(row, "Ověřit po restartu", self._bootanim_verify).pack(side="left")
+        self.bootanim_device_text = tk.Text(device_card, height=5, bg=PANEL, fg=TEXT,
+                                            insertbackground=TEXT, relief="flat",
+                                            font=("Consolas", 9), wrap="word")
+        self.bootanim_device_text.pack(fill="x", padx=14, pady=(6, 12))
+        self._set_text(self.bootanim_device_text,
+                       "Připoj telefon přes USB (ADB) a klikni na Rozpoznat. "
+                       "Bez zařízení se použije výchozí profil 1080×2400.")
+
+        gallery = self._card(self.content, "Hotové animace",
+                             "Defaultní animace přibalené v aplikaci a tvoje knihovna. Vyber a aplikace ji přizpůsobí zařízení.")
+        gallery.pack(fill="both", expand=True, pady=(0, 12))
+        grow = tk.Frame(gallery, bg=PANEL)
+        grow.pack(fill="both", expand=True, padx=14, pady=12)
+        self.bootanim_list = tk.Listbox(grow, bg=PANEL2, fg=TEXT, relief="flat",
+                                        font=("Segoe UI", 10), height=10,
+                                        selectbackground=SELECTED, activestyle="none")
+        self.bootanim_list.pack(side="left", fill="both", expand=True)
+        self.bootanim_list.bind("<<ListboxSelect>>", self._bootanim_on_select)
+        preview_box = tk.Frame(grow, bg=PANEL)
+        preview_box.pack(side="left", padx=(14, 0))
+        self.bootanim_preview_label = tk.Label(preview_box, bg="#000000", width=27, height=14,
+                                               text="Náhled", fg=MUTED)
+        self.bootanim_preview_label.pack()
+        self.bootanim_info = tk.Label(preview_box, bg=PANEL, fg=MUTED, font=("Segoe UI", 9),
+                                      wraplength=260, justify="left")
+        self.bootanim_info.pack(anchor="w", pady=(8, 0))
+        self._bootanim_refresh_list()
+
+        custom = self._card(self.content, "Vlastní soubor",
+                            "Obrázek, GIF, animovaný WebP/APNG nebo video (MP4/MOV/WebM/AVI/MKV) – aplikace z něj sama navrhne animaci.")
+        custom.pack(fill="x", pady=(0, 12))
+        crow = tk.Frame(custom, bg=PANEL)
+        crow.pack(fill="x", padx=14, pady=12)
+        entry = tk.Entry(crow, textvariable=self.bootanim_custom_path, bg=PANEL2, fg=TEXT,
+                         insertbackground=TEXT, relief="flat", font=("Segoe UI", 10))
+        entry.pack(side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
+        self._button(crow, "Vybrat soubor", self._bootanim_pick_custom).pack(side="left")
+        self._button(crow, "Analyzovat a navrhnout", self._bootanim_use_custom, True).pack(side="left", padx=8)
+
+        actions = self._card(self.content, "Vytvořit a nainstalovat",
+                             "Barva šablon a kvalita jsou volitelné – výchozí automatika je ideální pro zařízení.")
+        actions.pack(fill="x")
+        arow = tk.Frame(actions, bg=PANEL)
+        arow.pack(fill="x", padx=14, pady=12)
+        tk.Label(arow, text="Barva:", bg=PANEL, fg=MUTED).pack(side="left")
+        ttk.Combobox(arow, textvariable=self.bootanim_color, state="readonly", width=10,
+                     values=list(COLOR_VARIANTS)).pack(side="left", padx=(4, 12))
+        tk.Label(arow, text="Kvalita:", bg=PANEL, fg=MUTED).pack(side="left")
+        ttk.Combobox(arow, textvariable=self.bootanim_quality, state="readonly", width=10,
+                     values=["auto", "quality", "balanced", "small"]).pack(side="left", padx=(4, 12))
+        self._button(arow, "Náhled", self._bootanim_preview).pack(side="left")
+        self._button(arow, "Uložit do knihovny", self._bootanim_save_library).pack(side="left", padx=8)
+        self._button(arow, "Export…", self._bootanim_export).pack(side="left")
+        arow2 = tk.Frame(actions, bg=PANEL)
+        arow2.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(arow2, "Nainstalovat do telefonu", self._bootanim_install, True).pack(side="left")
+        self._button(arow2, "Expertní: přímý zápis", self._bootanim_install_direct).pack(side="left", padx=8)
+        self._button(arow2, "Samsung QMG (expertní)", self._bootanim_samsung_qmg).pack(side="left")
+
+    def _bootanim_profile(self):
+        if self.bootanim_state is not None:
+            return DeviceProfile(**self.bootanim_device_manager.profile_for_ideal_params(
+                self.bootanim_state).to_core_kwargs())
+        return DeviceProfile(1080, 2400, ram_gb=8, soc="", manufacturer="", model="")
+
+    def _bootanim_serial(self):
+        if self.selected_device is not None:
+            return self.selected_device.serial
+        self.refresh_devices()
+        adb_devices = [d for d in self.devices if d.mode == "adb" and d.state == "device"]
+        return adb_devices[0].serial if adb_devices else None
+
+    def _bootanim_detect(self):
+        serial = self._bootanim_serial()
+        if not serial:
+            messagebox.showinfo("Boot animace", "Připoj telefon přes USB a povol USB ladění.")
+            return
+        manager = self.bootanim_device_manager
+        self._start_background_task(
+            "Rozpoznávám zařízení",
+            lambda: manager.detect(serial),
+            self._bootanim_detect_done)
+
+    def _bootanim_detect_done(self, state, error):
+        if error:
+            messagebox.showerror("Boot animace", error)
+            return
+        self.bootanim_state = state
+        profile = self._bootanim_profile()
+        params = ideal_params(profile, self.bootanim_quality.get(), purpose="template")
+        lines = [
+            f"{state.manufacturer} {state.model} ({state.codename}) | Android {state.android_version}",
+            f"Displej {state.width}×{state.height}, RAM {state.ram_gb:.1f} GB, SoC {state.soc or 'neznámý'}",
+            f"Původní animace: {state.existing_path or 'nenalezena'} ({state.existing_format})",
+            f"Root: {', '.join(state.root_providers) or 'není'} | Náš modul: {state.our_module_state}",
+            f"Ideální parametry: plátno {params.canvas_width}×{params.canvas_height}, {params.fps} fps, "
+            f"intro {params.intro_frames} + smyčka {params.loop_frames} snímků, paleta {params.palette_colors}",
+        ]
+        lines.extend(f"⚠ {w}" for w in state.warnings)
+        if state.is_samsung_qmg:
+            lines.append("Samsung používá QMG formát – běžná instalace ZIPu nefunguje, "
+                         "použij expertní Samsung QMG cestu nebo Theme Designer export.")
+        self._set_text(self.bootanim_device_text, "\n".join(lines))
+        self.status.set("Zařízení rozpoznáno, parametry animace nastaveny automaticky.")
+
+    def _bootanim_refresh_list(self):
+        self.bootanim_entries = self.bootanim_library.list_all(include_defaults=True)
+        self.bootanim_list.delete(0, "end")
+        for entry in self.bootanim_entries:
+            mark = "★ " if entry.readonly else "• "
+            self.bootanim_list.insert("end", f"{mark}{entry.name}")
+        if self.bootanim_entries:
+            self.bootanim_list.selection_set(0)
+            self._bootanim_on_select()
+
+    def _bootanim_selected_entry(self):
+        selection = self.bootanim_list.curselection()
+        if not selection:
+            return None
+        return self.bootanim_entries[selection[0]]
+
+    def _bootanim_on_select(self, _event=None):
+        entry = self._bootanim_selected_entry()
+        if entry is None:
+            return
+        self.bootanim_custom_path.set("")
+        self.bootanim_info.configure(
+            text=f"{entry.name}\n{entry.description or ''}\n"
+                 f"{'Defaultní animace' if entry.readonly else 'Tvoje knihovna'}")
+        self._bootanim_show_preview_gif(entry.preview_path)
+
+    def _bootanim_show_preview_gif(self, preview_path):
+        self._bootanim_stop_preview()
+        if not preview_path or not Path(preview_path).is_file():
+            return
+        try:
+            from PIL import Image, ImageTk
+            frames = []
+            with Image.open(preview_path) as img:
+                try:
+                    while True:
+                        frame = img.convert("RGB")
+                        frame.thumbnail((216, 216))
+                        frames.append(ImageTk.PhotoImage(frame))
+                        img.seek(img.tell() + 1)
+                except EOFError:
+                    pass
+            if frames:
+                self.bootanim_preview_images = frames
+                self.bootanim_preview_index = 0
+                self._bootanim_play_preview()
+        except Exception:
+            pass
+
+    def _bootanim_stop_preview(self):
+        if getattr(self, "bootanim_preview_after", None):
+            try:
+                self.root.after_cancel(self.bootanim_preview_after)
+            except Exception:
+                pass
+            self.bootanim_preview_after = None
+
+    def _bootanim_play_preview(self):
+        if not self.bootanim_preview_images or not hasattr(self, "bootanim_preview_label"):
+            return
+        try:
+            image = self.bootanim_preview_images[
+                self.bootanim_preview_index % len(self.bootanim_preview_images)]
+            self.bootanim_preview_label.configure(image=image, text="")
+            self.bootanim_preview_index += 1
+            self.bootanim_preview_after = self.root.after(66, self._bootanim_play_preview)
+        except tk.TclError:
+            pass
+
+    def _bootanim_pick_custom(self):
+        path = filedialog.askopenfilename(
+            title="Vybrat obrázek, GIF nebo video",
+            filetypes=[("Média", "*.png *.jpg *.jpeg *.webp *.bmp *.gif *.apng "
+                                 "*.mp4 *.mov *.webm *.avi *.mkv *.m4v"),
+                       ("Všechny soubory", "*.*")])
+        if path:
+            self.bootanim_custom_path.set(path)
+            self._bootanim_use_custom()
+
+    def _bootanim_use_custom(self):
+        path = self.bootanim_custom_path.get().strip()
+        if not path:
+            messagebox.showinfo("Boot animace", "Nejdřív vyber vlastní soubor.")
+            return
+        try:
+            info = analyze_media(path)
+        except Exception as exc:
+            messagebox.showerror("Boot animace", str(exc))
+            return
+        if info.kind == "video":
+            status = ensure_ffmpeg(confirmed=False)
+            if not status.available:
+                info_dl = status.download_info
+                if not messagebox.askyesno(
+                        "Boot animace",
+                        f"Pro video je potřeba ffmpeg ({info_dl.license}, ~{info_dl.size_mb} MB). "
+                        f"Stáhnout z oficiálního zdroje?\n{info_dl.url}"):
+                    return
+                self._start_background_task(
+                    "Stahuji ffmpeg",
+                    lambda: ensure_ffmpeg(confirmed=True),
+                    lambda result, error: self._bootanim_ffmpeg_done(path, result, error))
+                return
+        self.bootanim_info.configure(
+            text=f"Vlastní soubor: {Path(path).name}\n{info.kind} {info.width}×{info.height}"
+                 f"{f', {info.fps:.0f} fps' if info.fps else ''}"
+                 f"{f', {info.duration_s:.1f} s' if info.duration_s else ''}\n"
+                 "Aplikace z něj sama vytvoří ideální animaci.")
+        self.status.set("Vlastní soubor připraven, klikni na Náhled nebo Nainstalovat.")
+
+    def _bootanim_ffmpeg_done(self, path, result, error):
+        if error or result is None or not result.available:
+            messagebox.showerror("Boot animace", error or "ffmpeg se nepodařilo získat.")
+            return
+        self._bootanim_use_custom()
+
+    def _bootanim_build_frames(self):
+        """Return (intro, loop, params) for current selection/custom file."""
+        profile = self._bootanim_profile()
+        custom = self.bootanim_custom_path.get().strip()
+        if custom:
+            params = ideal_params(profile, self.bootanim_quality.get(), purpose="media")
+            converted = convert_media(custom, params)
+            return converted.intro_frames, converted.loop_frames, params
+        entry = self._bootanim_selected_entry()
+        if entry is None:
+            raise ValueError("Vyber animaci z galerie nebo vlastní soubor.")
+        params = ideal_params(profile, self.bootanim_quality.get(), purpose="template")
+        if entry.source == "default":
+            template_id = entry.id.removeprefix("default:")
+            return (*render_template_frames(template_id, params,
+                                            color=self.bootanim_color.get()), params)
+        # Library entry: adapt stored ZIP frames via adapt on its zip.
+        adapted = adapt_bootanimation_zip(entry.path, params,
+                                          Path(tempfile.mkdtemp()) / "bootanimation.zip")
+        return None, None, (params, adapted)
+
+    def _bootanim_build_zip(self, out_path):
+        built = self._bootanim_build_frames()
+        if built[0] is None:
+            params, adapted = built[2]
+            shutil.copyfile(adapted.path, out_path)
+            return params
+        intro, loop, params = built
+        build_bootanimation_zip(intro, loop, params, out_path)
+        return params
+
+    def _bootanim_preview(self):
+        def task():
+            built = self._bootanim_build_frames()
+            if built[0] is None:
+                entry = self._bootanim_selected_entry()
+                return ("gif", entry.preview_path if entry else None)
+            intro, loop, params = built
+            return ("frames", render_preview_frames((intro, loop)))
+        self._start_background_task("Generuji náhled", task, self._bootanim_preview_done)
+
+    def _bootanim_preview_done(self, result, error):
+        if error:
+            messagebox.showerror("Boot animace", error)
+            return
+        kind, payload = result
+        if kind == "gif":
+            self._bootanim_show_preview_gif(payload)
+            return
+        from PIL import ImageTk
+        self._bootanim_stop_preview()
+        self.bootanim_preview_images = [ImageTk.PhotoImage(f) for f in payload]
+        self.bootanim_preview_index = 0
+        self._bootanim_play_preview()
+
+    def _bootanim_save_library(self):
+        name = simpledialog.askstring("Boot animace", "Název animace v knihovně:",
+                                      parent=self.root)
+        if not name:
+            return
+        def task():
+            with tempfile.TemporaryDirectory() as tmp:
+                zip_path = Path(tmp) / "bootanimation.zip"
+                self._bootanim_build_zip(zip_path)
+                return self.bootanim_library.save(name, zip_path)
+        self._start_background_task("Ukládám do knihovny", task,
+                                    lambda result, error: self._bootanim_library_done(result, error))
+
+    def _bootanim_library_done(self, result, error):
+        if error:
+            messagebox.showerror("Boot animace", error)
+            return
+        self._bootanim_refresh_list()
+        self.status.set("Animace uložena do knihovny.")
+
+    def _bootanim_export(self):
+        fmt = simpledialog.askstring(
+            "Boot animace", "Formát exportu: zip / magisk / mtz", initialvalue="magisk",
+            parent=self.root)
+        if fmt not in ("zip", "magisk", "mtz"):
+            return
+        ext = {"zip": ".zip", "magisk": ".zip", "mtz": ".mtz"}[fmt]
+        out = filedialog.asksaveasfilename(title="Export boot animace", defaultextension=ext,
+                                           initialfile=f"bootanimation{ext}")
+        if not out:
+            return
+        target = (self.bootanim_state.existing_path if self.bootanim_state
+                  else "/system/media/bootanimation.zip")
+        def task():
+            with tempfile.TemporaryDirectory() as tmp:
+                zip_path = Path(tmp) / "bootanimation.zip"
+                self._bootanim_build_zip(zip_path)
+                if fmt == "zip":
+                    shutil.copyfile(zip_path, out)
+                elif fmt == "magisk":
+                    build_magisk_module(zip_path, out, target_path=target)
+                else:
+                    build_xiaomi_mtz(zip_path, out)
+                return out
+        self._start_background_task("Exportuji animaci", task,
+                                    lambda result, error: self._bootanim_export_done(result, error))
+
+    def _bootanim_export_done(self, result, error):
+        if error:
+            messagebox.showerror("Boot animace", error)
+        else:
+            messagebox.showinfo("Boot animace", f"Exportováno: {result}")
+
+    def _bootanim_install(self):
+        serial = self._bootanim_serial()
+        if not serial or self.bootanim_state is None:
+            messagebox.showinfo("Boot animace", "Nejdřív rozpoznaj připojené zařízení.")
+            return
+        state = self.bootanim_state
+        if state.is_samsung_qmg:
+            messagebox.showwarning(
+                "Boot animace",
+                "Samsung používá QMG formát a ZIP ignoruje. Použij expertní Samsung QMG "
+                "cestu nebo export pro Theme Designer.")
+            return
+        if not messagebox.askyesno(
+                "Boot animace",
+                "Nainstalovat animaci do telefonu přes Magisk modul? Původní animace se "
+                "nejdřív zálohuje a obnova je odebrání modulu. Po instalaci restartuj telefon."):
+            return
+        manager = self.bootanim_device_manager
+        def task():
+            with tempfile.TemporaryDirectory() as tmp:
+                zip_path = Path(tmp) / "bootanimation.zip"
+                self._bootanim_build_zip(zip_path)
+                target = state.existing_path or "/system/media/bootanimation.zip"
+                if needs_bind_mount(target):
+                    return manager.install_bind_mount(serial, zip_path, state, confirmed=True)
+                module_path = Path(tmp) / "acid_flash_bootanim.zip"
+                build_magisk_module(zip_path, module_path, target_path=target)
+                return manager.install(serial, module_path, state, confirmed=True)
+        self._start_background_task("Instaluji boot animaci", task,
+                                    self._bootanim_install_done)
+
+    def _bootanim_install_done(self, result, error):
+        if error:
+            messagebox.showerror("Boot animace", error)
+            return
+        messagebox.showinfo("Boot animace", result.message)
+
+    def _bootanim_install_direct(self):
+        serial = self._bootanim_serial()
+        if not serial or self.bootanim_state is None:
+            messagebox.showinfo("Boot animace", "Nejdřív rozpoznaj připojené zařízení.")
+            return
+        typed = simpledialog.askstring(
+            "Expertní přímý zápis",
+            "Přímý zápis do systémového oddílu může rozbít OTA i verified boot. "
+            "Doporučená je instalace přes Magisk modul. Pro pokračování napiš ZAPSAT:",
+            parent=self.root)
+        if typed != "ZAPSAT":
+            return
+        state = self.bootanim_state
+        manager = self.bootanim_device_manager
+        def task():
+            with tempfile.TemporaryDirectory() as tmp:
+                zip_path = Path(tmp) / "bootanimation.zip"
+                self._bootanim_build_zip(zip_path)
+                return manager.install_direct_expert(
+                    serial, zip_path, state, confirmed=True, typed_confirmation=typed)
+        self._start_background_task("Přímý zápis animace", task,
+                                    self._bootanim_install_done)
+
+    def _bootanim_samsung_qmg(self):
+        messagebox.showwarning(
+            "Samsung QMG",
+            QMG_WARNING + "\n\nQMG soubory aplikace negeneruje (proprietární komprese). "
+            "Můžeš exportovat PNG sekvenci pro Samsung Theme Designer, nebo nainstalovat "
+            "hotové QMG soubory z vlastní složky expertní cestou.")
+        choice = simpledialog.askstring(
+            "Samsung QMG", "Napiš EXPORT pro PNG sekvenci, nebo INSTALUJ pro hotové QMG:",
+            parent=self.root)
+        if choice == "EXPORT":
+            out = filedialog.askdirectory(title="Složka pro PNG sekvenci")
+            if not out:
+                return
+            def task():
+                intro, loop, params = self._bootanim_build_frames()
+                if intro is None:
+                    raise ValueError("Pro export vyber defaultní animaci nebo vlastní soubor.")
+                return export_samsung_theme_designer_frames(intro, loop, params, out)
+            self._start_background_task("Exportuji PNG sekvenci", task,
+                                        lambda r, e: self._bootanim_export_done(
+                                            str(r) if r else None, e))
+        elif choice == "INSTALUJ":
+            serial = self._bootanim_serial()
+            if not serial or self.bootanim_state is None:
+                messagebox.showinfo("Boot animace", "Nejdřív rozpoznaj připojené zařízení.")
+                return
+            folder = filedialog.askdirectory(
+                title="Složka s bootsamsung.qmg a bootsamsungloop.qmg")
+            if not folder:
+                return
+            typed = simpledialog.askstring(
+                "Samsung QMG", "Pro instalaci napiš QMG:", parent=self.root)
+            if typed != "QMG":
+                return
+            state = self.bootanim_state
+            manager = self.bootanim_device_manager
+            self._start_background_task(
+                "Instaluji Samsung QMG",
+                lambda: manager.install_samsung_qmg(
+                    serial, folder, state, confirmed=True, typed_confirmation=typed),
+                self._bootanim_install_done)
+
+    def _bootanim_remove(self):
+        serial = self._bootanim_serial()
+        if not serial or self.bootanim_state is None:
+            messagebox.showinfo("Boot animace", "Nejdřív rozpoznaj připojené zařízení.")
+            return
+        providers = self.bootanim_state.root_providers
+        if not providers:
+            messagebox.showinfo("Boot animace", "Na zařízení není root správce modulů.")
+            return
+        if not messagebox.askyesno(
+                "Boot animace",
+                "Odebrat modul s vlastní animací? Po restartu se vrátí původní animace."):
+            return
+        manager = self.bootanim_device_manager
+        self._start_background_task(
+            "Odebírám modul animace",
+            lambda: manager.remove(serial, providers[0], action="uninstall"),
+            self._bootanim_install_done)
+
+    def _bootanim_verify(self):
+        serial = self._bootanim_serial()
+        if not serial:
+            messagebox.showinfo("Boot animace", "Připoj telefon přes USB.")
+            return
+        manager = self.bootanim_device_manager
+        state = self.bootanim_state
+        self._start_background_task(
+            "Ověřuji boot animaci",
+            lambda: manager.verify_after_reboot(serial, state),
+            lambda result, error: self._bootanim_verify_done(result, error))
+
+    def _bootanim_verify_done(self, result, error):
+        if error:
+            messagebox.showerror("Boot animace", error)
+            return
+        messagebox.showinfo("Boot animace", result.message)
+
 
     def _rom_page(self):
         self.clear_content()
@@ -14616,6 +15125,8 @@ class AcidFlashApp:
             self._bootloader_root_page()
         elif name == "Magisk & Zygisk":
             self._magisk_workspace_page()
+        elif name == "Boot animace":
+            self._boot_animation_page()
         elif name == "Root Platform Manager":
             self._root_platform_manager_page()
         elif name == "TWRP & Recovery":

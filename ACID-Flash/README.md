@@ -1,5 +1,11 @@
 # ACID FLASH
 
+## Version 0.61.0 - Integrated Drivers and ROM Branch
+
+USB drivers with mode-based selection: ACID FLASH detects each device's driver state (OK / missing / wrong binding / not starting / bad signature) and recommends the right driver for its mode — inbox Windows drivers where they suffice, Google USB for ADB/fastboot, Samsung for Download mode, bundled Qualcomm QUD for EDL 9008, MediaTek VCOM via Windows Update, Apple Devices for normal/Recovery/DFU, expert Zadig offline. Drivers that cannot be bundled are downloaded from the official source after confirmation with signature/hash verification, with a restore point, backup and rollback.
+
+New ROM branch: recognizes the connected device and offers official and unofficial ROMs in EU/Global versions — LineageOS, crDroid, Evolution X, GrapheneOS, Pixel factory/OTA/beta, Xiaomi EEA/Global recovery and fastboot, /e/OS, CalyxOS, iodéOS, xiaomi.eu, GSI and more — with direct download (resume, hash verification), package classification and recipe-based flashing with anti-rollback, region and backup gates. Samsung firmware via FUS and Odin protocol, EDL Firehose and SP Flash planning, plus a catalog of official OEM tools (Samsung, Sony, Motorola, Huawei, OnePlus).
+
 ## Version 0.60.0 - Database of All Phones, Offline
 
 ACID FLASH now ships an offline database of practically every phone that exists: 55,193 Android devices from the Google Play supported-devices list (brand, marketing name, codename, model), 812 LineageOS specification records (SoC, RAM, storage, display, battery), USB VID/PID mode mapping for all manufacturers (ADB/fastboot/MTP/EDL/BROM/Download), 277,523 IMEI TAC codes for identification from IMEI, and 190 iOS models — about 3 MB bundled, no network needed. Connected devices are identified by codename+model over ADB, by product in fastboot, or by USB VID/PID when the phone is dead; search covers name, model, codename, TAC and VID:PID, with your own per-model service notes importable/exportable as JSON.

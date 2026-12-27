@@ -23,7 +23,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 892696,
-      "sha256": "a999a314e20b63380b84cc5e9933eb9eb34330496810aa8a0fb6432cb231e6fe"
+      "sha256": "80c3004d729b7db2064890459579984dce7130d4b3e1eb017ab52f4e5c056806"
     },
     {
       "id": "pulse_circle",
@@ -41,7 +41,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 975400,
-      "sha256": "a7eb87ea515036f72734a8ce7ef8d1d250b1cc277f15b35be4154aae2e1bf182"
+      "sha256": "250f1e3c85d68e6fb9b0dac6b4c2c105220fa30c868c1aefeb98ab676281aa88"
     },
     {
       "id": "spinner_arc",
@@ -59,7 +59,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 432336,
-      "sha256": "273d003725e0d102b6c4059df1f7a868cac210c5297dd091679c2f07979be70f"
+      "sha256": "a7e1d9802f8cee66b3c18a0d02be3a5f1394e1c60b7a7ac180ff5256e9908c6d"
     },
     {
       "id": "gradient_wave",
@@ -77,7 +77,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 371356,
-      "sha256": "11daee40123ef32fc801be1f0f8728bdd87b059a1becf8e290b07f97cc7fe714"
+      "sha256": "f250dcabdf994a1f677b0ceddcb48c1002687628ad84b208f9460f07b366fd94"
     },
     {
       "id": "particles",
@@ -95,7 +95,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1168756,
-      "sha256": "e25cb0957e72723df5ef767fc670a9ca77610f6aa5e3da6313a226efdea8d311"
+      "sha256": "2fad84d36302d284df6cd2e91eb7523d04dddc2dc90b5a20017369f44f65a151"
     },
     {
       "id": "wave",
@@ -113,7 +113,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 719816,
-      "sha256": "b9e762876c470daa1ac74c6641facf3962fadfeca84bc60f55c7c7329aad424d"
+      "sha256": "0a7a510ffed608ce9195ef8bdb1eec1ae2ceb870d80440b19b1f5232da183b24"
     },
     {
       "id": "progress_bar",
@@ -131,7 +131,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 291616,
-      "sha256": "508c83a40aa331ef0115f92bb6be918a6d815d5aca426d1e14b7600afa1885e1"
+      "sha256": "8b2cd236b56dbc4b2d4a757277198565620282740366bcf196d11b0630ef2c7d"
     },
     {
       "id": "minimal_dot",
@@ -149,7 +149,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 190747,
-      "sha256": "7f54ec8164f2f9b7f12c29ed9e06ab511b5cf73a297f9fb62c2606c6c9f6f804"
+      "sha256": "3d25def62b3d78765b79aa02f7a62f30ddb604f98cb7ae0cd1147b83e892e4d2"
     },
     {
       "id": "ripple_circles",
@@ -167,7 +167,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 706651,
-      "sha256": "206aa4b1afa3f4afa396413c4e85b80d40612e1463ac15ff5b7f07df54d36839"
+      "sha256": "cd7bff775d650e685bb57d9e167f17daab36427dbda714e11c0e0e3a026c3e3c"
     },
     {
       "id": "neon_grid",
@@ -185,7 +185,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1223167,
-      "sha256": "22471478848a72f0d1eac2cd6e8585b7736dd6939b5237b8614239a331f3f266"
+      "sha256": "4afa4fa1ae15e0bb53d11a5f1c6659e8a6a354803326f5d95cf9a2fd068a452f"
     },
     {
       "id": "equalizer",
@@ -203,7 +203,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 296885,
-      "sha256": "8f31de09de3ebf73ce2dbd6c8a017118912cd6eed7baee436e68702a410fb7b8"
+      "sha256": "cc3077829cb3558c27eefe45de259a314c69208ff0176e59f608b91f78f28152"
     },
     {
       "id": "orbit_dots",
@@ -221,7 +221,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 687487,
-      "sha256": "5918dbcf3faefd1d7b52175db015a1a1f31cd5d02c3a2ac8fc8794f8998982a9"
+      "sha256": "cda73dc123196ee1bb3c86779ef0c78371ab5b38ab3979c3bc72e21a3260d8a9"
     },
     {
       "id": "matrix_rain",
@@ -239,7 +239,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1738023,
-      "sha256": "bdf59e9897d3f040af4badde88de3fecf7fafaf518254e8f2e812f1632ac2789"
+      "sha256": "83a36653ed2cdda0b0f2d2915701c0226194bcf911a0a72502f14548eb9c83dd"
     },
     {
       "id": "pentagram",
@@ -257,7 +257,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1796755,
-      "sha256": "a32ccadb3c09003a45bd9eb294019f5ca7bb096e15ebce7d308ab1cc42345911"
+      "sha256": "8e760c42be86fe8be3ee47b3543e9da90cd96e8e6d424d9ceaac6a2290ca376a"
     },
     {
       "id": "occult_sigil",
@@ -275,7 +275,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1486676,
-      "sha256": "95f06f808bac9e71707ba9b9ed1c0079877023f3aed68c4fc5b3badf124ff06e"
+      "sha256": "a00b5b793c26cea66e81099f7298a928025cdc8c00ffd45857d5b3bfb7457fad"
     },
     {
       "id": "scorpion_harpoon",
@@ -293,7 +293,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 903233,
-      "sha256": "902b522a354f48056f187758cf7b44cf5990fcbe6c100a48d442e8dea891ef7a"
+      "sha256": "2c21f1c4618173e4e41017186ad393039b9423f46dca270d61aab34982775045"
     },
     {
       "id": "apple_style",
@@ -311,7 +311,151 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 654460,
-      "sha256": "1c63bcdd40491331d1c521f9f9a1b8b9ae2cccd1688a9b4e29090e989f689534"
+      "sha256": "8e0d7bc40f4e2697dcda69bb37eb74a59f983f9d33c5ff6e79d22913fc38849a"
+    },
+    {
+      "id": "xbox",
+      "name": "Xbox (inspirováno konzolí)",
+      "description": "Zelené X se září a nápisem XBOX. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Microsoftu.",
+      "file": "xbox.zip",
+      "preview": "xbox_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1032990,
+      "sha256": "d5c2c1c374339c4a3f9e29a21f98ee7961640a7edd0db61f5d83965d94ed33cb"
+    },
+    {
+      "id": "xbox_360",
+      "name": "Xbox 360 (inspirováno konzolí)",
+      "description": "Tekutý zelený kruh na světlém pozadí s nápisem Xbox 360. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Microsoftu.",
+      "file": "xbox_360.zip",
+      "preview": "xbox_360_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 902739,
+      "sha256": "c84f9708d7db173f1af3de2e2ea7b379fab09e4a8716a33abd668da5b9d3503e"
+    },
+    {
+      "id": "xbox_one",
+      "name": "Xbox One (inspirováno konzolí)",
+      "description": "Minimalistické zelené X a nápis Xbox One na černém. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Microsoftu.",
+      "file": "xbox_one.zip",
+      "preview": "xbox_one_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 857084,
+      "sha256": "1928fc5660a0281d4230b6f4500dbaffe84e4111c7ad83052efece071275daf0"
+    },
+    {
+      "id": "playstation_1",
+      "name": "PlayStation 1 (inspirováno konzolí)",
+      "description": "Barevné logo z vlastních tvarů a nápis PlayStation na černém. Neoficiální animace inspirovaná konzolí, ne oficiální asset Sony.",
+      "file": "playstation_1.zip",
+      "preview": "playstation_1_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 507490,
+      "sha256": "a4078007e802ada7d4fa0c8b229661e22dc104c683ee9f3e217be53ce564d0b9"
+    },
+    {
+      "id": "playstation_2",
+      "name": "PlayStation 2 (inspirováno konzolí)",
+      "description": "Modré věže a světlo nad nimi s nápisem PlayStation 2. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_2.zip",
+      "preview": "playstation_2_preview.gif",
+      "colors": [
+        "blue",
+        "#4da3ff"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 702485,
+      "sha256": "b149cc6d3263c2dc4da959ce38d2909493da4f827135668f2eba0e35e4b1c303"
+    },
+    {
+      "id": "playstation_3",
+      "name": "PlayStation 3 (inspirováno konzolí)",
+      "description": "Stříbrná vlna přes černou obrazovku a nápis PlayStation 3. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_3.zip",
+      "preview": "playstation_3_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1025564,
+      "sha256": "a1c28a56658d25bf4dad2f1590705ceb61c87c072e804e6a1c54e05ea59ca7bc"
+    },
+    {
+      "id": "playstation_4",
+      "name": "PlayStation 4 (inspirováno konzolí)",
+      "description": "Bílé logo a tvary △○×□ na tmavě modrém pozadí. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_4.zip",
+      "preview": "playstation_4_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 649375,
+      "sha256": "86a553f39aac4718860159d1efc3554c9fd5f6b0d48e6d136cc3f9c596d530d9"
+    },
+    {
+      "id": "playstation_5",
+      "name": "PlayStation 5 (inspirováno konzolí)",
+      "description": "Minimalistické bílé logo, tvary △○×□ a nápis PS5 na černém. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_5.zip",
+      "preview": "playstation_5_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 551421,
+      "sha256": "33d848d6725711f06d22005c42fc848c932b1e642fa67be560447282d5a26c09"
     }
   ]
 }

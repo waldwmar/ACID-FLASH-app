@@ -49,11 +49,14 @@ jobs:
           python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 --add-data "src/core/data;src/core/data" main.py
           if (-not (Test-Path "dist/ACID-Flash/ACID-Flash.exe")) { throw "PyInstaller did not create ACID-Flash.exe" }
           if (-not (Test-Path "dist/ACID-Flash/_internal/src/core/data/uad_lists.json")) { throw "Bundled UAD-NG catalog missing from dist" }
-          foreach ($f in @("devices.json.gz","usb_ids.json.gz","tac.json.gz","device_data.meta.json")) { if (-not (Test-Path "dist/ACID-Flash/_internal/src/core/data/$f")) { throw "Bundled device database file missing from dist: $f" } }
+          foreach ($f in @("devices.json.gz","usb_ids.json.gz","tac.json.gz","device_data.meta.json","driver_catalog.json")) { if (-not (Test-Path "dist/ACID-Flash/_internal/src/core/data/$f")) { throw "Bundled device database file missing from dist: $f" } }
 
       - name: Stage bundled external tools
         shell: pwsh
-        run: python ACID-Flash/scripts/prepare_bundled_tools.py
+        run: |
+          python ACID-Flash/scripts/prepare_bundled_tools.py
+          if (-not (Test-Path "ACID-Flash/dist/ACID-Flash/tools/drivers/qualcomm-qud/qcwdfser.inf")) { throw "Bundled Qualcomm QUD driver missing from dist" }
+          if (-not (Test-Path "ACID-Flash/dist/ACID-Flash/tools/drivers/zadig/zadig-2.9.exe")) { throw "Bundled Zadig missing from dist" }
 
       - name: Install Inno Setup
         shell: pwsh

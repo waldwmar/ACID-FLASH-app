@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build_boot_animations.py",
+  "canvas": [
+    720,
+    720
+  ],
+  "fps": 30,
+  "animations": [
+    {
+      "id": "acid_flash_logo",
+      "name": "Logo ACID FLASH",
+      "description": "Nápis ACID FLASH s animovaným podtržením a jemnou září.",
+      "file": "acid_flash_logo.zip",
+      "preview": "acid_flash_logo_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 892696,
+      "sha256": "ae68960e8f67b29da7a531bf9d7f0d27a82420c8e56b146a08efc372aab09682"
+    },
+    {
+      "id": "pulse_circle",
+      "name": "Pulzující kruh",
+      "description": "Kruh, který klidně dýchá a pulzuje.",
+      "file": "pulse_circle.zip",
+      "preview": "pulse_circle_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 975400,
+      "sha256": "86b34c6f5f7bbad82279dd1cddec3ec68e62aa064f1f26602623c4d92d69223b"
+    },
+    {
+      "id": "spinner_arc",
+      "name": "Rotující oblouk",
+      "description": "Klasický načítací spinner z rotujícího oblouku.",
+      "file": "spinner_arc.zip",
+      "preview": "spinner_arc_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 432336,
+      "sha256": "b868fc720bd846afaa1eae547a7d78cb9ed832e8c50fda8496cbec570a952309"
+    },
+    {
+      "id": "gradient_wave",
+      "name": "Gradientní vlna",
+      "description": "Barevná vlna přelévající se přes obrazovku.",
+      "file": "gradient_wave.zip",
+      "preview": "gradient_wave_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 371356,
+      "sha256": "f07740b640bfbf7a3d339c986cc43c2aeb0c66ecb73d58da3725e4426873c757"
+    },
+    {
+      "id": "particles",
+      "name": "Částice",
+      "description": "Stoupající světelné částice jako jiskry.",
+      "file": "particles.zip",
+      "preview": "particles_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1168756,
+      "sha256": "e5a4c34dceb2da94ecf7ea65d2c42b948b48bba39f81d634ff794837dadd9cf1"
+    },
+    {
+      "id": "wave",
+      "name": "Vlna",
+      "description": "Sinusová vlna kreslená světelnou čarou.",
+      "file": "wave.zip",
+      "preview": "wave_preview.gif",
+      "colors": [
+        "blue",
+        "#4da3ff"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 719816,
+      "sha256": "04fa33833285b096b54a823af2456a21013fd830fa13436e08e6017ae8a72f3e"
+    },
+    {
+      "id": "progress_bar",
+      "name": "Progress bar",
+      "description": "Pruh, který se plní a pak plynule zmizí.",
+      "file": "progress_bar.zip",
+      "preview": "progress_bar_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 291616,
+      "sha256": "fc4fae0810f11a0f9bf821f2438eb4ec436efac6c485e234c47dd15f80fe8b3f"
+    },
+    {
+      "id": "minimal_dot",
+      "name": "Minimalistický bod",
+      "description": "Jediný bod, který se rozsvěcí a zhasíná.",
+      "file": "minimal_dot.zip",
+      "preview": "minimal_dot_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 190747,
+      "sha256": "e986f0e50e28ac358b1e151cece026f7c3f46e11b9f5f9f946b3f15fe4404780"
+    },
+    {
+      "id": "ripple_circles",
+      "name": "Kruhy na vodě",
+      "description": "Rozšiřující se kruhy jako vlnky na hladině.",
+      "file": "ripple_circles.zip",
+      "preview": "ripple_circles_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 706651,
+      "sha256": "99678c01f9497cf2ec73783d2477c2be3bebca161ee6e52c97da6530a88bc71a"
+    },
+    {
+      "id": "neon_grid",
+      "name": "Neonová mřížka",
+      "description": "Retro neonová mřížka posouvající se do dálky.",
+      "file": "neon_grid.zip",
+      "preview": "neon_grid_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1223167,
+      "sha256": "69fb27785b13718e40686782d626499a52481d69fee0a34ee88027e5a980863d"
+    },
+    {
+      "id": "equalizer",
+      "name": "Ekvalizér",
+      "description": "Sloupce ekvalizéru tančící v rytmu.",
+      "file": "equalizer.zip",
+      "preview": "equalizer_preview.gif",
+      "colors": [
+        "blue",
+        "#4da3ff"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 296885,
+      "sha256": "dc071ad8d2781d0cddeeaf52ff020bd439cc9be150fff8989c10d9dd08a0fa92"
+    },
+    {
+      "id": "orbit_dots",
+      "name": "Obíhající body",
+      "description": "Body obíhající kolem středu jako elektrony.",
+      "file": "orbit_dots.zip",
+      "preview": "orbit_dots_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 687487,
+      "sha256": "9fcb63eff2dc38c56b4b2be1a4414b1b40860d7ad408af3b652b1939d754b4fc"
+    }
+  ]
+}

@@ -78,3 +78,15 @@ ideviceinstaller, irecovery and idevicerestore have no trustworthy official
 Windows build; proprietary vendor tools (Octoplus, Chimera, Mi Unlock,
 Dr.Fone, ...) are not redistributable. User-supplied copies remain supported
 and user-configured paths take precedence over the bundled tools.
+
+ROM branch: no ROM images and no proprietary vendor tools are bundled or
+mirrored. The app downloads ROMs directly from the vendor/project at the
+user's request and verifies hashes where published; source indexes are
+queried online (LineageOS, crDroid, Evolution X, GrapheneOS, CalyxOS,
+/e/OS, iodéOS, xiaomi.eu, TrebleDroid GSI, Google, Xiaomi, Fairphone,
+ASUS, Nothing). The Samsung FUS and Odin protocol implementations are
+original code written from public protocol descriptions (inspired by the
+MIT-licensed Bifrost and Apache-2.0 samloader projects; no code copied).
+Official vendor tools (Samsung Smart Switch, Sony Xperia Companion,
+Motorola Software Fix, Huawei HiSuite) remain proprietary and are only
+downloaded from official sources after user confirmation or linked.

@@ -78,6 +78,8 @@ COLOR_VARIANTS: dict[str, tuple[str, str]] = {
     "teal": ("Tyrkysová", ACCENT2),
     "white": ("Bílá", "#f2f5f7"),
     "blue": ("Modrá", "#4da3ff"),
+    "red": ("Rudá", "#e63946"),
+    "yellow": ("Žlutá", "#ffc61a"),
 }
 
 ProgressCb = Optional[Callable[[float, str], None]]
@@ -351,6 +353,56 @@ TEMPLATES: tuple[TemplateInfo, ...] = (
                  "Sloupce ekvalizéru tančící v rytmu."),
     TemplateInfo("orbit_dots", "Obíhající body",
                  "Body obíhající kolem středu jako elektrony."),
+    TemplateInfo("matrix_rain", "Matrix rain",
+                 "Padající zelené znaky v několika vrstvách hloubky, "
+                 "jasné hlavy a slábnoucí stopy."),
+    TemplateInfo("pentagram", "Pentagram",
+                 "Obrácený pentagram v kruhu, který obkresluje "
+                 "světelná stopa.", default_color="red"),
+    TemplateInfo("occult_sigil", "Temný sigil",
+                 "Kozlí hlava v kruhu se svícemi a rudou září.",
+                 default_color="red"),
+    TemplateInfo("scorpion_harpoon", "Scorpion: Get over here!",
+                 "Ninja silueta vrhá řetěz s harpunou přes obrazovku. "
+                 "Vlastní kresba, žádné herní assety.",
+                 default_color="yellow"),
+    TemplateInfo("apple_style", "Jablko (styl Apple)",
+                 "Minimalistické bílé jablko na černém pozadí. "
+                 "Neoficiální animace ve stylu, ne oficiální Apple asset.",
+                 default_color="white"),
+    TemplateInfo("xbox", "Xbox (inspirováno konzolí)",
+                 "Zelené X se září a nápisem XBOX. Neoficiální animace "
+                 "inspirovaná konzolí, vlastní kresba, ne oficiální asset "
+                 "Microsoftu."),
+    TemplateInfo("xbox_360", "Xbox 360 (inspirováno konzolí)",
+                 "Tekutý zelený kruh na světlém pozadí s nápisem Xbox 360. "
+                 "Neoficiální animace inspirovaná konzolí, vlastní kresba, "
+                 "ne oficiální asset Microsoftu."),
+    TemplateInfo("xbox_one", "Xbox One (inspirováno konzolí)",
+                 "Minimalistické zelené X a nápis Xbox One na černém. "
+                 "Neoficiální animace inspirovaná konzolí, vlastní kresba, "
+                 "ne oficiální asset Microsoftu."),
+    TemplateInfo("playstation_1", "PlayStation 1 (inspirováno konzolí)",
+                 "Barevné logo z vlastních tvarů a nápis PlayStation na "
+                 "černém. Neoficiální animace inspirovaná konzolí, ne "
+                 "oficiální asset Sony.", default_color="white"),
+    TemplateInfo("playstation_2", "PlayStation 2 (inspirováno konzolí)",
+                 "Modré věže a světlo nad nimi s nápisem PlayStation 2. "
+                 "Neoficiální animace inspirovaná konzolí, vlastní kresba, "
+                 "ne oficiální asset Sony.", default_color="blue"),
+    TemplateInfo("playstation_3", "PlayStation 3 (inspirováno konzolí)",
+                 "Stříbrná vlna přes černou obrazovku a nápis "
+                 "PlayStation 3. Neoficiální animace inspirovaná konzolí, "
+                 "vlastní kresba, ne oficiální asset Sony.",
+                 default_color="white"),
+    TemplateInfo("playstation_4", "PlayStation 4 (inspirováno konzolí)",
+                 "Bílé logo a tvary △○×□ na tmavě modrém pozadí. "
+                 "Neoficiální animace inspirovaná konzolí, vlastní kresba, "
+                 "ne oficiální asset Sony.", default_color="white"),
+    TemplateInfo("playstation_5", "PlayStation 5 (inspirováno konzolí)",
+                 "Minimalistické bílé logo, tvary △○×□ a nápis PS5 na "
+                 "černém. Neoficiální animace inspirovaná konzolí, vlastní "
+                 "kresba, ne oficiální asset Sony.", default_color="white"),
 )
 
 
@@ -623,6 +675,877 @@ def _draw_orbit(img, d, w, h, phase, color, bg):
                       fill=_mix(bg, color, 0.55 + 0.45 * (i / dots)))
 
 
+def _star_points(cx, cy, r, inverted=True):
+    """Pentagram vertices in drawing (star-polygon) order."""
+    start = 90 if inverted else -90
+    return [(cx + r * math.cos(math.radians(start + i * 144)),
+             cy + r * math.sin(math.radians(start + i * 144)))
+            for i in range(5)]
+
+
+def _draw_pentagram(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h / 2
+    r = u * 0.34
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * phase)
+    # Halo + double circle.
+    for i in range(5, 0, -1):
+        rr = r * (1.10 + i * 0.045)
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  outline=_mix(bg, color, 0.05 + 0.05 * pulse),
+                  width=max(1, int(u * 0.008)))
+    for rr, alpha, wd in ((r * 1.12, 0.95, 0.012), (r * 1.04, 0.45, 0.006)):
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  outline=_mix(bg, color, alpha),
+                  width=max(2, int(u * wd)))
+    # Rotating tick marks between the circles.
+    for i in range(36):
+        angle = 2 * math.pi * (i / 36 + phase)
+        long_tick = i % 9 == 0
+        r0 = r * (1.04 if long_tick else 1.065)
+        d.line([(cx + r0 * math.cos(angle), cy + r0 * math.sin(angle)),
+                (cx + r * 1.12 * math.cos(angle),
+                 cy + r * 1.12 * math.sin(angle))],
+               fill=_mix(bg, color, 0.8 if long_tick else 0.4),
+               width=max(1, int(u * 0.005)))
+    points = _star_points(cx, cy, r)
+    closed = points + [points[0]]
+    # Faint complete star underneath.
+    d.line(closed, fill=_mix(bg, color, 0.30),
+           width=max(2, int(u * 0.010)), joint="curve")
+    # Bright comet endlessly re-drawing the star, with a fading trail.
+    segments = [(closed[i], closed[i + 1]) for i in range(5)]
+    seg_len = [math.dist(a, b) for a, b in segments]
+    total = sum(seg_len)
+
+    def point_at(distance):
+        distance %= total
+        for (a, b), length in zip(segments, seg_len):
+            if distance <= length:
+                t = distance / length if length else 0
+                return (a[0] + (b[0] - a[0]) * t,
+                        a[1] + (b[1] - a[1]) * t)
+            distance -= length
+        return closed[0]
+
+    head = phase * total
+    trail_steps = 90
+    trail = total * 0.55
+    for i in range(trail_steps):
+        t0 = i / trail_steps
+        p0 = point_at(head - trail * (1 - t0))
+        p1 = point_at(head - trail * (1 - (i + 1) / trail_steps))
+        alpha = t0 ** 1.7
+        d.line([p0, p1], fill=_mix(bg, color, 0.10 + 0.90 * alpha),
+               width=max(2, int(u * (0.006 + 0.010 * alpha))))
+    hx, hy = point_at(head)
+    for rr, alpha in ((0.045, 0.18), (0.028, 0.35), (0.014, 1.0)):
+        rad = u * rr
+        d.ellipse([hx - rad, hy - rad, hx + rad, hy + rad],
+                  fill=_mix(bg, _mix(color, (255, 255, 255), 0.55), alpha))
+    # Glowing centre.
+    core = u * (0.020 + 0.008 * pulse)
+    d.ellipse([cx - core, cy - core, cx + core, cy + core],
+              fill=_mix(bg, color, 0.55 + 0.45 * pulse))
+
+
+def _draw_occult_sigil(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.46
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * phase)
+    bone = _mix(color, (232, 220, 200), 0.72)
+    dark = _mix(bg, color, 0.16)
+    # Deep red radial glow.
+    for i in range(10, 0, -1):
+        rr = u * 0.055 * i
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  fill=_mix(bg, color, 0.028 + 0.020 * pulse))
+    d = ImageDraw.Draw(img)
+    # Faint inverted pentagram + circle behind the head.
+    r = u * 0.37
+    d.ellipse([cx - r, cy - r, cx + r, cy + r],
+              outline=_mix(bg, color, 0.55), width=max(2, int(u * 0.008)))
+    pts = _star_points(cx, cy, r * 0.94)
+    d.line(pts + [pts[0]], fill=_mix(bg, color, 0.34),
+           width=max(2, int(u * 0.007)), joint="curve")
+    # Curved horns: tapered quadratic curves sweeping out and up.
+    for side in (-1, 1):
+        p0 = (cx + side * u * 0.10, cy - u * 0.19)
+        p1 = (cx + side * u * 0.34, cy - u * 0.30)
+        p2 = (cx + side * u * 0.30, cy - u * 0.02)
+        steps = 26
+        prev = None
+        for i in range(steps + 1):
+            tt = i / steps
+            x = (1 - tt) ** 2 * p0[0] + 2 * (1 - tt) * tt * p1[0] + tt ** 2 * p2[0]
+            y = (1 - tt) ** 2 * p0[1] + 2 * (1 - tt) * tt * p1[1] + tt ** 2 * p2[1]
+            if prev is not None:
+                width = max(2, int(u * 0.042 * (1 - tt * 0.78)))
+                d.line([prev, (x, y)], fill=bone, width=width)
+                d.line([prev, (x, y)], fill=_mix(bone, bg, 0.38),
+                       width=max(1, width // 3))
+            prev = (x, y)
+    # Ears.
+    for side in (-1, 1):
+        ear = [(cx + side * u * 0.13, cy - u * 0.10),
+               (cx + side * u * 0.30, cy - u * 0.16),
+               (cx + side * u * 0.17, cy + u * 0.02)]
+        d.polygon(ear, fill=dark, outline=_mix(bg, bone, 0.7))
+    # Elongated goat face.
+    face = [(cx - u * 0.145, cy - u * 0.20), (cx + u * 0.145, cy - u * 0.20),
+            (cx + u * 0.115, cy + u * 0.02), (cx + u * 0.065, cy + u * 0.20),
+            (cx, cy + u * 0.27), (cx - u * 0.065, cy + u * 0.20),
+            (cx - u * 0.115, cy + u * 0.02)]
+    d.polygon(face, fill=_mix(bg, (70, 62, 58), 0.9), outline=bone)
+    # Forehead mark: small inverted triangle.
+    tri = [(cx - u * 0.035, cy - u * 0.155), (cx + u * 0.035, cy - u * 0.155),
+           (cx, cy - u * 0.085)]
+    d.polygon(tri, outline=_mix(bg, color, 0.65 + 0.35 * pulse),
+              width=max(2, int(u * 0.006)))
+    # Glowing eyes under angled brows.
+    for side in (-1, 1):
+        ex, ey = cx + side * u * 0.072, cy - u * 0.045
+        d.line([(ex - side * u * 0.045, ey - u * 0.035),
+                (ex + side * u * 0.040, ey - u * 0.012)],
+               fill=bone, width=max(2, int(u * 0.010)))
+        for rr, alpha in ((0.034, 0.20), (0.020, 0.45)):
+            rad = u * rr
+            d.ellipse([ex - rad, ey - rad * 0.7, ex + rad, ey + rad * 0.7],
+                      fill=_mix(bg, color, alpha + 0.3 * pulse))
+        d.ellipse([ex - u * 0.016, ey - u * 0.009,
+                   ex + u * 0.016, ey + u * 0.009],
+                  fill=_mix(color, (255, 220, 180), 0.45 + 0.4 * pulse))
+    # Muzzle: nose bridge, nostrils, mouth, beard strands.
+    d.line([(cx, cy - u * 0.01), (cx, cy + u * 0.13)],
+           fill=_mix(bg, bone, 0.55), width=max(2, int(u * 0.006)))
+    for side in (-1, 1):
+        nx = cx + side * u * 0.028
+        d.ellipse([nx - u * 0.011, cy + u * 0.125,
+                   nx + u * 0.011, cy + u * 0.150], fill=bg)
+    d.line([(cx - u * 0.040, cy + u * 0.185), (cx + u * 0.040, cy + u * 0.185)],
+           fill=_mix(bg, bone, 0.6), width=max(2, int(u * 0.006)))
+    for i in range(-2, 3):
+        sway = math.sin(2 * math.pi * (phase + i * 0.13)) * u * 0.006
+        d.line([(cx + i * u * 0.020, cy + u * 0.21),
+                (cx + i * u * 0.013 + sway, cy + u * 0.33)],
+               fill=_mix(bg, bone, 0.75), width=max(2, int(u * 0.007)))
+    # Five candles along the bottom arc, flames flickering.
+    for i in range(5):
+        t = i / 4
+        x = w * (0.20 + 0.60 * t)
+        base_y = h * (0.90 - 0.05 * math.sin(math.pi * t))
+        candle_h = u * (0.075 + 0.03 * math.sin(math.pi * t))
+        cw = u * 0.026
+        d.rectangle([x - cw / 2, base_y - candle_h, x + cw / 2, base_y],
+                    fill=_mix(bg, (226, 214, 192), 0.85))
+        flicker = 0.75 + 0.25 * math.sin(
+            2 * math.pi * (3 * phase + i * 0.37))
+        fh = u * 0.045 * flicker
+        fy = base_y - candle_h
+        for rr, alpha in ((0.045, 0.14), (0.028, 0.28)):
+            rad = u * rr
+            d.ellipse([x - rad, fy - fh - rad * 0.4,
+                       x + rad, fy + rad * 0.4],
+                      fill=_mix(bg, (255, 140, 40), alpha))
+        d.polygon([(x - u * 0.011, fy), (x + u * 0.011, fy),
+                   (x, fy - fh)], fill=(255, 176, 66))
+        d.ellipse([x - u * 0.005, fy - fh * 0.45,
+                   x + u * 0.005, fy - u * 0.004], fill=(255, 236, 180))
+
+
+def _draw_scorpion(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    # Warm glow + rising embers.
+    gx, gy = w * 0.34, h * 0.52
+    for i in range(8, 0, -1):
+        rr = u * 0.06 * i
+        d.ellipse([gx - rr, gy - rr, gx + rr, gy + rr],
+                  fill=_mix(bg, (255, 110, 30), 0.022))
+    d = ImageDraw.Draw(img)
+    for sx, sy, speed, seed in _PARTICLE_SEEDS[:36]:
+        y = ((sy - phase * speed * 0.7) % 1.0) * h
+        x = sx * w
+        r = u * (0.003 + 0.006 * seed)
+        d.ellipse([x - r, y - r, x + r, y + r],
+                  fill=_mix(bg, (255, 150, 50), 0.35 + 0.5 * seed))
+    ground = h * 0.84
+    d.line([(w * 0.05, ground), (w * 0.95, ground)],
+           fill=_mix(bg, color, 0.35), width=max(2, int(u * 0.006)))
+    # Throw cycle: wind-up, throw, hold, retract (periodic).
+    if phase < 0.18:
+        ext = 0.0
+    elif phase < 0.38:
+        t = (phase - 0.18) / 0.20
+        ext = t * t * (3 - 2 * t)
+    elif phase < 0.58:
+        ext = 1.0
+    elif phase < 0.86:
+        t = (phase - 0.58) / 0.28
+        ext = 1.0 - t * t * (3 - 2 * t)
+    else:
+        ext = 0.0
+    # Ninja silhouette (own simple drawing, no game assets).
+    nx, ny = w * 0.30, h * 0.40          # head centre
+    black = (12, 12, 16)
+    outline = _mix(bg, color, 0.85)
+    hip = (nx, h * 0.62)
+    # Legs in a stance.
+    for foot_x, knee_x in ((w * 0.17, w * 0.23), (w * 0.43, w * 0.38)):
+        d.line([hip, (knee_x, h * 0.73), (foot_x, ground)],
+               fill=black, width=max(4, int(u * 0.045)), joint="curve")
+        d.line([hip, (knee_x, h * 0.73), (foot_x, ground)],
+               fill=outline, width=max(2, int(u * 0.010)), joint="curve")
+    # Torso with yellow vest.
+    torso = [(nx - u * 0.085, ny + u * 0.07), (nx + u * 0.085, ny + u * 0.07),
+             (nx + u * 0.060, hip[1]), (nx - u * 0.060, hip[1])]
+    d.polygon(torso, fill=black, outline=outline)
+    vest = [(nx - u * 0.070, ny + u * 0.085), (nx, ny + u * 0.20),
+            (nx + u * 0.070, ny + u * 0.085), (nx + u * 0.045, hip[1] - u * 0.03),
+            (nx - u * 0.045, hip[1] - u * 0.03)]
+    d.polygon(vest, fill=_mix(bg, color, 0.92))
+    d.rectangle([nx - u * 0.062, hip[1] - u * 0.035,
+                 nx + u * 0.062, hip[1] + u * 0.005], fill=black)
+    # Back arm.
+    d.line([(nx - u * 0.07, ny + u * 0.10), (nx - u * 0.16, ny + u * 0.22),
+            (nx - u * 0.13, ny + u * 0.34)],
+           fill=black, width=max(4, int(u * 0.038)), joint="curve")
+    # Throwing arm reaching right; hand is the chain origin.
+    hand = (nx + u * (0.10 + 0.10 * ext), ny + u * (0.16 - 0.05 * ext))
+    d.line([(nx + u * 0.07, ny + u * 0.10),
+            (nx + u * 0.13, ny + u * 0.15), hand],
+           fill=black, width=max(4, int(u * 0.038)), joint="curve")
+    d.ellipse([hand[0] - u * 0.022, hand[1] - u * 0.022,
+               hand[0] + u * 0.022, hand[1] + u * 0.022], fill=color)
+    # Hooded head with mask and glowing eyes.
+    hr = u * 0.085
+    d.ellipse([nx - hr, ny - hr, nx + hr, ny + hr],
+              fill=black, outline=outline, width=max(2, int(u * 0.010)))
+    # Yellow mask over nose/mouth, black eye band above it.
+    d.pieslice([nx - hr, ny - hr, nx + hr, ny + hr], 25, 155,
+               fill=_mix(bg, color, 0.92))
+    d.rectangle([nx - hr * 0.98, ny - hr * 0.34, nx + hr * 0.98, ny + hr * 0.18],
+                fill=black)
+    d.line([(nx - hr * 0.98, ny + hr * 0.18), (nx + hr * 0.98, ny + hr * 0.18)],
+           fill=_mix(bg, color, 0.92), width=max(2, int(u * 0.010)))
+    for side in (-1, 1):
+        ex = nx + side * hr * 0.38
+        d.ellipse([ex - u * 0.016, ny - hr * 0.16,
+                   ex + u * 0.016, ny - hr * 0.02],
+                  fill=(255, 244, 200))
+    # Chain with harpoon flying right and retracting.
+    tip_x = hand[0] + ext * w * 0.46
+    tip_y = hand[1] - ext * u * 0.05 + math.sin(math.pi * ext) * u * 0.02
+    if ext > 0.02:
+        links = max(3, int(26 * ext))
+        for i in range(links + 1):
+            t = i / links
+            x = hand[0] + (tip_x - hand[0]) * t
+            y = hand[1] + (tip_y - hand[1]) * t \
+                + math.sin(math.pi * t) * u * 0.035 * (1 - ext * 0.6)
+            lr = u * 0.013
+            if i % 2:
+                d.ellipse([x - lr, y - lr * 0.55, x + lr, y + lr * 0.55],
+                          outline=_mix(bg, (200, 205, 215), 0.9),
+                          width=max(2, int(u * 0.007)))
+            else:
+                d.ellipse([x - lr * 0.55, y - lr, x + lr * 0.55, y + lr],
+                          outline=_mix(bg, (160, 166, 178), 0.9),
+                          width=max(2, int(u * 0.007)))
+        # Spearhead with barbs + impact burst at full extension.
+        blade = u * 0.075
+        d.polygon([(tip_x, tip_y), (tip_x - blade, tip_y - u * 0.030),
+                   (tip_x - blade * 0.72, tip_y),
+                   (tip_x - blade, tip_y + u * 0.030)],
+                  fill=(225, 230, 238), outline=_mix(bg, color, 0.7))
+        if ext > 0.97:
+            burst = 0.5 + 0.5 * math.sin(2 * math.pi * phase * 4)
+            for i in range(8):
+                angle = 2 * math.pi * i / 8
+                rr = u * (0.045 + 0.025 * burst)
+                d.line([(tip_x, tip_y),
+                        (tip_x + rr * math.cos(angle),
+                         tip_y + rr * math.sin(angle))],
+                       fill=_mix(bg, (255, 170, 60), 0.85),
+                       width=max(2, int(u * 0.008)))
+    # GET OVER HERE! fades in while the harpoon is out.
+    text_alpha = max(0.0, min(1.0, (ext - 0.55) / 0.35))
+    if text_alpha > 0:
+        text = "GET OVER HERE!"
+        font, box = _fit_font(d, text, w * 0.86, int(u * 0.105))
+        tw = box[2] - box[0]
+        tx, ty = w / 2 - tw / 2 - box[0], h * 0.10 - box[1]
+        d.text((tx + u * 0.006, ty + u * 0.006), text, font=font,
+               fill=_mix(bg, (255, 90, 30), 0.55 * text_alpha))
+        d.text((tx, ty), text, font=font,
+               fill=_mix(bg, _mix(color, (255, 255, 255), 0.25), text_alpha))
+
+
+def _catmull_rom(points, samples=14):
+    """Smooth closed curve through *points* (for the apple outline)."""
+    out = []
+    count = len(points)
+    for i in range(count):
+        p0, p1 = points[i - 1], points[i]
+        p2, p3 = points[(i + 1) % count], points[(i + 2) % count]
+        for j in range(samples):
+            t = j / samples
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(
+                0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t
+                       + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                       + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)
+                for k in (0, 1)))
+    return out
+
+
+def _draw_apple_style(img, d, w, h, phase, color, bg):
+    """Minimal white apple on black; own curves, unofficial style piece."""
+    u = min(w, h)
+    cx, cy = w / 2, h / 2
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * phase)
+    scale = u * 0.54 * (0.985 + 0.03 * pulse)
+    # Own apple outline (unit space, y down), mirrored right half.
+    half = [(0.00, -0.30), (0.20, -0.40), (0.40, -0.33), (0.485, -0.10),
+            (0.45, 0.16), (0.35, 0.38), (0.18, 0.48), (0.03, 0.43),
+            (0.00, 0.45)]
+    outline_pts = half + [(-x, y) for x, y in reversed(half[1:-1])]
+    body = [(cx + x * scale, cy + y * scale)
+            for x, y in _catmull_rom(outline_pts)]
+    # Soft halo behind, like a backlit logo.
+    glow_img = Image.new("RGB", (w, h), bg)
+    gd = ImageDraw.Draw(glow_img)
+    gd.polygon(body, fill=_mix(bg, color, 0.16 + 0.14 * pulse))
+    glow_img = glow_img.filter(
+        ImageFilter.GaussianBlur(radius=max(2, u * 0.035)))
+    img.paste(Image.blend(img, glow_img, 0.9), (0, 0))
+    d = ImageDraw.Draw(img)
+    shade = _mix(color, (255, 255, 255), 0.25 + 0.35 * pulse)
+    d.polygon(body, fill=shade)
+    # Bite + top notch cut back to background.
+    bite_r = scale * 0.12
+    d.ellipse([cx + scale * 0.56 - bite_r, cy - scale * 0.02 - bite_r,
+               cx + scale * 0.56 + bite_r, cy - scale * 0.02 + bite_r],
+              fill=bg)
+    notch_r = scale * 0.14
+    d.ellipse([cx - notch_r, cy - scale * 0.47 - notch_r,
+               cx + notch_r, cy - scale * 0.47 + notch_r], fill=bg)
+    # Stem + tilted leaf.
+    d.line([(cx, cy - scale * 0.34), (cx + scale * 0.045, cy - scale * 0.50)],
+           fill=shade, width=max(2, int(u * 0.016)))
+    leaf_cx, leaf_cy = cx + scale * 0.17, cy - scale * 0.52
+    leaf = []
+    for i in range(28):
+        t = 2 * math.pi * i / 28
+        lx = math.cos(t) * scale * 0.16
+        ly = math.sin(t) * scale * 0.065 * (1 - 0.35 * math.cos(t))
+        angle = math.radians(-32)
+        leaf.append((leaf_cx + lx * math.cos(angle) - ly * math.sin(angle),
+                     leaf_cy + lx * math.sin(angle) + ly * math.cos(angle)))
+    d.polygon(leaf, fill=shade)
+
+
+# Pseudo-katakana glyphs drawn as strokes: the bundled Pillow font has no
+# katakana (it renders tofu boxes), so Matrix rain draws its own glyphs.
+# Each glyph is a tuple of polylines in a 0..1 box.
+_MATRIX_GLYPHS = (
+    (((0.1, 0.15), (0.9, 0.15)), ((0.5, 0.15), (0.5, 0.9)),
+     ((0.5, 0.45), (0.15, 0.85))),
+    (((0.15, 0.1), (0.85, 0.1), (0.85, 0.45)), ((0.5, 0.45), (0.2, 0.9))),
+    (((0.1, 0.25), (0.9, 0.25)), ((0.1, 0.55), (0.9, 0.55)),
+     ((0.5, 0.1), (0.5, 0.9))),
+    (((0.85, 0.1), (0.2, 0.5), (0.85, 0.9)),),
+    (((0.2, 0.1), (0.2, 0.9)), ((0.2, 0.35), (0.8, 0.2)),
+     ((0.2, 0.65), (0.8, 0.85))),
+    (((0.1, 0.2), (0.6, 0.2), (0.35, 0.55), (0.9, 0.55)),
+     ((0.35, 0.55), (0.2, 0.9))),
+    (((0.5, 0.08), (0.5, 0.92)), ((0.15, 0.4), (0.85, 0.4))),
+    (((0.15, 0.15), (0.85, 0.15)), ((0.3, 0.15), (0.15, 0.9)),
+     ((0.7, 0.15), (0.85, 0.9))),
+    (((0.2, 0.1), (0.8, 0.35), (0.2, 0.6), (0.8, 0.9)),),
+    (((0.1, 0.3), (0.9, 0.3)), ((0.65, 0.3), (0.35, 0.9)),
+     ((0.35, 0.6), (0.75, 0.6))),
+    (((0.25, 0.08), (0.25, 0.92)), ((0.25, 0.3), (0.8, 0.15)),
+     ((0.25, 0.6), (0.8, 0.75))),
+    (((0.15, 0.2), (0.85, 0.2), (0.5, 0.55)), ((0.5, 0.55), (0.5, 0.92))),
+    (((0.1, 0.5), (0.9, 0.5)), ((0.3, 0.15), (0.3, 0.85)),
+     ((0.7, 0.15), (0.7, 0.85))),
+    (((0.85, 0.12), (0.3, 0.12), (0.3, 0.88), (0.85, 0.88)),),
+    (((0.2, 0.1), (0.2, 0.55), (0.8, 0.55)), ((0.8, 0.25), (0.8, 0.92))),
+    (((0.5, 0.1), (0.15, 0.45), (0.85, 0.45), (0.5, 0.9)),),
+    (((0.12, 0.18), (0.88, 0.18)), ((0.5, 0.18), (0.28, 0.92)),
+     ((0.62, 0.5), (0.88, 0.82))),
+    (((0.3, 0.08), (0.3, 0.92)), ((0.3, 0.45), (0.85, 0.2)),
+     ((0.55, 0.62), (0.85, 0.9))),
+    (((0.15, 0.35), (0.85, 0.35)), ((0.5, 0.1), (0.5, 0.9)),
+     ((0.2, 0.75), (0.8, 0.75))),
+    (((0.8, 0.1), (0.25, 0.4)), ((0.25, 0.4), (0.8, 0.65)),
+     ((0.45, 0.65), (0.3, 0.92))),
+)
+_MATRIX_ALNUM = "0123456789Z:=*+<>"
+
+# Column specs: (speed cycles per loop, offset, trail rows, depth 0..2).
+_MATRIX_COLUMNS = tuple(
+    (1 + (i * 7) % 3, ((i * 37) % 100) / 100.0, 18 + (i * 11) % 14, i % 3)
+    for i in range(64))
+
+
+def _draw_matrix_rain(img, d, w, h, phase, color, bg):
+    """Flagship template: layered falling glyph rain, seamless loop.
+
+    Three depth layers (far columns smaller/dimmer, near columns larger
+    and brighter), integer fall cycles per loop so phase 0 == phase 1,
+    near-white heads with exponentially fading trails, glyphs flickering
+    deterministically.  Brightness is quantised so the shared palette
+    stays small and the PNG frames compress well.
+    """
+    u = min(w, h)
+    cols = max(14, int(round(w / (u / 28))))
+    cell_w = w / cols
+    cell_h = cell_w * 1.18
+    rows = int(math.ceil(h / cell_h)) + 1
+    step = int(phase * 30) % 30
+    # Very faint green ambience so black is not dead flat.
+    for i in range(6, 0, -1):
+        rr = u * 0.11 * i
+        d.ellipse([w / 2 - rr, h / 2 - rr, w / 2 + rr, h / 2 + rr],
+                  fill=_mix(bg, color, 0.012))
+    d = ImageDraw.Draw(img)
+    depth_bright = (0.55, 0.82, 1.0)
+    depth_inset = (0.18, 0.12, 0.07)
+    for col in range(cols):
+        speed, offset, trail, depth = _MATRIX_COLUMNS[col % len(_MATRIX_COLUMNS)]
+        head = ((offset + phase * speed) % 1.0) * (rows + trail) - trail
+        inset = cell_w * depth_inset[depth]
+        font = _load_font(max(8, int(cell_h * (0.72 + 0.14 * depth))))
+        for k in range(trail + 1):
+            row = int(math.floor(head)) - k
+            if row < 0 or row >= rows:
+                continue
+            frac = 1.0 - k / max(1, trail)
+            bright = (0.18 + 0.82 * frac ** 0.85) * depth_bright[depth]
+            # Quantise to 12 levels for palette-friendly frames.
+            bright = round(bright * 12) / 12
+            if bright <= 0.02:
+                continue
+            x0 = col * cell_w
+            y0 = row * cell_h
+            seed = (col * 131 + row * 17 + step * 7 + depth * 101)
+            if k == 0:
+                fill = _mix(color, (240, 255, 240), 0.82)
+                # Subtle head glow behind the glyph.
+                d.ellipse([x0 + cell_w * 0.08, y0 + cell_h * 0.10,
+                           x0 + cell_w * 0.92, y0 + cell_h * 0.95],
+                          fill=_mix(bg, color, 0.20))
+            elif k == 1:
+                fill = _mix(bg, _mix(color, (220, 255, 220), 0.45),
+                            max(bright, 0.75))
+            else:
+                fill = _mix(bg, color, bright)
+            if seed % 5 == 0:
+                ch = _MATRIX_ALNUM[seed % len(_MATRIX_ALNUM)]
+                box = d.textbbox((0, 0), ch, font=font)
+                d.text((x0 + (cell_w - (box[2] - box[0])) / 2 - box[0],
+                        y0 + (cell_h - (box[3] - box[1])) / 2 - box[1]),
+                       ch, font=font, fill=fill)
+            else:
+                glyph = _MATRIX_GLYPHS[seed % len(_MATRIX_GLYPHS)]
+                gw, gh = cell_w - 2 * inset, cell_h - 2 * inset * 1.1
+                width = max(1, int(cell_w * (0.09 + 0.04 * depth)))
+                for polyline in glyph:
+                    points = [(x0 + inset + px * gw,
+                               y0 + inset * 1.1 + py * gh)
+                              for px, py in polyline]
+                    if len(points) == 2:
+                        d.line(points, fill=fill, width=width)
+                    else:
+                        d.line(points, fill=fill, width=width, joint="curve")
+
+
+# --------------------------------------------------------------------------
+# Console-inspired templates.  Every shape below is drawn from scratch
+# with Pillow primitives -- no original console assets, logos or frames
+# are bundled.  These are unofficial recreations inspired by the boot
+# sequences, not Microsoft/Sony assets.
+# --------------------------------------------------------------------------
+
+def _clamp01(value: float) -> float:
+    return max(0.0, min(1.0, value))
+
+
+def _smooth(value: float) -> float:
+    value = _clamp01(value)
+    return value * value * (3 - 2 * value)
+
+
+def _sequence(phase: float) -> tuple[float, float]:
+    """(reveal, alpha) for a boot sequence inside one periodic cycle.
+
+    The logo builds up over the first half, holds with ambient motion,
+    then fades back to the starting state so the loop is seamless.
+    """
+    reveal = _smooth(phase / 0.45)
+    fade = 1.0 if phase < 0.90 else max(0.0, 1.0 - (phase - 0.90) / 0.10)
+    return reveal, reveal * fade
+
+
+def _text_center(d, cx, cy, text, size, fill, max_width=None):
+    font, box = _fit_font(d, text, max_width or size * len(text), int(size))
+    tw, th = box[2] - box[0], box[3] - box[1]
+    d.text((cx - tw / 2 - box[0], cy - th / 2 - box[1]), text,
+           font=font, fill=fill)
+    return tw, th
+
+
+def _spaced_text(d, cx, cy, text, size, fill, tracking=0.18):
+    """Letterspaced text drawn glyph by glyph (own typesetting)."""
+    font = _load_font(int(size))
+    widths = []
+    for ch in text:
+        box = d.textbbox((0, 0), ch, font=font)
+        widths.append((box, box[2] - box[0]))
+    gap = size * tracking
+    total = sum(w for _, w in widths) + gap * max(0, len(text) - 1)
+    x = cx - total / 2
+    for ch, (box, tw) in zip(text, widths):
+        th = box[3] - box[1]
+        d.text((x - box[0], cy - th / 2 - box[1]), ch, font=font, fill=fill)
+        x += tw + gap
+    return total
+
+
+def _xbox_mark(img, d, cx, cy, size, color, cut, alpha=1.0, bg=(0, 0, 0)):
+    """Stylised sphere with a curved X cut through it (own shapes)."""
+    r = size / 2
+    color = _mix(color, (10, 128, 24), 0.38)  # deeper console green
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    # Sphere shading: offset concentric discs, brightest upper-left.
+    for i in range(24, 0, -1):
+        t = i / 24
+        rr = r * (0.55 + 0.45 * t)
+        shade = _mix(_mix(bg, color, 0.30), _mix(color, (255, 255, 255), 0.42),
+                     1 - t)
+        shade = _mix(bg, shade, alpha)
+        ld.ellipse([cx - rr - r * 0.10 * (1 - t), cy - rr - r * 0.12 * (1 - t),
+                    cx + rr - r * 0.10 * (1 - t), cy + rr - r * 0.12 * (1 - t)],
+                   fill=shade + (255,))
+    # Curved X: two bands crossing at the centre, clipped by the mask.
+    cut_fill = _mix(bg, cut, alpha) + (255,)
+    width = max(2, int(size * 0.17))
+    for sx, sy in ((-1, -1), (1, -1)):
+        points = []
+        for i in range(21):
+            t = i / 20
+            x = sx * (1 - 2 * t) * r * 1.05
+            y = sy * (1 - 2 * t) * r * 1.05
+            bow = math.sin(t * math.pi) * r * 0.16
+            points.append((cx + x + sx * bow * 0.35, cy + y - sy * bow * 0.35))
+        ld.line(points, fill=cut_fill, width=width, joint="curve")
+    mask = Image.new("L", img.size, 0)
+    ImageDraw.Draw(mask).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    img.paste(layer, (0, 0), mask)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r],
+              outline=_mix(bg, _mix(color, (255, 255, 255), 0.30), alpha),
+              width=max(1, int(size * 0.014)))
+    return d
+
+
+def _ps_mark(d, cx, cy, size, fill):
+    """Abstract P-over-S mark from own polygons (not the Sony logo)."""
+    s = size
+    # S base first: two layered ribbons under where the stem will land.
+    for dy, flip, shift in ((0.22, 1, -0.04), (0.37, -1, 0.04)):
+        pts = []
+        for i in range(25):
+            t = i / 24
+            x = cx + s * shift - s * 0.50 + t * s * 1.0
+            y = cy + s * dy + flip * math.sin(t * math.pi) * s * 0.08 \
+                + (t - 0.5) * s * 0.04
+            pts.append((x, y))
+        d.line(pts, fill=fill, width=max(2, int(s * 0.085)), joint="curve")
+    # Vertical P stem with a rounded top bowl, drawn over the ribbons.
+    d.polygon([(cx - s * 0.28, cy + s * 0.40), (cx - s * 0.28, cy - s * 0.44),
+               (cx - s * 0.07, cy - s * 0.44), (cx - s * 0.07, cy + s * 0.40)],
+              fill=fill)
+    bowl = []
+    for i in range(25):
+        t = math.pi * i / 24
+        bowl.append((cx - s * 0.07 + math.sin(t) * s * 0.30,
+                     cy - s * 0.44 + (1 - math.cos(t)) * s * 0.18))
+    d.polygon(bowl + [(cx - s * 0.07, cy - s * 0.08)], fill=fill)
+
+
+def _ps_shapes(d, cx, cy, size, fill, width=None):
+    """The four controller shapes △ ○ × □ as outlines."""
+    width = width or max(2, int(size * 0.07))
+    r = size / 2
+    d.polygon([(cx, cy - r), (cx - r, cy + r * 0.8), (cx + r, cy + r * 0.8)],
+              outline=fill, width=width)
+    d.ellipse([cx + size * 1.6 - r, cy - r, cx + size * 1.6 + r, cy + r],
+              outline=fill, width=width)
+    x0 = cx + size * 3.2
+    d.line([(x0 - r * 0.8, cy - r * 0.8), (x0 + r * 0.8, cy + r * 0.8)],
+           fill=fill, width=width)
+    d.line([(x0 - r * 0.8, cy + r * 0.8), (x0 + r * 0.8, cy - r * 0.8)],
+           fill=fill, width=width)
+    x1 = cx + size * 4.8
+    d.rectangle([x1 - r * 0.85, cy - r * 0.85, x1 + r * 0.85, cy + r * 0.85],
+                outline=fill, width=width)
+
+
+def _draw_xbox(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.44
+    reveal, alpha = _sequence(phase)
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * phase)
+    # Green nebula glow.
+    glow = Image.new("RGB", (w, h), bg)
+    gd = ImageDraw.Draw(glow)
+    for i in range(7, 0, -1):
+        rr = u * 0.09 * i * (0.9 + 0.1 * pulse)
+        gd.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                   fill=_mix(bg, color, 0.05 + 0.05 * alpha))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=max(2, u * 0.03)))
+    img.paste(Image.blend(img, glow, 0.92), (0, 0))
+    d = ImageDraw.Draw(img)
+    # Energy streaks converging into the sphere during the reveal.
+    for i in range(28):
+        angle = i * 2.39996  # golden angle spread
+        dist = u * (0.62 - 0.34 * reveal) * (0.75 + 0.25 * ((i * 37) % 10) / 10)
+        x, y = cx + math.cos(angle) * dist, cy + math.sin(angle) * dist
+        tail = u * 0.05 * (1 - reveal * 0.6)
+        d.line([(x, y), (x - math.cos(angle) * tail,
+                          y - math.sin(angle) * tail)],
+               fill=_mix(bg, color, 0.65 * alpha), width=max(1, int(u * 0.004)))
+    size = u * 0.46 * (0.82 + 0.18 * reveal)
+    d = _xbox_mark(img, d, cx, cy, size, color, bg, alpha=alpha, bg=bg)
+    _spaced_text(d, cx, h * 0.76, "XBOX", u * 0.105,
+                 _mix(bg, (240, 255, 240), alpha), tracking=0.30)
+
+
+def _draw_xbox_360(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.42
+    reveal, alpha = _sequence(phase)
+    # Light studio background, like the 360 startup.
+    light = (238, 240, 238)
+    for i in range(24):
+        t = i / 24
+        shade = _mix(light, (205, 214, 205), t)
+        d.rectangle([0, h * t, w, h * (t + 1 / 24) + 1], fill=shade)
+    # Liquid swirl arcs wrapping the sphere.
+    size = u * 0.44 * (0.85 + 0.15 * reveal)
+    for k in range(3):
+        start = phase * 360 + k * 120
+        rr = size * (0.62 + 0.05 * k)
+        d.arc([cx - rr, cy - rr * 0.92, cx + rr, cy + rr * 0.92],
+              start=start, end=start + 150,
+              fill=_mix(light, _mix(color, (10, 128, 24), 0.45), (0.85 - 0.18 * k) * alpha),
+              width=max(2, int(u * (0.030 - 0.006 * k))))
+    d = _xbox_mark(img, d, cx, cy, size, color, light, alpha=alpha, bg=light)
+    _text_center(d, cx, h * 0.74, "Xbox 360", u * 0.115,
+                 _mix(light, (52, 58, 52), alpha), max_width=w * 0.8)
+
+
+def _draw_xbox_one(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.42
+    reveal, alpha = _sequence(phase)
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * phase)
+    for i in range(6, 0, -1):
+        rr = u * 0.075 * i
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  fill=_mix(bg, color, 0.018 + 0.02 * pulse * alpha))
+    d = ImageDraw.Draw(img)
+    size = u * 0.40 * (0.88 + 0.12 * reveal)
+    d = _xbox_mark(img, d, cx, cy, size, color, bg, alpha=alpha, bg=bg)
+    _spaced_text(d, cx, h * 0.72, "XBOX ONE", u * 0.082,
+                 _mix(bg, (242, 245, 242), alpha), tracking=0.22)
+    line_w = w * 0.34 * reveal
+    d.line([(cx - line_w / 2, h * 0.79), (cx + line_w / 2, h * 0.79)],
+           fill=_mix(bg, color, 0.8 * alpha), width=max(1, int(u * 0.005)))
+
+
+def _draw_playstation_1(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.42
+    reveal, alpha = _sequence(phase)
+    s = u * 0.52 * (0.86 + 0.14 * reveal)
+    red = _mix(bg, (224, 32, 40), alpha)
+    # Red vertical P: stem plus top bowl, own polygon shapes.
+    d.polygon([(cx - s * 0.13, cy + s * 0.30), (cx - s * 0.13, cy - s * 0.46),
+               (cx + s * 0.03, cy - s * 0.46), (cx + s * 0.03, cy + s * 0.30)],
+              fill=red)
+    bowl = []
+    for i in range(25):
+        t = math.pi * i / 24
+        bowl.append((cx + s * 0.03 + math.sin(t) * s * 0.30,
+                     cy - s * 0.46 + (1 - math.cos(t)) * s * 0.19))
+    d.polygon(bowl + [(cx + s * 0.03, cy - s * 0.08)], fill=red)
+    # Layered S base in blue / yellow / green, like the classic mark.
+    layers = ((0.20, (36, 84, 196)), (0.30, (250, 196, 32)),
+              (0.40, (32, 168, 92)))
+    for dy, rgb in layers:
+        pts_top, pts_bot = [], []
+        for i in range(25):
+            t = i / 24
+            x = cx - s * 0.46 + t * s * 0.92
+            y = cy + s * dy - math.sin(t * math.pi) * s * 0.10 \
+                + (t - 0.5) * s * 0.06
+            pts_top.append((x, y))
+            pts_bot.append((x, y + s * 0.085))
+        d.polygon(pts_top + pts_bot[::-1], fill=_mix(bg, rgb, alpha))
+    _text_center(d, cx, h * 0.74, "PlayStation", u * 0.10,
+                 _mix(bg, (245, 245, 245), alpha), max_width=w * 0.86)
+
+
+def _draw_playstation_2(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx = w / 2
+    reveal, alpha = _sequence(phase)
+    # Deep blue night gradient.
+    for i in range(24):
+        t = i / 24
+        d.rectangle([0, h * t, w, h * (t + 1 / 24) + 1],
+                    fill=_mix((4, 8, 28), bg, t * 0.7))
+    horizon = h * 0.78
+    # Beam of light from the centre tower.
+    beam_w = u * 0.05 * (0.8 + 0.2 * math.sin(2 * math.pi * phase))
+    d.polygon([(cx - beam_w, horizon), (cx + beam_w, horizon),
+               (cx + beam_w * 0.25, h * 0.06), (cx - beam_w * 0.25, h * 0.06)],
+              fill=_mix((4, 8, 28), (170, 205, 255), 0.55 * alpha))
+    # The towers: translucent blue columns of varying height.
+    towers = 26
+    for i in range(towers):
+        t = i / (towers - 1)
+        x = w * (0.06 + 0.88 * t)
+        seed = ((i * 53) % 100) / 100
+        height = h * (0.16 + 0.46 * seed) * reveal
+        width = w * 0.020 * (0.7 + 0.6 * seed)
+        shade = _mix(bg, color, (0.30 + 0.55 * seed) * alpha)
+        d.rectangle([x - width / 2, horizon - height, x + width / 2, horizon],
+                    fill=shade)
+        d.rectangle([x - width / 2, horizon, x + width / 2,
+                     horizon + height * 0.35],
+                    fill=_mix(bg, color, 0.16 * alpha))
+        top_r = width * (0.5 + 0.5 * math.sin(2 * math.pi * phase + i))
+        d.ellipse([x - top_r, horizon - height - top_r,
+                   x + top_r, horizon - height + top_r],
+                  fill=_mix(bg, (190, 220, 255), 0.8 * alpha))
+    _text_center(d, cx, h * 0.88, "PlayStation 2", u * 0.085,
+                 _mix(bg, (235, 242, 255), alpha), max_width=w * 0.86)
+
+
+def _draw_playstation_3(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.46
+    reveal, alpha = _sequence(phase)
+    # Silver XMB-style ribbons flowing across the screen.
+    for k in range(5):
+        amp = u * (0.05 + 0.035 * k)
+        base_y = cy + (k - 2) * u * 0.045
+        points = []
+        for i in range(61):
+            t = i / 60
+            x = -w * 0.05 + t * w * 1.1
+            y = base_y + math.sin(t * math.pi * 2.2
+                                  + phase * 2 * math.pi + k * 0.55) * amp \
+                + (t - 0.5) * u * 0.10
+            points.append((x, y))
+        shade = _mix(bg, _mix(color, (210, 220, 235), 0.55),
+                     (0.85 - 0.13 * k) * alpha)
+        d.line(points, fill=shade, width=max(1, int(u * (0.010 - 0.0012 * k))),
+               joint="curve")
+    # Sparkles drifting along the wave.
+    for i in range(36):
+        t = ((i * 37) % 100) / 100
+        x = t * w
+        y = cy + math.sin(t * math.pi * 2.2 + phase * 2 * math.pi) * u * 0.09 \
+            + ((i * 61) % 40 - 20) / 20 * u * 0.05
+        twinkle = 0.5 + 0.5 * math.sin(2 * math.pi * phase + i * 1.7)
+        r = u * 0.004 * (0.6 + twinkle)
+        d.ellipse([x - r, y - r, x + r, y + r],
+                  fill=_mix(bg, (255, 255, 255), 0.75 * twinkle * alpha))
+    _spaced_text(d, cx, h * 0.72, "PLAYSTATION 3", u * 0.072,
+                 _mix(bg, (240, 244, 248), alpha), tracking=0.16)
+
+
+def _draw_playstation_4(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.42
+    reveal, alpha = _sequence(phase)
+    # Dark blue gradient backdrop.
+    for i in range(24):
+        t = i / 24
+        d.rectangle([0, h * t, w, h * (t + 1 / 24) + 1],
+                    fill=_mix((6, 22, 64), (2, 6, 22), t))
+    # Floating controller shapes, drifting slowly upward (periodic).
+    shape_colors = ((64, 200, 140), (240, 110, 130), (110, 150, 250),
+                    (240, 150, 200))
+    for i in range(16):
+        t = ((i * 41) % 100) / 100
+        x = w * (0.08 + 0.84 * t)
+        drift = ((phase * 0.25 + (i * 29) % 100 / 100) % 1.0)
+        y = h * (0.92 - 0.84 * drift)
+        size = u * (0.030 + 0.020 * ((i * 13) % 10) / 10)
+        fill = _mix(bg, shape_colors[i % 4], 0.55 * alpha)
+        kind = i % 4
+        if kind == 0:
+            d.polygon([(x, y - size), (x - size, y + size * 0.8),
+                       (x + size, y + size * 0.8)], outline=fill,
+                      width=max(1, int(u * 0.005)))
+        elif kind == 1:
+            d.ellipse([x - size, y - size, x + size, y + size],
+                      outline=fill, width=max(1, int(u * 0.005)))
+        elif kind == 2:
+            d.line([(x - size * 0.8, y - size * 0.8),
+                    (x + size * 0.8, y + size * 0.8)], fill=fill,
+                   width=max(1, int(u * 0.005)))
+            d.line([(x - size * 0.8, y + size * 0.8),
+                    (x + size * 0.8, y - size * 0.8)], fill=fill,
+                   width=max(1, int(u * 0.005)))
+        else:
+            d.rectangle([x - size * 0.85, y - size * 0.85,
+                         x + size * 0.85, y + size * 0.85], outline=fill,
+                        width=max(1, int(u * 0.005)))
+    _ps_mark(d, cx, cy, u * 0.42 * (0.88 + 0.12 * reveal),
+             _mix(bg, (245, 248, 252), alpha))
+    _spaced_text(d, cx, h * 0.72, "PS4", u * 0.10,
+                 _mix(bg, (245, 248, 252), alpha), tracking=0.30)
+
+
+def _draw_playstation_5(img, d, w, h, phase, color, bg):
+    u = min(w, h)
+    cx, cy = w / 2, h * 0.42
+    reveal, alpha = _sequence(phase)
+    pulse = 0.5 + 0.5 * math.sin(2 * math.pi * phase)
+    # Soft white halo behind the mark.
+    for i in range(6, 0, -1):
+        rr = u * 0.07 * i
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                  fill=_mix(bg, (255, 255, 255), 0.012 + 0.016 * pulse * alpha))
+    d = ImageDraw.Draw(img)
+    # Fine particles.
+    for i in range(40):
+        t = ((i * 47) % 100) / 100
+        x = w * (0.06 + 0.88 * t)
+        y = h * (((i * 31) % 100) / 100
+                 + 0.03 * math.sin(2 * math.pi * phase + i)) % h
+        twinkle = 0.5 + 0.5 * math.sin(2 * math.pi * phase + i * 2.3)
+        r = u * 0.0035 * (0.6 + twinkle)
+        d.ellipse([x - r, y - r, x + r, y + r],
+                  fill=_mix(bg, (255, 255, 255), 0.65 * twinkle * alpha))
+    _ps_mark(d, cx, cy, u * 0.44 * (0.88 + 0.12 * reveal),
+             _mix(bg, (248, 250, 252), alpha))
+    _spaced_text(d, cx, h * 0.71, "PS5", u * 0.105,
+                 _mix(bg, (248, 250, 252), alpha), tracking=0.34)
+    # The four shapes in a row under the wordmark.
+    shape_size = u * 0.045
+    _ps_shapes(d, cx - shape_size * 2.4, h * 0.815, shape_size,
+               _mix(bg, (220, 228, 240), 0.85 * alpha))
+
+
 _TEMPLATE_DRAWERS = {
     "acid_flash_logo": _draw_logo,
     "pulse_circle": _draw_pulse_circle,
@@ -636,6 +1559,19 @@ _TEMPLATE_DRAWERS = {
     "neon_grid": _draw_neon_grid,
     "equalizer": _draw_equalizer,
     "orbit_dots": _draw_orbit,
+    "matrix_rain": _draw_matrix_rain,
+    "pentagram": _draw_pentagram,
+    "occult_sigil": _draw_occult_sigil,
+    "scorpion_harpoon": _draw_scorpion,
+    "apple_style": _draw_apple_style,
+    "xbox": _draw_xbox,
+    "xbox_360": _draw_xbox_360,
+    "xbox_one": _draw_xbox_one,
+    "playstation_1": _draw_playstation_1,
+    "playstation_2": _draw_playstation_2,
+    "playstation_3": _draw_playstation_3,
+    "playstation_4": _draw_playstation_4,
+    "playstation_5": _draw_playstation_5,
 }
 
 SUPERSAMPLE = 2

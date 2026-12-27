@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.60.0
 - Databáze všech telefonů (plně offline, ~3 MB přibalených dat v `src/core/data/`): Google Play supported devices 55 193 Android zařízení (značka, marketingový název, codename, model) jako identitní vrstva místo dosavadních 79 ručních záznamů (ty zůstávají jako obohacení); specifikace z LineageOS wiki pro 812 zařízení (SoC, RAM, úložiště, displej, baterie, vydání, modelová čísla); bootloader/ROM informace z Android ROM Compat pro 982 codename; USB databáze usb.ids (3 430 výrobců / 20 587 produktů) + mapování Android USB režimů z android-udev-rules (395 VID:PID) napojené i na USB diagnostiku (Xiaomi/OPPO/OnePlus aj. už aplikace pozná, včetně EDL/BROM/Download/DFU); identifikace z IMEI TAC (277 523 kódů, používá se jen prvních 8 číslic, IMEI se neukládá); 190 iOS product types; vlastní servisní poznámky k modelům (firmware/testpoint/problémy) v `%APPDATA%\ACIDFlash\device-notes.json` s importem/exportem JSON. Identifikace připojeného zařízení přes codename+model, chipset z `ro.soc.model`/`ro.board.platform`, fastboot codename z `getvar product`. Volitelná explicitní aktualizace Google katalogu do cache, offline data zůstávají zálohou. Data generuje opakovatelný `scripts/build_device_data.py`, meta soubor nese datum/počty/SHA-256 a CI ověřuje přítomnost dat v dist. Licence a atribuce v `docs/DEVICE_DATABASE.md` a `NOTICE.md`; GSMArena data se nepřibalují, jen se na ni odkazuje.
 
 ## 0.59.0

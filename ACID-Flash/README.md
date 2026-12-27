@@ -1,5 +1,9 @@
 # ACID FLASH
 
+## Version 0.60.0 - Database of All Phones, Offline
+
+ACID FLASH now ships an offline database of practically every phone that exists: 55,193 Android devices from the Google Play supported-devices list (brand, marketing name, codename, model), 812 LineageOS specification records (SoC, RAM, storage, display, battery), USB VID/PID mode mapping for all manufacturers (ADB/fastboot/MTP/EDL/BROM/Download), 277,523 IMEI TAC codes for identification from IMEI, and 190 iOS models — about 3 MB bundled, no network needed. Connected devices are identified by codename+model over ADB, by product in fastboot, or by USB VID/PID when the phone is dead; search covers name, model, codename, TAC and VID:PID, with your own per-model service notes importable/exportable as JSON.
+
 ## Version 0.59.0 - Debloater Overhaul, Fully Offline
 
 The Android Debloater now ships the complete UAD-NG catalog (5,417 packages with descriptions, dependencies and risk levels) inside the app, so every debloater feature works offline; catalog updates stay optional and explicit. New: removed-packages list with one-click restore, selection import (including UAD-NG lists), automatic journal with undo of the last batch, disable-first workflow, package name/version/size columns, APK backup before removal, dynamic protection of the device's current launcher/dialer/SMS/browser/keyboard, saved presets with diff preview, and an expert root mode that truly deletes from /system (mandatory APK backup, typed confirmation, Magisk overlay fallback on read-only partitions).

@@ -72,6 +72,24 @@
       "directory": "aosp",
       "license": "Apache-2.0",
       "source": "https://android.googlesource.com/platform/system/tools/mkbootimg and https://android.googlesource.com/platform/external/avb (tag android-15.0.0_r1)"
+    },
+    {
+      "name": "Qualcomm QUD USB kernel drivers (QDLoader 9008/EDL, signed)",
+      "version": "1.00.95.10",
+      "directory": "drivers/qualcomm-qud",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/qualcomm/qcom-usb-kernel-drivers/releases/download/release-win-v1.00.95.10/qud-win-v1.00.95.10_64bit_signed.zip",
+      "archive_sha256": "440d493643ff54aa8145fdcd38029203a437c577797c774352f788390cfde36f",
+      "note": "Extracted signed driver package (amd64+arm64 INF/CAT/SYS) for offline EDL driver installation via PnPUtil."
+    },
+    {
+      "name": "Zadig / libwdi (expert WinUSB binding tool)",
+      "version": "Zadig 2.9 (libwdi 1.5.1)",
+      "directory": "drivers/zadig",
+      "license": "GPL-3.0",
+      "source": "https://github.com/pbatard/libwdi/releases/download/v1.5.1/zadig-2.9.exe",
+      "archive_sha256": "4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b",
+      "note": "Expert-only: replaces a device driver binding with WinUSB/libusbK. Never launched automatically."
     }
   ],
   "not_bundled": [
@@ -218,7 +236,29 @@
     "bundletool/bundletool-all-1.18.3.jar.part02": "2d1580f30498dfcd88a2177e0d5c4d419b07514c547908575a6c8dcae0adc941",
     "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part01": "3a14fb155fff3f37270c9565436e7a94be8aca7b4bbb96d5f5209a91241a2f0f",
     "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part02": "deea539edceceb54b7c18109de03cf1c290bd64179dcc96f616da652db7594da",
-    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part03": "ab57c4c4fc144d26055ab40cb323fd2bf3194c9ae9059f7d382d12654cc6005c"
+    "jre/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip.part03": "ab57c4c4fc144d26055ab40cb323fd2bf3194c9ae9059f7d382d12654cc6005c",
+    "drivers/qualcomm-qud/LICENSE.txt": "44c38c8e8170268d5c1469c359f46b0a4e11a53f7d68b5a561030c9044b1bb0d",
+    "drivers/qualcomm-qud/filter/amd64/qcusbfilter.sys": "54045e5d3c8f8f8d4695e8c7c2dd423dcb131d3f7d4212a2784bbb844d0c2dd6",
+    "drivers/qualcomm-qud/filter/arm64/qcusbfilter.sys": "56100fdea30ee444d32ca108720f727b2558c8b7db25a5868616c967a45d1a78",
+    "drivers/qualcomm-qud/ndis/amd64/qcusbwwan.sys": "a31f5f9171cd82a15aa6695380ce00d6412d1d92d20983a638601bc6931b797d",
+    "drivers/qualcomm-qud/ndis/arm64/qcusbwwan.sys": "a4d6fc371cea70ed7a71f6370c7ca448cbf2322714562f90a7864081e6a1bd4c",
+    "drivers/qualcomm-qud/qcadb.cat": "64b0ef453aa6b7e54a11d44140dec41dd51d5edc38f9d976cce7a9d8029537b1",
+    "drivers/qualcomm-qud/qcadb.inf": "2996c85dea3e73682cfbdd2db17a666f879ff9ef226c8907b5b643896532f2fe",
+    "drivers/qualcomm-qud/qcfilter.cat": "e2c36fb60a0f9baf0721a0c182b1b7701a319677766ecb01ec79c47e254ca308",
+    "drivers/qualcomm-qud/qcfilter.inf": "614c225117a680c19073189a9c26ea5e78a011f59775d503f1bdaecb0916337c",
+    "drivers/qualcomm-qud/qcwdfmdm.inf": "0b0673ade2a9018b087e8a8483e55591dfcaa0c602878193d16d839e2062698b",
+    "drivers/qualcomm-qud/qcwdfser.inf": "ec0f07f2808e13a4db35461bdb772a013cbf428829bcc30ca8a0dde0f3386b82",
+    "drivers/qualcomm-qud/qcwdfserial.cat": "d4a483c768e4b47c16266ae10a45112fa3982d54346f9a9c733363912bf04168",
+    "drivers/qualcomm-qud/qcwwan.cat": "7544f9015f68883980fee853825a73c2417879bf349006670b4aabc5d3e3ef1b",
+    "drivers/qualcomm-qud/qcwwan.inf": "30bc7523ae4966e76c2d252c0e3467084e1fad8c026a564c9007140fe111755d",
+    "drivers/qualcomm-qud/qdbusb.cat": "6dda73365748b551f2bd751a93be4a8f9409bc33adb5a99f0031f337dbea4f7b",
+    "drivers/qualcomm-qud/qdbusb.inf": "c4bcc4548644479d560a8aae1ce5854eab01f03c9db7276790aebd408a84c321",
+    "drivers/qualcomm-qud/qdss/amd64/qdbusb.sys": "fca363b0bac32f7e286375da02e0a90349c609e0ff96c45f337cef89a5eb8617",
+    "drivers/qualcomm-qud/qdss/arm64/qdbusb.sys": "b2d219d77829a39423e661123bb5155c0efe54a1206820aed0f61e19c92eb7e1",
+    "drivers/qualcomm-qud/wdfserial/amd64/qcwdfserial.sys": "f109b03717a4abacce519a17c66b691f8bbadd13756de54acac2eab5e2a9e054",
+    "drivers/qualcomm-qud/wdfserial/arm64/qcwdfserial.sys": "b40a4f0cce294d29748df6be7c51ca206c22904a9e5677c3118c3145461a1c21",
+    "drivers/zadig/COPYING.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "drivers/zadig/zadig-2.9.exe": "4ecaa95df3da3621486a043aef8b3050b8bafe7c901402871e816229ef82039b"
   },
   "split_files": {
     "bundletool/bundletool-all-1.18.3.jar": {

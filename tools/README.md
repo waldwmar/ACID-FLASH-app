@@ -21,8 +21,14 @@ these bundled copies. `ACID_FLASH_TOOLS_DIR` can override the location.
 | `jre/` | Eclipse Temurin JRE | 21.0.13.1+2 | GPL-2.0 with Classpath exception (license inside archive) |
 | `python/` | Python embeddable distribution | 3.12.8 | PSF License (see `LICENSE.txt`) |
 | `aosp/` | AOSP `unpack_bootimg.py`, `avbtool.py` | android-15.0.0_r1 | Apache-2.0 (headers in files) |
+| `drivers/qualcomm-qud/` | Qualcomm QUD signed drivers (EDL 9008, x64+ARM64) | 1.00.95.10 | BSD-3-Clause (see `LICENSE.txt`) |
+| `drivers/zadig/` | Zadig / libwdi (expert WinUSB binding) | 2.9 / 1.5.1 | GPL-3.0 (see `COPYING.txt`) |
 
 Sources and archive SHA-256 hashes are recorded in `tools-manifest.json`.
+
+Proprietary USB drivers (Google, Samsung, MediaTek, Huawei, Motorola, Apple,
+Sony, Unisoc, LG) are not bundled: the driver catalogue in the app downloads
+them from the official source after user confirmation, or links/imports them.
 
 Not bundled (no trustworthy official Windows build or proprietary):
 AOSP partition tools (`lpdump`, `lpadd`, `lpunpack`, `lpmake`, `simg2img`),

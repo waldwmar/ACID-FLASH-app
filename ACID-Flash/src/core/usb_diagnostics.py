@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 
@@ -16,6 +17,10 @@ class UsbDevice:
     device_class: str
     instance_id: str
     service_mode: str = "Neznámé USB rozhraní"
+    vid: str = ""
+    pid: str = ""
+    vendor: str = ""
+    product: str = ""
 
     @property
     def healthy(self) -> bool:
@@ -53,14 +58,48 @@ class UsbDiagnostics:
         "mediatek_preloader": "MediaTek Preloader / BROM",
     }
 
+    _database = None
+
+    @classmethod
+    def _device_database(cls):
+        if cls._database is None:
+            from src.core.device_database import DeviceDatabase
+            cls._database = DeviceDatabase()
+        return cls._database
+
     @staticmethod
-    def classify_service_mode(name: str, instance_id: str) -> str:
+    def parse_vid_pid(instance_id: str) -> tuple[str, str]:
+        match = re.search(r"VID_([0-9A-Fa-f]{4})&PID_([0-9A-Fa-f]{4})", instance_id or "")
+        if match:
+            return match.group(1).casefold(), match.group(2).casefold()
+        match = re.search(r"VID_([0-9A-Fa-f]{4})", instance_id or "")
+        return (match.group(1).casefold(), "") if match else ("", "")
+
+    @classmethod
+    def usb_identity(cls, instance_id: str):
+        vid, pid = cls.parse_vid_pid(instance_id)
+        if not vid:
+            return None
+        try:
+            return cls._device_database().identify_usb(vid, pid)
+        except Exception:
+            return None
+
+    @classmethod
+    def classify_service_mode(cls, name: str, instance_id: str) -> str:
         # Exact VID/PID classification from the service core wins over the
         # name heuristics below; unknown IDs fall through to them.
         parsed = parse_pnp_instance(instance_id, name)
         label = UsbDiagnostics._SERVICE_CORE_LABELS.get(parsed.mode)
         if label:
             return label
+        identity = cls.usb_identity(instance_id)
+        if identity and identity.modes:
+            modes = " / ".join(identity.modes)
+            if "(" in modes:
+                return modes
+            vendor = identity.vendor.split(" ")[0] if identity.vendor else ""
+            return f"{vendor} {modes}".strip()
         text = f"{name} {instance_id}".casefold()
         compact = text.replace(" ", "")
         if any(token in text for token in ("qdloader", "qualcomm hs-usb", "9008")) or "vid_05c6&pid_9008" in compact:
@@ -103,16 +142,23 @@ class UsbDiagnostics:
             return UsbDiagnosticReport(True, (), f"Výstup Windows PnP nebylo možné přečíst: {exc}")
         if isinstance(raw, dict):
             raw = [raw]
-        devices = tuple(
-            UsbDevice(
-                name=str(item.get("Name") or "Neznámé USB zařízení"),
+        built = []
+        for item in raw:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("Name") or "Neznámé USB zařízení")
+            instance_id = str(item.get("InstanceId") or "")
+            vid, pid = self.parse_vid_pid(instance_id)
+            identity = self.usb_identity(instance_id)
+            built.append(UsbDevice(
+                name=name,
                 status=str(item.get("Status") or "Unknown"),
                 device_class=str(item.get("DeviceClass") or ""),
-                instance_id=str(item.get("InstanceId") or ""),
-                service_mode=self.classify_service_mode(
-                    str(item.get("Name") or ""), str(item.get("InstanceId") or "")
-                ),
-            )
-            for item in raw if isinstance(item, dict)
-        )
+                instance_id=instance_id,
+                service_mode=self.classify_service_mode(name, instance_id),
+                vid=vid, pid=pid,
+                vendor=identity.vendor if identity else "",
+                product=identity.product if identity else "",
+            ))
+        devices = tuple(built)
         return UsbDiagnosticReport(True, devices, f"Nalezeno {len(devices)} přítomných USB/PnP zařízení.")

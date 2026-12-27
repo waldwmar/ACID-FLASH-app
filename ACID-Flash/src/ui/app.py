@@ -151,7 +151,7 @@ SELECTED = "#243b3a"
 NAV_GROUPS = [
     ("DOMŮ", ["Přehled"]),
     ("VZDÁLENÉ OPERACE", ["Vzdálené operace", "Servisní poskytovatelé"]),
-    ("ANDROID", ["Device Intelligence", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Skrytá nastavení", "Dial Codes"]),
+    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Skrytá nastavení", "Dial Codes"]),
     ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "Root Platform Manager", "TWRP & Recovery", "ADB Sideload", "Databáze zařízení"]),
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
@@ -160,7 +160,7 @@ NAV_GROUPS = [
 ]
 NAV_ITEMS = [item for _, items in NAV_GROUPS for item in items]
 NAV_ICONS = {
-    "Přehled": "▦", "Device Intelligence": "◉", "Firmware Lab": "▥", "USB Lab": "⌁", "Service Token Center": "🔐", "Lock Service Center": "🔒", "Vzdálené operace": "⇄", "Servisní poskytovatelé": "↗", "Servisní centrum": "▣", "Flash ROM": "⚡", "Flash Engine": "◈", "APK Manager": "▣", "APK Komponenty": "⌗", "Debloater": "✂", "Android SDK & Emulátor": "▣",
+    "Přehled": "▦", "Device Intelligence": "◉", "Firmware Lab": "▥", "USB Lab": "⌁", "Service Token Center": "🔐", "Lock Service Center": "🔒", "Vzdálené operace": "⇄", "Servisní poskytovatelé": "↗", "Servisní centrum": "▣", "ROM": "⇩", "Flash ROM": "⚡", "Flash Engine": "◈", "APK Manager": "▣", "APK Komponenty": "⌗", "Debloater": "✂", "Android SDK & Emulátor": "▣",
     "Správce souborů": "▤", "Logcat & Bugreport": "≋", "Správa zařízení": "⌘", "Skrytá nastavení": "⚙",
     "Zrcadlení a ovládání": "▣", "Dial Codes": "⌗", "Payload Dumper": "⇩", "Oddíly IMG": "▧", "Boot Image / AVB": "◉",
     "Dynamické oddíly": "▱", "Firmware Manager": "▥", "Fastboot Diagnostika": "⌁",
@@ -2177,6 +2177,225 @@ class AcidFlashApp:
         widget = getattr(self, attribute, None)
         if widget is not None and widget.winfo_exists():
             self._set_text(widget, value)
+
+    # ---------- ROM větev ----------
+    def _rom_catalog_page(self):
+        self.clear_content()
+        self._section_heading(
+            "ROM – stažení a flashování",
+            "Rozpozná zařízení podle codename, prohledá oficiální i neoficiální zdroje (EU/Global, beta) a nabídne přímé stažení s ověřením hashe. "
+            "ROM se nepřibalují; stahují se přímo od výrobce/projektu až po potvrzení. Flash jen na odemčený bootloader nebo oficiální cestou.",
+        )
+        card = self._card(self.content, "Hledání ROM pro zařízení",
+                          "Zadej codename (např. panther, marble, husky) nebo ho nech doplnit z připojeného zařízení. Zdroje: LineageOS, crDroid, Evolution X, "
+                          "GrapheneOS, Pixel, Xiaomi EEA/Global, Fairphone, ASUS, Nothing, /e/OS, iodéOS, CalyxOS, xiaomi.eu, GSI.")
+        card.pack(fill="x", pady=(0, 12))
+        row = tk.Frame(card, bg=PANEL); row.pack(fill="x", padx=14, pady=(12, 6))
+        tk.Label(row, text="Codename:", bg=PANEL, fg=MUTED).pack(side="left", padx=(0, 8))
+        self.rom_codename_var = tk.StringVar()
+        tk.Entry(row, textvariable=self.rom_codename_var, width=22, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(side="left", ipady=7, padx=(0, 10))
+        self.rom_official_var = tk.BooleanVar(value=False)
+        self.rom_beta_var = tk.BooleanVar(value=True)
+        self.rom_eu_var = tk.BooleanVar(value=True)
+        tk.Checkbutton(row, text="Jen oficiální", variable=self.rom_official_var, bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL, activeforeground=TEXT).pack(side="left", padx=(0, 8))
+        tk.Checkbutton(row, text="Včetně beta", variable=self.rom_beta_var, bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL, activeforeground=TEXT).pack(side="left", padx=(0, 8))
+        tk.Checkbutton(row, text="Preferovat EU/Global", variable=self.rom_eu_var, bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL, activeforeground=TEXT).pack(side="left", padx=(0, 10))
+        self._button(row, "Hledat ROM", self.search_roms, True).pack(side="left")
+        self.rom_builds = []
+        self.rom_list = tk.Listbox(card, height=10, bg=PANEL2, fg=TEXT, relief="flat", font=("Consolas", 8), selectbackground=SELECTED)
+        self.rom_list.pack(fill="x", padx=14, pady=6)
+        brow = tk.Frame(card, bg=PANEL); brow.pack(fill="x", padx=14, pady=(0, 6))
+        self._button(brow, "Stáhnout vybranou ROM…", self.download_selected_rom, True).pack(side="left", padx=(0, 8))
+        self._button(brow, "Otevřít přímý odkaz", self.open_selected_rom_link).pack(side="left", padx=(0, 8))
+        self._button(brow, "Klasifikovat lokální balíček…", self.classify_local_rom).pack(side="left", padx=(0, 8))
+        self._button(brow, "Plán flashnutí (dry-run)", self.show_rom_flash_plan).pack(side="left")
+        self.rom_output = tk.Text(card, height=6, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 8), wrap="word")
+        self.rom_output.pack(fill="x", padx=14, pady=(0, 14))
+        self.rom_output.insert("1.0", "Zadej codename a klikni Hledat ROM. Stažení i flash vždy vyžadují potvrzení; před destruktivním flashem je povinná záloha vč. boot oddílů.")
+        self.rom_output.configure(state="disabled")
+
+        fus = self._card(self.content, "Samsung firmware (FUS) a Odin",
+                         "Vlastní implementace Samsung FUS: nejnovější firmware podle modelu a CSC (výchozí EUX = Evropa), stažení .enc4 s ověřením CRC a dešifrování na BL/AP/CP/CSC. "
+                         "Samsung od 2026 může vyžadovat IMEI/serial zařízení shodný s modelem/CSC. Flash přes vlastní Odin protokol v Download režimu; CSC maže data, HOME_CSC je zachová.")
+        fus.pack(fill="x", pady=(0, 12))
+        frow = tk.Frame(fus, bg=PANEL); frow.pack(fill="x", padx=14, pady=(12, 12))
+        tk.Label(frow, text="Model:", bg=PANEL, fg=MUTED).pack(side="left", padx=(0, 6))
+        self.fus_model_var = tk.StringVar(value="SM-S911B")
+        tk.Entry(frow, textvariable=self.fus_model_var, width=14, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(side="left", ipady=7, padx=(0, 10))
+        tk.Label(frow, text="CSC:", bg=PANEL, fg=MUTED).pack(side="left", padx=(0, 6))
+        self.fus_csc_var = tk.StringVar(value="EUX")
+        tk.Entry(frow, textvariable=self.fus_csc_var, width=8, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(side="left", ipady=7, padx=(0, 10))
+        self._button(frow, "Zjistit nejnovější firmware", self.check_samsung_fus, True).pack(side="left")
+
+        tools = self._card(self.content, "Oficiální nástroje výrobců",
+                           "Samsung Smart Switch, Sony Xperia Companion, Motorola Software Fix, Huawei HiSuite a oficiální cesta OnePlus/OPPO/realme. "
+                           "Proprietární nástroje se nepřibalují – stáhnou se z oficiálního zdroje po potvrzení, nebo se otevře oficiální odkaz. Odin a MSM Download Tool nejsou veřejně distribuované; aplikace má vlastní FUS/Odin protokol a u OnePlus vysvětlí oficiální OTA cestu.")
+        tools.pack(fill="x", pady=(0, 12))
+        self.oem_tools_list = tk.Listbox(tools, height=7, bg=PANEL2, fg=TEXT, relief="flat", font=("Consolas", 8), selectbackground=SELECTED)
+        self.oem_tools_list.pack(fill="x", padx=14, pady=(12, 6))
+        self._oem_tools = []
+        try:
+            from src.core.oem_tools import OemToolsCatalog
+            catalog = OemToolsCatalog()
+            for tool in catalog.list():
+                detected = catalog.detect(tool)
+                state = "nainstalováno" if getattr(detected, "installed", False) else "nenainstalováno"
+                self._oem_tools.append(tool)
+                self.oem_tools_list.insert("end", f"{tool.vendor} – {tool.name} [{state}] ({tool.acquisition})")
+        except Exception as exc:
+            self.oem_tools_list.insert("end", f"Katalog nástrojů nelze načíst: {exc}")
+        trow = tk.Frame(tools, bg=PANEL); trow.pack(fill="x", padx=14, pady=(0, 14))
+        self._button(trow, "Oficiální zdroj / stažení", self.open_oem_tool_source, True).pack(side="left", padx=(0, 8))
+        self._button(trow, "Spustit nainstalovaný nástroj", self.launch_oem_tool).pack(side="left")
+
+    def _rom_log(self, text):
+        self.rom_output.configure(state="normal")
+        self.rom_output.delete("1.0", "end"); self.rom_output.insert("1.0", text)
+        self.rom_output.configure(state="disabled")
+
+    def search_roms(self):
+        codename = self.rom_codename_var.get().strip().lower()
+        if not codename:
+            messagebox.showinfo("ROM", "Zadej codename zařízení (např. panther, marble).", parent=self.root); return
+        self._rom_log(f"Hledám ROM pro {codename} ve všech zdrojích…")
+        def work():
+            from src.core.rom_providers import PROVIDERS, get_provider
+            from src.core.rom_catalog import filter_builds, sort_builds
+            builds, errors = [], []
+            for name in PROVIDERS:
+                try:
+                    builds.extend(get_provider(name).fetch(codename))
+                except Exception as exc:
+                    errors.append(f"{name}: {exc}")
+            builds = filter_builds(builds, official=True if self.rom_official_var.get() else None,
+                                   include_beta=self.rom_beta_var.get(), codename=codename)
+            builds = sort_builds(builds)
+            def show():
+                self.rom_builds = builds
+                self.rom_list.delete(0, "end")
+                for b in builds:
+                    kind = "oficiální" if b.official else "neoficiální"
+                    size = f"{b.size/1e9:.2f} GB" if getattr(b, "size_bytes", 0) else "?"
+                    self.rom_list.insert("end", f"{b.provider} | {kind} | {b.channel} | {b.region} | {b.package_type} | {b.version} | Android {b.android or '?'} | {size} | {b.filename}")
+                msg = f"Nalezeno {len(builds)} buildů pro {codename}."
+                if errors:
+                    msg += "\nZdroje bez výsledku:\n" + "\n".join(errors[:8])
+                self._rom_log(msg)
+            self.root.after(0, show)
+        threading.Thread(target=work, daemon=True, name="AcidFlash-ROM").start()
+
+    def _selected_rom(self):
+        sel = self.rom_list.curselection()
+        if not sel or sel[0] >= len(self.rom_builds):
+            messagebox.showinfo("ROM", "Nejdřív vyber build v seznamu.", parent=self.root); return None
+        return self.rom_builds[sel[0]]
+
+    def open_selected_rom_link(self):
+        build = self._selected_rom()
+        if build:
+            webbrowser.open(build.url)
+
+    def download_selected_rom(self):
+        build = self._selected_rom()
+        if not build:
+            return
+        folder = filedialog.askdirectory(title="Kam stáhnout ROM", parent=self.root)
+        if not folder:
+            return
+        size = f"{build.size/1e9:.2f} GB" if getattr(build, "size_bytes", 0) else "neznámá velikost"
+        if not messagebox.askyesno("Stáhnout ROM", f"Stáhnout {build.filename}\nZdroj: {build.provider}\nURL: {build.url}\nVelikost: {size}\nHash se po stažení ověří, pokud ho zdroj uvádí.", parent=self.root):
+            return
+        dest = Path(folder) / (build.filename or "rom.zip")
+        self._rom_log(f"Stahuji {build.filename}… (resume je podporované, přerušení lze opakovat)")
+        def work():
+            from src.core.rom_downloader import RomDownloader
+            try:
+                result = RomDownloader().download(build.url, dest, expected_size=build.size or None,
+                                        sha256=getattr(build, "sha256", "") or "", md5=getattr(build, "md5", "") or "")
+                msg = f"Staženo: {result.path}\nVelikost: {result.size} B\nSHA-256: {result.sha256}\nHash ověřen: {'ano' if result.hash_verified else 'zdroj hash neuvádí'}"
+            except Exception as exc:
+                msg = f"Stažení selhalo: {exc}"
+            self.root.after(0, lambda: self._rom_log(msg))
+        threading.Thread(target=work, daemon=True, name="AcidFlash-ROM-Download").start()
+
+    def classify_local_rom(self):
+        path = filedialog.askopenfilename(title="Vyber ROM balíček", parent=self.root)
+        if not path:
+            return
+        try:
+            from src.core.rom_classifier import classify
+            result = classify(path)
+            self._rom_log(f"Balíček: {Path(path).name}\nTyp: {result.package_type} ({result.label})\nCodename: {', '.join(result.codenames or result.pre_device) or '?'}\n" + "\n".join(result.notes))
+            self._rom_classified = (path, result)
+        except Exception as exc:
+            messagebox.showerror("ROM – klasifikace", str(exc), parent=self.root)
+
+    def show_rom_flash_plan(self):
+        classified = getattr(self, "_rom_classified", None)
+        if not classified:
+            messagebox.showinfo("ROM", "Nejdřív klasifikuj lokální balíček.", parent=self.root); return
+        path, result = classified
+        try:
+            from src.core.rom_flash import build_recipe
+            mapping = {"ota_ab": ("ab_ota_sideload", {"package": path}),
+                       "ota_non_ab": ("non_ab_recovery_zip", {"package": path}),
+                       "recovery_zip": ("non_ab_recovery_zip", {"package": path}),
+                       "gsi_system": ("gsi", {"system_image": path})}
+            if result.package_type not in mapping:
+                raise ValueError(f"Pro typ {result.package_type} je potřeba nejdřív bezpečně rozbalit obrazy (Firmware Lab / Payload Dumper), pak recept sestaví Flash ROM stránka.")
+            kind, kwargs = mapping[result.package_type]
+            recipe = build_recipe(kind, **kwargs)
+            lines = [f"Plán flashnutí {Path(path).name} ({result.package_type}) – dry-run, nic se neprovádí:"]
+            for i, step in enumerate(recipe.steps, 1):
+                lines.append(f"{i}. [{step.mode}] {step.description or step.action}")
+            lines += ["", "Před spuštěním: ověř codename a region, anti-rollback, nabití a povinnou zálohu vč. boot oddílů. Skripty z balíčku se nespouštějí."]
+            self._rom_log("\n".join(lines))
+        except Exception as exc:
+            self._rom_log(f"Plán nelze sestavit: {exc}\nPro tento typ použij stránku Flash ROM / ADB Sideload, nebo oficiální nástroj výrobce níže.")
+
+    def check_samsung_fus(self):
+        model, csc = self.fus_model_var.get().strip().upper(), self.fus_csc_var.get().strip().upper() or "EUX"
+        self._rom_log(f"Dotazuji Samsung FUS na {model}/{csc}…")
+        def work():
+            try:
+                from src.core.samsung_fus import SamsungFusClient
+                version = SamsungFusClient().latest_version(model, csc)
+                msg = f"Nejnovější firmware {model}/{csc}: {version}\nStažení přes FUS vyžaduje potvrzení a Samsung může vyžadovat IMEI/serial zařízení."
+            except Exception as exc:
+                msg = f"FUS dotaz selhal: {exc}"
+            self.root.after(0, lambda: self._rom_log(msg))
+        threading.Thread(target=work, daemon=True, name="AcidFlash-FUS").start()
+
+    def _selected_oem_tool(self):
+        sel = self.oem_tools_list.curselection()
+        if not sel or sel[0] >= len(self._oem_tools):
+            messagebox.showinfo("Oficiální nástroje", "Vyber nástroj v seznamu.", parent=self.root); return None
+        return self._oem_tools[sel[0]]
+
+    def open_oem_tool_source(self):
+        tool = self._selected_oem_tool()
+        if not tool:
+            return
+        url = tool.download_url or tool.official_url
+        if url:
+            webbrowser.open(url)
+        else:
+            messagebox.showinfo("Oficiální nástroje", getattr(tool, "notes", "Nástroj není veřejně distribuovaný."), parent=self.root)
+
+    def launch_oem_tool(self):
+        tool = self._selected_oem_tool()
+        if not tool:
+            return
+        try:
+            from src.core.oem_tools import OemToolsCatalog
+            catalog = OemToolsCatalog()
+            detected = catalog.detect(tool)
+            cmd = catalog.launch_command(detected)
+            if not cmd:
+                messagebox.showinfo("Oficiální nástroje", "Nástroj není nainstalovaný. Otevři oficiální zdroj a nainstaluj ho.", parent=self.root); return
+            subprocess.Popen(cmd)
+        except Exception as exc:
+            messagebox.showerror("Oficiální nástroje", str(exc), parent=self.root)
 
     def _usb_drivers_page(self):
         self.clear_content()
@@ -14335,6 +14554,8 @@ class AcidFlashApp:
             self._remote_operations_page()
         elif name == "Servisní poskytovatelé":
             self._provider_catalog_page()
+        elif name == "ROM":
+            self._rom_catalog_page()
         elif name == "Flash ROM":
             self._rom_page()
         elif name == "Flash Engine":

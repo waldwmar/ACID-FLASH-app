@@ -23,7 +23,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 892696,
-      "sha256": "ae68960e8f67b29da7a531bf9d7f0d27a82420c8e56b146a08efc372aab09682"
+      "sha256": "a999a314e20b63380b84cc5e9933eb9eb34330496810aa8a0fb6432cb231e6fe"
     },
     {
       "id": "pulse_circle",
@@ -41,7 +41,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 975400,
-      "sha256": "86b34c6f5f7bbad82279dd1cddec3ec68e62aa064f1f26602623c4d92d69223b"
+      "sha256": "a7eb87ea515036f72734a8ce7ef8d1d250b1cc277f15b35be4154aae2e1bf182"
     },
     {
       "id": "spinner_arc",
@@ -59,7 +59,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 432336,
-      "sha256": "b868fc720bd846afaa1eae547a7d78cb9ed832e8c50fda8496cbec570a952309"
+      "sha256": "273d003725e0d102b6c4059df1f7a868cac210c5297dd091679c2f07979be70f"
     },
     {
       "id": "gradient_wave",
@@ -77,7 +77,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 371356,
-      "sha256": "f07740b640bfbf7a3d339c986cc43c2aeb0c66ecb73d58da3725e4426873c757"
+      "sha256": "11daee40123ef32fc801be1f0f8728bdd87b059a1becf8e290b07f97cc7fe714"
     },
     {
       "id": "particles",
@@ -95,7 +95,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1168756,
-      "sha256": "e5a4c34dceb2da94ecf7ea65d2c42b948b48bba39f81d634ff794837dadd9cf1"
+      "sha256": "e25cb0957e72723df5ef767fc670a9ca77610f6aa5e3da6313a226efdea8d311"
     },
     {
       "id": "wave",
@@ -113,7 +113,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 719816,
-      "sha256": "04fa33833285b096b54a823af2456a21013fd830fa13436e08e6017ae8a72f3e"
+      "sha256": "b9e762876c470daa1ac74c6641facf3962fadfeca84bc60f55c7c7329aad424d"
     },
     {
       "id": "progress_bar",
@@ -131,7 +131,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 291616,
-      "sha256": "fc4fae0810f11a0f9bf821f2438eb4ec436efac6c485e234c47dd15f80fe8b3f"
+      "sha256": "508c83a40aa331ef0115f92bb6be918a6d815d5aca426d1e14b7600afa1885e1"
     },
     {
       "id": "minimal_dot",
@@ -149,7 +149,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 190747,
-      "sha256": "e986f0e50e28ac358b1e151cece026f7c3f46e11b9f5f9f946b3f15fe4404780"
+      "sha256": "7f54ec8164f2f9b7f12c29ed9e06ab511b5cf73a297f9fb62c2606c6c9f6f804"
     },
     {
       "id": "ripple_circles",
@@ -167,7 +167,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 706651,
-      "sha256": "99678c01f9497cf2ec73783d2477c2be3bebca161ee6e52c97da6530a88bc71a"
+      "sha256": "206aa4b1afa3f4afa396413c4e85b80d40612e1463ac15ff5b7f07df54d36839"
     },
     {
       "id": "neon_grid",
@@ -185,7 +185,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 1223167,
-      "sha256": "69fb27785b13718e40686782d626499a52481d69fee0a34ee88027e5a980863d"
+      "sha256": "22471478848a72f0d1eac2cd6e8585b7736dd6939b5237b8614239a331f3f266"
     },
     {
       "id": "equalizer",
@@ -203,7 +203,7 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 296885,
-      "sha256": "dc071ad8d2781d0cddeeaf52ff020bd439cc9be150fff8989c10d9dd08a0fa92"
+      "sha256": "8f31de09de3ebf73ce2dbd6c8a017118912cd6eed7baee436e68702a410fb7b8"
     },
     {
       "id": "orbit_dots",
@@ -221,7 +221,97 @@
       "intro_frames": 15,
       "loop_frames": 45,
       "size_bytes": 687487,
-      "sha256": "9fcb63eff2dc38c56b4b2be1a4414b1b40860d7ad408af3b652b1939d754b4fc"
+      "sha256": "5918dbcf3faefd1d7b52175db015a1a1f31cd5d02c3a2ac8fc8794f8998982a9"
+    },
+    {
+      "id": "matrix_rain",
+      "name": "Matrix rain",
+      "description": "Padající zelené znaky v několika vrstvách hloubky, jasné hlavy a slábnoucí stopy.",
+      "file": "matrix_rain.zip",
+      "preview": "matrix_rain_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1738023,
+      "sha256": "bdf59e9897d3f040af4badde88de3fecf7fafaf518254e8f2e812f1632ac2789"
+    },
+    {
+      "id": "pentagram",
+      "name": "Pentagram",
+      "description": "Obrácený pentagram v kruhu, který obkresluje světelná stopa.",
+      "file": "pentagram.zip",
+      "preview": "pentagram_preview.gif",
+      "colors": [
+        "red",
+        "#e63946"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1796755,
+      "sha256": "a32ccadb3c09003a45bd9eb294019f5ca7bb096e15ebce7d308ab1cc42345911"
+    },
+    {
+      "id": "occult_sigil",
+      "name": "Temný sigil",
+      "description": "Kozlí hlava v kruhu se svícemi a rudou září.",
+      "file": "occult_sigil.zip",
+      "preview": "occult_sigil_preview.gif",
+      "colors": [
+        "red",
+        "#e63946"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1486676,
+      "sha256": "95f06f808bac9e71707ba9b9ed1c0079877023f3aed68c4fc5b3badf124ff06e"
+    },
+    {
+      "id": "scorpion_harpoon",
+      "name": "Scorpion: Get over here!",
+      "description": "Ninja silueta vrhá řetěz s harpunou přes obrazovku. Vlastní kresba, žádné herní assety.",
+      "file": "scorpion_harpoon.zip",
+      "preview": "scorpion_harpoon_preview.gif",
+      "colors": [
+        "yellow",
+        "#ffc61a"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 903233,
+      "sha256": "902b522a354f48056f187758cf7b44cf5990fcbe6c100a48d442e8dea891ef7a"
+    },
+    {
+      "id": "apple_style",
+      "name": "Jablko (styl Apple)",
+      "description": "Minimalistické bílé jablko na černém pozadí. Neoficiální animace ve stylu, ne oficiální Apple asset.",
+      "file": "apple_style.zip",
+      "preview": "apple_style_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 654460,
+      "sha256": "1c63bcdd40491331d1c521f9f9a1b8b9ae2cccd1688a9b4e29090e989f689534"
     }
   ]
 }

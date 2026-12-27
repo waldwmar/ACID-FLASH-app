@@ -13,3 +13,6 @@ google-auth[requests]>=2.0.0
 
 # Secure OS credential store for authorized service-token persistence.
 keyring>=25.7.0
+
+# Boot animation rendering/conversion (templates, GIF/WebP/APNG, PNG frames).
+Pillow>=10.0

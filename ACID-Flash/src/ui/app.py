@@ -703,10 +703,18 @@ class AcidFlashApp:
         matches = self.device_database.identify(info)
         lines.extend(["", "DATABÁZE ZAŘÍZENÍ:"])
         if matches:
-            lines.extend(f"{item.manufacturer} {item.model} | codename: {item.codename}" for item in matches)
+            for item in matches[:10]:
+                extra = " | ".join(part for part in (
+                    f"chipset: {item.soc}" if item.soc else "",
+                    "modely: " + ", ".join(item.model_numbers[:6]) if item.model_numbers else "",
+                    item.rom_note) if part)
+                lines.append(f"{item.manufacturer} {item.model} | codename: {item.codename}"
+                             + (f" | {extra}" if extra else ""))
+            if len(matches) > 10:
+                lines.append(f"…a dalších {len(matches) - 10} variant; upřesni podle modelového čísla.")
             lines.append("Katalogový záznam není potvrzením kompatibility konkrétní ROM.")
         else:
-            lines.append("V lokálním výběrovém katalogu nebyla nalezena přesná shoda.")
+            lines.append("V offline databázi nebyla nalezena přesná shoda.")
         self._set_text(self.info_text, "\n".join(lines))
         self.status.set(f"Informace načteny: {self.selected_device.serial}")
 
@@ -1148,71 +1156,226 @@ class AcidFlashApp:
 
     def _device_database_page(self):
         self.clear_content()
+        counts = self.device_database.counts()
+        snapshot = self.device_database.meta.get("snapshot_date", "")
         self._section_heading(
-            "Databáze Android zařízení",
-            "Lokální výběrový katalog modelů a codename. Záznam v databázi není potvrzením kompatibility ROM ani přesné hardwarové varianty.",
+            "Databáze všech telefonů",
+            f"Offline databáze: {counts.get('google', 0):,} Android zařízení (Google Play), "
+            f"{counts.get('lineage', 0)} se specifikacemi (LineageOS), {counts.get('tac', 0):,} IMEI TAC kódů, "
+            f"{counts.get('ios', 0)} iOS modelů, USB VID/PID {counts.get('usb_products', 0):,} produktů. "
+            f"Snapshot {snapshot}. Záznam není potvrzením kompatibility ROM ani přesné varianty.".replace(",", " "),
         )
-        search_card = self._card(self.content, "Vyhledávání", "Hledej podle výrobce, názvu zařízení, aliasu nebo codename.")
+        search_card = self._card(self.content, "Vyhledávání",
+                                 "Hledej podle výrobce, názvu, modelu, aliasu nebo codename. "
+                                 "Samostatně jde hledat podle TAC/IMEI a USB VID:PID.")
         search_card.pack(fill="x", pady=(0, 12))
         search_row = tk.Frame(search_card, bg=PANEL)
-        search_row.pack(fill="x", padx=14, pady=14)
+        search_row.pack(fill="x", padx=14, pady=(14, 6))
         entry = tk.Entry(search_row, textvariable=self.db_search_var, bg=PANEL2, fg=TEXT,
                          insertbackground=TEXT, relief="flat", font=("Segoe UI", 10))
         entry.pack(side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         entry.bind("<Return>", lambda _event: self.search_device_database())
         self._button(search_row, "Vyhledat", self.search_device_database, True).pack(side="left")
         self._button(search_row, "Zobrazit vše", lambda: (self.db_search_var.set(""), self.search_device_database())).pack(side="left", padx=8)
+        self._button(search_row, "Aktualizovat Google katalog", self.refresh_device_catalog).pack(side="left")
+        lookup_row = tk.Frame(search_card, bg=PANEL)
+        lookup_row.pack(fill="x", padx=14, pady=(0, 14))
+        tk.Label(lookup_row, text="TAC / IMEI:", bg=PANEL, fg=TEXT).pack(side="left")
+        self.db_tac_var = tk.StringVar()
+        tac_entry = tk.Entry(lookup_row, textvariable=self.db_tac_var, bg=PANEL2, fg=TEXT,
+                             insertbackground=TEXT, relief="flat", font=("Segoe UI", 10), width=22)
+        tac_entry.pack(side="left", ipady=7, padx=(6, 8))
+        tac_entry.bind("<Return>", lambda _event: self.lookup_device_tac())
+        self._button(lookup_row, "Identifikovat TAC", self.lookup_device_tac).pack(side="left")
+        tk.Label(lookup_row, text="USB VID:PID:", bg=PANEL, fg=TEXT).pack(side="left", padx=(18, 0))
+        self.db_usb_var = tk.StringVar()
+        usb_entry = tk.Entry(lookup_row, textvariable=self.db_usb_var, bg=PANEL2, fg=TEXT,
+                             insertbackground=TEXT, relief="flat", font=("Segoe UI", 10), width=14)
+        usb_entry.pack(side="left", ipady=7, padx=(6, 8))
+        usb_entry.bind("<Return>", lambda _event: self.lookup_device_usb())
+        self._button(lookup_row, "Identifikovat USB", self.lookup_device_usb).pack(side="left")
 
-        results_card = self._card(self.content, "Výsledky katalogu", f"Počet záznamů v této verzi: {len(self.device_database.records)}")
+        results_card = self._card(self.content, "Výsledky katalogu",
+                                  f"Celkem záznamů po sloučení zdrojů: {len(self.device_database.records):,}; "
+                                  "zobrazuje se prvních 500.".replace(",", " "))
         results_card.pack(fill="both", expand=True, pady=(0, 12))
-        columns = ("manufacturer", "model", "codename")
+        columns = ("manufacturer", "model", "codename", "soc")
         self.db_tree = ttk.Treeview(results_card, columns=columns, show="headings", height=11)
-        for column, label, width in (("manufacturer", "VÝROBCE", 150), ("model", "MODEL", 350), ("codename", "CODENAME", 180)):
+        for column, label, width in (("manufacturer", "VÝROBCE", 150), ("model", "MODEL", 330),
+                                     ("codename", "CODENAME", 170), ("soc", "CHIPSET", 220)):
             self.db_tree.heading(column, text=label)
             self.db_tree.column(column, width=width, anchor="w")
         self.db_tree.pack(fill="both", expand=True, padx=14, pady=12)
         self.db_tree.bind("<<TreeviewSelect>>", self._on_database_record_selected)
 
-        detail_card = self._card(self.content, "Detail záznamu", "Vyber položku pro zobrazení aliasů a původu záznamu.")
+        detail_card = self._card(self.content, "Detail záznamu",
+                                 "Specifikace, modelová čísla, ROM informace a vlastní servisní poznámky.")
         detail_card.pack(fill="x")
-        self.db_detail = tk.Text(detail_card, height=5, bg=PANEL, fg=TEXT, insertbackground=TEXT,
+        self.db_detail = tk.Text(detail_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT,
                                  relief="flat", font=("Consolas", 9), wrap="word")
-        self.db_detail.pack(fill="x", padx=14, pady=12)
-        self.db_detail.insert("1.0", "Katalog je výběrový, nikoli úplný seznam všech zařízení Android.")
+        self.db_detail.pack(fill="x", padx=14, pady=(12, 6))
+        self.db_detail.insert("1.0", "Vyber záznam pro zobrazení detailu.")
         self.db_detail.configure(state="disabled")
+        detail_buttons = tk.Frame(detail_card, bg=PANEL)
+        detail_buttons.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(detail_buttons, "Otevřít LineageOS wiki", lambda: self._open_database_link("lineage")).pack(side="left")
+        self._button(detail_buttons, "Hledat na GSMArena", lambda: self._open_database_link("gsmarena")).pack(side="left", padx=8)
+        self._button(detail_buttons, "Servisní poznámka…", self.edit_database_note).pack(side="left")
+        self._button(detail_buttons, "Export poznámek", self.export_database_notes).pack(side="left", padx=8)
+        self._button(detail_buttons, "Import poznámek", self.import_database_notes).pack(side="left")
         self.search_device_database()
 
     def search_device_database(self):
         if not hasattr(self, "db_tree") or not self.db_tree.winfo_exists():
             return
         self.db_tree.delete(*self.db_tree.get_children())
-        self.db_visible_records = self.device_database.search(self.db_search_var.get())
+        query = self.db_search_var.get()
+        self.db_visible_records = self.device_database.search(query, limit=500)
         for index, record in enumerate(self.db_visible_records):
             self.db_tree.insert("", "end", iid=str(index),
-                                values=(record.manufacturer, record.model, record.codename))
-        self.status.set(f"Databáze zařízení: nalezeno {len(self.db_visible_records)} záznamů.")
+                                values=(record.manufacturer, record.model, record.codename, record.soc))
+        self.status.set(f"Databáze zařízení: zobrazeno {len(self.db_visible_records)} záznamů"
+                        + (" (limit 500, upřesni hledání)." if len(self.db_visible_records) == 500 else "."))
 
-    def _on_database_record_selected(self, _event=None):
+    def _selected_database_record(self):
         if not hasattr(self, "db_tree"):
-            return
+            return None
         selection = self.db_tree.selection()
         if not selection:
-            return
+            return None
         try:
-            record = self.db_visible_records[int(selection[0])]
+            return self.db_visible_records[int(selection[0])]
         except (ValueError, IndexError):
+            return None
+
+    def _on_database_record_selected(self, _event=None):
+        record = self._selected_database_record()
+        if record is None:
             return
+        notes = self.device_database.notes.get(record.codename)
         lines = [
             f"Výrobce: {record.manufacturer}",
             f"Model: {record.model}",
-            f"Codename: {record.codename}",
+            f"Codename: {record.codename or 'neuvedeno'}",
+            "Modelová čísla: " + (", ".join(record.model_numbers) if record.model_numbers else "neuvedeno"),
             "Alias: " + (", ".join(record.aliases) if record.aliases else "neuvedeno"),
-            f"Zdroj: {record.source}",
-            f"Poznámka: {record.catalogue_note}",
-            f"Odkaz: {record.source_url}",
-            "Katalogový záznam neznamená kompatibilitu libovolné ROM ani každé regionální varianty.",
         ]
+        specs = [f"{label}: {value}" for label, value in (
+            ("Chipset", record.soc), ("RAM", record.ram), ("Úložiště", record.storage),
+            ("Displej", record.display), ("Baterie", record.battery),
+            ("Vydání", record.release), ("Typ", record.device_type)) if value]
+        if specs:
+            lines.append(" | ".join(specs))
+        if record.rom_note:
+            lines.append(f"ROM: {record.rom_note}")
+        lines.append(f"Zdroj: {record.source}")
+        if record.catalogue_note:
+            lines.append(f"Poznámka katalogu: {record.catalogue_note}")
+        for label, key in (("Firmware zdroje", "firmware"), ("Testpoint", "testpoint"),
+                           ("Známé problémy", "issues"), ("Vlastní poznámka", "note")):
+            if notes.get(key):
+                lines.append(f"{label}: {notes[key]}")
+        lines.append("Katalogový záznam neznamená kompatibilitu libovolné ROM ani každé regionální varianty.")
         self._set_text(self.db_detail, "\n".join(lines))
+
+    def _open_database_link(self, kind: str):
+        record = self._selected_database_record()
+        if record is None:
+            messagebox.showinfo("ACID FLASH", "Nejdřív vyber záznam v tabulce.")
+            return
+        url = record.lineage_url if kind == "lineage" else record.gsmarena_search_url
+        if url:
+            webbrowser.open(url)
+
+    def lookup_device_tac(self):
+        value = self.db_tac_var.get()
+        result = self.device_database.identify_tac(value)
+        if result is None:
+            self._set_text(self.db_detail,
+                           "TAC nebyl v offline databázi nalezen. Zadej prvních 8 číslic IMEI (TAC); "
+                           "celé IMEI se nikam neukládá.")
+            return
+        self._set_text(self.db_detail,
+                       f"TAC: {result.tac}\nZnačka: {result.brand}\nModel: {result.model}\n"
+                       "Identifikace podle TAC určuje typ zařízení, ne konkrétní kus ani variantu.")
+        self.db_search_var.set(result.model)
+        self.search_device_database()
+
+    def lookup_device_usb(self):
+        value = self.db_usb_var.get().strip().replace(" ", "")
+        match = re.fullmatch(r"(?:VID_)?([0-9A-Fa-f]{4})(?:[:&](?:PID_)?([0-9A-Fa-f]{4}))?", value)
+        if not match:
+            messagebox.showinfo("ACID FLASH", "Zadej VID:PID, například 2717:ff40.")
+            return
+        identity = self.device_database.identify_usb(match.group(1), match.group(2) or "")
+        if identity is None:
+            self._set_text(self.db_detail, f"USB {value} není v offline databázi VID/PID.")
+            return
+        lines = [f"USB {identity.vid}:{identity.pid}",
+                 f"Výrobce: {identity.vendor or 'neznámý'}",
+                 f"Produkt: {identity.product or 'neznámý'}",
+                 "Režim: " + (", ".join(identity.modes) if identity.modes else "neurčen")]
+        self._set_text(self.db_detail, "\n".join(lines))
+
+    def refresh_device_catalog(self):
+        if not messagebox.askyesno(
+                "Aktualizace katalogu",
+                "Stáhnout aktuální Google Play seznam zařízení (~5 MB) a uložit ho jako lokální cache? "
+                "Offline přibalená data zůstanou jako záloha."):
+            return
+        self.status.set("Stahuji Google katalog zařízení…")
+
+        def work():
+            try:
+                result = self.device_database.refresh_google_catalog()
+                message = (f"Katalog aktualizován: {result['google_rows']} Google záznamů, "
+                           f"celkem {result['after']} záznamů (předtím {result['before']}).")
+            except Exception as exc:  # network/validation: bundled data stays
+                message = f"Aktualizace selhala, offline data zůstávají: {exc}"
+            self.after(0, lambda: (self.status.set(message), self.search_device_database()))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def edit_database_note(self):
+        record = self._selected_database_record()
+        if record is None or not record.codename:
+            messagebox.showinfo("ACID FLASH", "Vyber záznam s codename.")
+            return
+        notes = self.device_database.notes.get(record.codename)
+        fields = {}
+        for label, key in (("Firmware zdroje (URL/poznámka)", "firmware"),
+                           ("Testpoint / EDL poznámka", "testpoint"),
+                           ("Známé problémy", "issues"),
+                           ("Vlastní poznámka", "note")):
+            value = simpledialog.askstring("Servisní poznámka", label,
+                                           initialvalue=notes.get(key, ""), parent=self)
+            if value is None:
+                return
+            fields[key] = value
+        self.device_database.notes.set(record.codename, **fields)
+        self._on_database_record_selected()
+        self.status.set(f"Poznámka uložena pro {record.codename}.")
+
+    def export_database_notes(self):
+        path = filedialog.asksaveasfilename(title="Export servisních poznámek",
+                                            defaultextension=".json",
+                                            filetypes=[("JSON", "*.json")])
+        if path:
+            Path(path).write_text(self.device_database.notes.export_json(), encoding="utf-8")
+            self.status.set(f"Poznámky exportovány: {path}")
+
+    def import_database_notes(self):
+        path = filedialog.askopenfilename(title="Import servisních poznámek",
+                                          filetypes=[("JSON", "*.json")])
+        if not path:
+            return
+        try:
+            count = self.device_database.notes.import_json(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("Import poznámek", str(exc))
+            return
+        self.status.set(f"Importováno poznámek: {count}.")
+        self._on_database_record_selected()
 
     def _flash_engine_page(self):
         self.clear_content()

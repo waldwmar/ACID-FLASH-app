@@ -16,6 +16,8 @@ class UsbDiagnosticsTests(unittest.TestCase):
         self.assertEqual(classify("MediaTek PreLoader USB VCOM", "USB\\VID_0E8D"), "MediaTek Preloader / BROM")
         self.assertEqual(classify("Apple Mobile Device (DFU Mode)", "USB\\VID_05AC"), "Apple Recovery / DFU")
         self.assertEqual(classify("Android Composite ADB Interface", "USB\\VID_18D1"), "Android ADB")
+        self.assertEqual(classify("MTP USB Device", "USB\\VID_2717&PID_FF40"), "Xiaomi MTP")
+        self.assertIn("Download Mode", classify("SAMSUNG Mobile USB Modem", "USB\\VID_04E8&PID_685D"))
 
     @patch("src.core.usb_diagnostics.os.name", "posix")
     def test_non_windows_is_reported_as_unsupported(self):

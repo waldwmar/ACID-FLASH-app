@@ -70,9 +70,17 @@ class ServiceCoreUsbIntegrationTests(unittest.TestCase):
         )
 
     def test_unknown_id_falls_back_to_name_heuristics(self):
+        # Known VID:PID now resolves through the bundled USB database;
+        # truly unknown IDs still fall back to name heuristics.
         self.assertEqual(
             UsbDiagnostics.classify_service_mode(
                 "Android Composite ADB Interface", r"USB\VID_18D1&PID_4EE7\123"
+            ),
+            "Google ADB",
+        )
+        self.assertEqual(
+            UsbDiagnostics.classify_service_mode(
+                "Android Composite ADB Interface", r"USB\VID_FFFF&PID_FFFF\123"
             ),
             "Android ADB",
         )

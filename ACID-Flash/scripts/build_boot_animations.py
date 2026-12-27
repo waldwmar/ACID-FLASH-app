@@ -46,6 +46,19 @@ TEMPLATE_COLORS = {
     "neon_grid": "green",
     "equalizer": "blue",
     "orbit_dots": "teal",
+    "matrix_rain": "green",
+    "pentagram": "red",
+    "occult_sigil": "red",
+    "scorpion_harpoon": "yellow",
+    "apple_style": "white",
+    "xbox": "green",
+    "xbox_360": "green",
+    "xbox_one": "green",
+    "playstation_1": "white",
+    "playstation_2": "blue",
+    "playstation_3": "white",
+    "playstation_4": "white",
+    "playstation_5": "white",
 }
 
 

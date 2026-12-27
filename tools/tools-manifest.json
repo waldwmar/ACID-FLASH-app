@@ -107,7 +107,7 @@
     }
   ],
   "files": {
-    "README.md": "6d4f49abe46cc4a7c66f2826ddb665dab32b55094b188b79bc7157c67010728d",
+    "README.md": "542a291d736838c10918ad36bb577c83064a13b03df183a7ddfb0b5c5549286a",
     "aosp/avbtool.py": "78a50c8620985709f2e131cf948dcd66ecc43f09ed735e09d75751a7e21e4eb8",
     "aosp/unpack_bootimg.py": "a9d260978a63bd06a24b6347e7dee8a28ff96639793caea15dff6aa491316308",
     "build-tools/NOTICE.txt": "cad05d19ff8b3665963952c358ba6be3a488e1f7038095187a84e12bd0948016",

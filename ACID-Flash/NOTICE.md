@@ -22,9 +22,19 @@ to those components, not to ACID FLASH as a whole.
   copy can be fetched on explicit user request. See `NOTICE-UAD-NG.md` for
   details and attribution.
 
+- **Phone database** (`src/core/data/devices.json.gz`, `usb_ids.json.gz`,
+  `tac.json.gz`, snapshot 2026-12-27): Google Play supported-devices list
+  (factual identifiers, no licence stated by Google); LineageOS Device
+  Wiki specs (CC BY-SA 3.0); Android ROM Compat bootloader/ROM data
+  (CC BY-SA 4.0); usb.ids (GPL-2.0-or-later or BSD-3-Clause);
+  android-udev-rules USB mode mapping (GPL-3.0-or-later); IMEI TAC data
+  from MoazEb/tac-database (MIT, underlying data partly CC BY-SA,
+  redistributed with attribution); iOS product types from AppleDB
+  (MIT). See `docs/DEVICE_DATABASE.md` for sources and attribution.
+
 ## Data fetched at runtime on explicit user request (not bundled)
-- **LineageOS Device Wiki** device data, CC BY-SA 3.0. See
-  `docs/DEVICE_DATABASE.md`.
+- Updated **Google Play supported-devices** list, cached locally only
+  when the user explicitly requests a catalog refresh.
 
 ## Optional components (not bundled, install separately)
 

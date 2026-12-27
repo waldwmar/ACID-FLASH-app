@@ -106,12 +106,14 @@ class DescAndWmSizeTests(unittest.TestCase):
 class TemplateTests(unittest.TestCase):
     def test_catalogue_has_at_least_ten_templates(self):
         templates = ba.list_templates()
-        self.assertGreaterEqual(len(templates), 10)
+        self.assertGreaterEqual(len(templates), 25)
         ids = {t.id for t in templates}
         for expected in ("acid_flash_logo", "pulse_circle", "spinner_arc",
                          "gradient_wave", "particles", "wave",
                          "progress_bar", "minimal_dot", "ripple_circles",
-                         "neon_grid"):
+                         "neon_grid", "xbox", "xbox_360", "xbox_one",
+                         "playstation_1", "playstation_2", "playstation_3",
+                         "playstation_4", "playstation_5"):
             self.assertIn(expected, ids)
         for template in templates:
             self.assertTrue(template.name)

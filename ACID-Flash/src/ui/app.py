@@ -48,6 +48,8 @@ from src.core.device_database import DeviceDatabase, DeviceRecord
 from src.core.sideload import SideloadManager, SideloadError, SideloadResult
 from src.core.usb_diagnostics import UsbDiagnostics
 from src.core.driver_manager import WindowsDriverManager, DriverManagerError, DriverOperationResult
+from src.core.driver_catalog import DriverCatalog
+from src.core.driver_installer import DriverInstaller, DriverInstallError
 from src.core.adb_file_manager import ADBFileManager, ADBFileError
 from src.core.app_backup import AppBackupManager, AppBackupError
 from src.core.apk_manager import APKManager, APKManagerError
@@ -278,6 +280,9 @@ class AcidFlashApp:
         self.sideload_manager = SideloadManager()
         self.usb_diagnostics = UsbDiagnostics()
         self.driver_manager = WindowsDriverManager()
+        self.driver_installer = DriverInstaller(manager=self.driver_manager)
+        self.driver_catalog = self.driver_installer.catalog
+        self.usb_recommendations = []
         self.file_manager = ADBFileManager(self.service.adb)
         self.app_backup_manager = AppBackupManager(self.service.adb)
         self.apk_manager = APKManager(self.service.adb)
@@ -2234,6 +2239,25 @@ class AcidFlashApp:
         self.driver_admin_output.insert("1.0", "PnPUtil je součástí Windows. Načti seznam nebo vyber INF balíček. Operace přidání/odebrání mohou vyžadovat administrátorská práva.")
         self.driver_admin_output.configure(state="disabled")
 
+        wizard = self._card(self.content, "Průvodce ovladači – správný ovladač pro režim zařízení",
+                            "Rozhoduje režim (VID/PID + rozhraní), ne značka telefonu. MTP a funkční ADB nechává na inbox ovladači Windows; "
+                            "Download/EDL/BROM/DFU dostanou speciální ovladač. Proprietární ovladače se stahují z oficiálního zdroje až po potvrzení, "
+                            "Qualcomm QUD a Zadig jsou přibalené offline. Před instalací se vytvoří bod obnovení a záloha navázaného balíčku.")
+        wizard.pack(fill="x", pady=(0, 12))
+        wizard_row = tk.Frame(wizard, bg=PANEL)
+        wizard_row.pack(fill="x", padx=14, pady=(12, 8))
+        self._button(wizard_row, "Nainstalovat doporučený ovladač", self.install_recommended_driver, True).pack(side="left", padx=(0, 8))
+        self._button(wizard_row, "Oficiální zdroj", self.open_driver_source).pack(side="left", padx=(0, 8))
+        self._button(wizard_row, "Servisní sada ovladačů", self.install_driver_service_kit).pack(side="left", padx=(0, 8))
+        self._button(wizard_row, "Historie / návrat", self.show_driver_history).pack(side="left", padx=(0, 8))
+        self._button(wizard_row, "Aktualizovat katalog", self.update_driver_catalog).pack(side="left", padx=(0, 8))
+        self._button(wizard_row, "Zadig (expertní)", self.launch_zadig_expert).pack(side="left")
+        self.driver_wizard_output = tk.Text(wizard, height=5, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
+                                            relief="flat", font=("Consolas", 8), wrap="word")
+        self.driver_wizard_output.pack(fill="x", padx=14, pady=(0, 14))
+        self.driver_wizard_output.insert("1.0", "Vyber zařízení v seznamu níže; doporučení se zobrazí tady i ve sloupci Doporučení.")
+        self.driver_wizard_output.configure(state="disabled")
+
         summary = self._card(self.content, "Připojená USB zařízení", "Status OK znamená, že Windows zařízení hlásí jako funkční; samo o sobě to nezaručuje správnou ADB/Fastboot konfiguraci.")
         summary.pack(fill="both", expand=True)
         top = tk.Frame(summary, bg=PANEL)
@@ -2242,11 +2266,12 @@ class AcidFlashApp:
                                     font=("Segoe UI", 10), anchor="w", justify="left")
         self.usb_summary.pack(side="left", fill="x", expand=True)
         self._button(top, "Obnovit USB diagnostiku", self.refresh_usb_diagnostics, True).pack(side="right")
-        columns = ("name", "mode", "status", "class", "instance")
+        columns = ("name", "mode", "status", "driver", "recommendation", "instance")
         self.usb_tree = ttk.Treeview(summary, columns=columns, show="headings", height=8)
-        for column, title, width in (("name", "ZAŘÍZENÍ", 220), ("mode", "ODHAD REŽIMU", 180),
-                                     ("status", "STAV", 85), ("class", "TŘÍDA", 100),
-                                     ("instance", "INSTANCE ID", 330)):
+        for column, title, width in (("name", "ZAŘÍZENÍ", 200), ("mode", "REŽIM", 150),
+                                     ("status", "STAV", 80), ("driver", "OVLADAČ", 150),
+                                     ("recommendation", "DOPORUČENÍ", 230),
+                                     ("instance", "INSTANCE ID", 260)):
             self.usb_tree.heading(column, text=title)
             self.usb_tree.column(column, width=width, anchor="w")
         self.usb_tree.pack(fill="both", expand=True, padx=14, pady=(0, 8))
@@ -2260,6 +2285,7 @@ class AcidFlashApp:
                                   relief="flat", font=("Consolas", 8), wrap="word")
         self.usb_report.pack(fill="x", padx=14, pady=(0, 12))
         self.usb_visible_devices = []
+        self.usb_tree.bind('<<TreeviewSelect>>', lambda _event: self.show_driver_recommendation())
         self.refresh_usb_diagnostics()
 
     def run_selected_usb_action(self, action: str):
@@ -2381,6 +2407,171 @@ class AcidFlashApp:
             lambda result, error: self._driver_task_done("Export ovladače", result, error),
         )
 
+    def _selected_usb_recommendation(self):
+        tree = getattr(self, "usb_tree", None)
+        selection = tree.selection() if tree is not None and tree.winfo_exists() else ()
+        if not selection:
+            messagebox.showinfo("ACID FLASH", "Vyber USB zařízení ze seznamu.")
+            return None
+        try:
+            return self.usb_recommendations[int(selection[0])]
+        except (ValueError, IndexError, AttributeError):
+            messagebox.showerror("ACID FLASH", "Výběr zařízení už není aktuální. Obnov USB diagnostiku.")
+            return None
+
+    def show_driver_recommendation(self):
+        tree = getattr(self, "usb_tree", None)
+        selection = tree.selection() if tree is not None and tree.winfo_exists() else ()
+        if not selection:
+            return
+        try:
+            rec = self.usb_recommendations[int(selection[0])]
+        except (ValueError, IndexError, AttributeError):
+            return
+        device = rec.device
+        lines = [
+            f"{device.name}  [{device.vid}:{device.pid}]  režim: {rec.mode}",
+            f"Stav: {rec.headline}",
+            f"Navázaný ovladač: {device.driver_inf or 'žádný'}"
+            + (f" | {device.driver_provider} {device.driver_version}" if device.driver_provider else "")
+            + (f" | problem code {device.problem_code}" if device.problem_code not in (None, 0) else ""),
+            f"Doporučený ovladač: {rec.entry.describe()}",
+            rec.detail,
+        ]
+        self._set_text_if_exists("driver_wizard_output", "\n".join(lines))
+
+    def _driver_install_done(self, label, result, error):
+        if error:
+            self._set_text_if_exists("driver_wizard_output", f"{label}: CHYBA\n{error}")
+            messagebox.showerror("ACID FLASH | Ovladače", error)
+            return
+        if isinstance(result, list):
+            text = "\n".join(
+                f"{'OK' if item.ok else 'CHYBA'} {item.entry_id}: {item.message}" for item in result)
+        else:
+            text = getattr(result, "message", str(result))
+            verified = getattr(result, "verified", "")
+            if verified:
+                text += f"\nOvěření: {verified}"
+        self._set_text_if_exists("driver_wizard_output", f"{label}\n{text}")
+        self.status.set(f"{label}: hotovo.")
+        self.refresh_usb_diagnostics()
+
+    def install_recommended_driver(self):
+        rec = self._selected_usb_recommendation()
+        if rec is None:
+            return
+        if rec.action == "none":
+            messagebox.showinfo("ACID FLASH", rec.detail)
+            return
+        entry = rec.entry
+        detail = (f"Zařízení: {rec.device.name} [{rec.device.vid}:{rec.device.pid}], režim {rec.mode}\n"
+                  f"Stav: {rec.headline}\nOvladač: {entry.describe()}\n\n{entry.notes}\n\n"
+                  "Před instalací se pokusím vytvořit bod obnovení a zálohu navázaného balíčku. "
+                  "Stažení proběhne jen z oficiálního zdroje a ověří se podpis/hash. Pokračovat?")
+        if not messagebox.askyesno("Potvrdit instalaci ovladače", detail, icon="warning"):
+            return
+        accept_license = False
+        if entry.install_kind == "sdkmanager":
+            accept_license = messagebox.askyesno(
+                "Licence Android SDK",
+                "Google USB Driver se stáhne přes sdkmanager. Potvrzuješ přijetí licencí Android SDK?")
+            if not accept_license:
+                return
+        self._start_background_task(
+            "Instalace doporučeného ovladače",
+            lambda: self.driver_installer.install_recommendation(
+                rec, confirmed=True, accept_sdk_license=accept_license),
+            lambda result, error: self._driver_install_done(
+                "Instalace doporučeného ovladače", result, error))
+
+    def open_driver_source(self):
+        rec = self._selected_usb_recommendation()
+        if rec is None:
+            return
+        import webbrowser
+        url = rec.entry.source_url or rec.entry.download_url
+        if not url:
+            messagebox.showinfo("ACID FLASH", "Pro tento ovladač oficiální veřejný zdroj neexistuje; použij import INF.")
+            return
+        webbrowser.open(url)
+        self._set_text_if_exists("driver_wizard_output", f"Otevřen oficiální zdroj: {url}")
+
+    def install_driver_service_kit(self):
+        entries = self.driver_catalog.service_kit()
+        listing = "\n".join(f"- {entry.describe()}" for entry in entries)
+        detail = ("Servisní sada připraví PC najednou (čipové/servisní ovladače první, pak ADB/fastboot):\n"
+                  f"{listing}\n\nProprietární ovladače se stáhnou z oficiálních zdrojů a ověří se podpis/hash. "
+                  "Vytvoří se bod obnovení, elevované kroky proběhnou v jedné UAC dávce. "
+                  "Zadig se sám nespustí. Pokračovat?")
+        if not messagebox.askyesno("Servisní sada ovladačů", detail, icon="warning"):
+            return
+        accept_license = messagebox.askyesno(
+            "Licence Android SDK",
+            "Součástí sady je Google USB Driver přes sdkmanager. Potvrzuješ přijetí licencí Android SDK?")
+        if not accept_license:
+            return
+        self._start_background_task(
+            "Servisní sada ovladačů",
+            lambda: self.driver_installer.install_service_kit(
+                confirmed=True, accept_sdk_license=accept_license),
+            lambda result, error: self._driver_install_done(
+                "Servisní sada ovladačů", result, error))
+
+    def show_driver_history(self):
+        records = self.driver_installer.history()
+        if not records:
+            self._set_text_if_exists("driver_wizard_output", "Historie instalací ovladačů je zatím prázdná.")
+            return
+        lines = ["HISTORIE INSTALACÍ OVLADAČŮ (nejnovější poslední)"]
+        for record in records[-30:]:
+            lines.append(
+                f"{record.get('time', '')}  [{record.get('id', '')}]  {record.get('entry', '')}  "
+                f"{record.get('action', '')}"
+                + (f"  záloha: {record['backup_path']}" if record.get("backup_path") else ""))
+        lines.append("")
+        lines.append("Návrat: zadej ID záznamu se zálohou; původní balíček se znovu nainstaluje z exportu.")
+        self._set_text_if_exists("driver_wizard_output", "\n".join(lines))
+        from tkinter import simpledialog
+        history_id = simpledialog.askstring(
+            "Návrat ovladače", "ID záznamu historie pro návrat (prázdné = jen zobrazit):")
+        if not history_id:
+            return
+        if not messagebox.askyesno("Potvrdit návrat ovladače",
+                                   f"Znovu nainstalovat původní balíček ze zálohy záznamu {history_id}?"):
+            return
+        self._start_background_task(
+            "Návrat ovladače",
+            lambda: self.driver_installer.rollback(history_id.strip(), confirmed=True),
+            lambda result, error: self._driver_install_done("Návrat ovladače", result, error))
+
+    def update_driver_catalog(self):
+        if not messagebox.askyesno(
+                "Aktualizovat katalog ovladačů",
+                "Stáhnout aktuální katalog ovladačů z repozitáře ACID FLASH na GitHubu? "
+                "Offline katalog zůstane zálohou."):
+            return
+        self._start_background_task(
+            "Aktualizace katalogu ovladačů",
+            lambda: self.driver_installer.update_catalog(confirmed=True),
+            lambda result, error: self._driver_install_done(
+                "Aktualizace katalogu ovladačů",
+                type("R", (), {"message": result, "verified": ""})() if not error else None,
+                error))
+
+    def launch_zadig_expert(self):
+        warning = ("Zadig nahrazuje vazbu ovladače libovolného USB zařízení WinUSB/libusbK "
+                   "a vkládá self-signed certifikát do úložiště Windows. Špatná volba odpojí "
+                   "myš, klávesnici nebo COM port. Použij jen, když nástroj výslovně vyžaduje "
+                   "libusb vazbu a přesně víš, které VID/PID měníš.\n\nSpustit Zadig?")
+        if not messagebox.askyesno("Zadig – expertní režim", warning, icon="warning"):
+            return
+        self._start_background_task(
+            "Zadig (expertní)",
+            lambda: self.driver_installer.launch_zadig(confirmed_expert=True),
+            lambda result, error: self._driver_install_done("Zadig (expertní)", result, error))
+
+
     def refresh_usb_diagnostics(self):
         """Schedule the Windows PnP query on the IO worker, never on Tk's UI thread."""
         tree = getattr(self, "usb_tree", None)
@@ -2404,15 +2595,24 @@ class AcidFlashApp:
         tree = getattr(self, "usb_tree", None)
         summary_widget = getattr(self, "usb_summary", None)
         self.usb_visible_devices = [] if error else list(report.devices)
+        if not hasattr(self, "driver_catalog"):
+            self.driver_installer = DriverInstaller(manager=getattr(self, "driver_manager", None))
+            self.driver_catalog = self.driver_installer.catalog
+        self.usb_recommendations = [] if error else list(
+            self.driver_catalog.assess_all(report.devices))
 
         if tree is not None and tree.winfo_exists():
             tree.delete(*tree.get_children())
             if not error:
                 for index, device in enumerate(report.devices):
+                    rec = self.usb_recommendations[index]
+                    driver_label = device.driver_inf or "—"
+                    if device.problem_code not in (None, 0):
+                        driver_label += f" (kód {device.problem_code})"
                     tree.insert(
                         "", "end", iid=str(index),
                         values=(device.name, device.service_mode, device.status,
-                                device.device_class, device.instance_id),
+                                driver_label, rec.headline, device.instance_id),
                     )
 
         if error:

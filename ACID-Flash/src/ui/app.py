@@ -143,6 +143,11 @@ from src.core.android_service_audit import AndroidServiceAudit, ServiceAuditErro
 from src import APP_NAME, __version__
 from src.core.app_logging import configure_logging
 from src.ui.workflow_pages import WorkflowPagesMixin
+from src.ui.recovery_pages import RecoveryPagesMixin
+from src.core.recovery_center import RecoveryCenter
+from src.ui.tool_pages import TOOL_PAGES, ToolPagesMixin
+from src.ui.guide_pages import GuidePagesMixin
+from src.core.tool_center import ToolCenter
 from src.ui import theme as ui_theme
 from src.ui.theme import (
     BACKGROUND_LABELS, BACKGROUND_MODES, MatrixRain, SECTION_COLORS,
@@ -171,8 +176,8 @@ SELECTED = "#123524"
 NAV_GROUPS = [
     ("DOMŮ", ["Přehled"]),
     ("VZDÁLENÉ OPERACE", ["Vzdálené operace", "Servisní poskytovatelé"]),
-    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Firemní správa", "Skrytá nastavení", "Dial Codes"]),
-    ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "Boot animace", "Root Platform Manager", "TWRP & Recovery", "ADB Sideload", "Databáze zařízení"]),
+    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Firemní správa", "Shizuku", "GApps", "microG a obchody", "Zálohy a soukromí", "Doplňky a mody", "Skrytá nastavení", "Dial Codes"]),
+    ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "KernelSU", "APatch", "LSPosed", "Boot animace", "Root Platform Manager", "TWRP & Recovery", "OrangeFox", "SHRP", "PitchBlack", "LineageOS Recovery", "OEM flash nástroje", "Kritické oddíly", "ADB Sideload", "Databáze zařízení"]),
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
     ("NÁSTROJE", ["Servisní centrum", "USB Lab", "Lock Service Center", "Service Token Center", "Příručka ADB / Fastboot", "Nástroje", "Kontrola souborů", "Pokročilé mazání", "Ovladače USB", "Šifrovaná data", "Záloha APK", "Záloha a obnova dat"]),
@@ -186,7 +191,7 @@ NAV_ICONS = {
     "Správce souborů": "▤", "Logcat & Bugreport": "≋", "Správa zařízení": "⌘", "Firemní správa": "▣", "Skrytá nastavení": "⚙",
     "Zrcadlení a ovládání": "▣", "Dial Codes": "⌗", "Payload Dumper": "⇩", "Oddíly IMG": "▧", "Boot Image / AVB": "◉",
     "Dynamické oddíly": "▱", "Firmware Manager": "▥", "Fastboot Diagnostika": "⌁",
-    "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
+    "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "OrangeFox": "🦊", "KernelSU": "⬢", "APatch": "⬣", "LSPosed": "⌘", "SHRP": "▧", "PitchBlack": "●", "LineageOS Recovery": "▧", "OEM flash nástroje": "⚡", "Kritické oddíly": "⚠", "Shizuku": "◇", "GApps": "G", "microG a obchody": "◎", "Zálohy a soukromí": "↻", "Doplňky a mody": "✦", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
     "iOS Diagnostika": "●", "iOS Backup Inspector": "◫", "Příručka ADB / Fastboot": "?",
     "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Šifrovaná data": "◇",
     "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙", "Retro telefony": "☎", "Servisní workflow": "✓", "Diagnostika a zálohy": "✚", "Automatizace a komunita": "⚙",
@@ -432,7 +437,7 @@ def _retro_call(func, *args, **kwargs):
     return func(*args)
 
 
-class AcidFlashApp(WorkflowPagesMixin):
+class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, GuidePagesMixin):
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.logger, self.log_path = configure_logging()
@@ -540,6 +545,8 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.magisk_workspace = MagiskWorkspace(self.service.adb)
         self.root_platform_manager = RootPlatformManager(self.service.adb)
         self.twrp_workspace = TWRPWorkspace(self.service.fastboot)
+        self.recovery_center = RecoveryCenter(self.service.adb, self.service.fastboot)
+        self.tool_center = ToolCenter(self.service.adb, self.service.fastboot)
         self.termux_workspace = TermuxWorkspace(self.service.adb)
         self.aidl_inspector = AIDLInspector()
         self.gbl_inspector = GBLInspector()
@@ -992,7 +999,10 @@ class AcidFlashApp(WorkflowPagesMixin):
                  font=(FONT, 24, "bold")).pack(anchor="w", padx=16, pady=(0, 2))
         tk.Label(bar, text=subtitle, bg=PANEL, fg=MUTED, font=(FONT, 12),
                  wraplength=880, justify="left").pack(
-                     anchor="w", padx=16, pady=(0, 12))
+                     anchor="w", padx=16, pady=(0, 8))
+        # Jednotný průvodce každé záložky: český návod, verze a odkazy,
+        # moduly/katalog, nastavení a automatizace (styl TWRP/Magisk).
+        self._guide_buttons(bar, self.active_section)
 
     def _stat(self, parent, title, value, hint):
         frame = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground="#222b3b")
@@ -16024,10 +16034,12 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.clear_content()
         self._section_heading(
             "Magisk & Zygisk",
-            "Správa MagiskSU modulů, statická kontrola Zygisk ZIP a kompatibilita root implementace.",
+            "Verze a stažení, katalog modulů, nastavení Zygisk/DenyList, české návody, automatizovaná instalace a správa nainstalovaných modulů.",
         )
+        tabs = self._rc_notebook("magisk", extra_tabs=(("tools", "Nainstalované moduly"),))
+        container = tabs["tools"]
         overview = self._card(
-            self.content, "Magisk workspace",
+            container, "Magisk workspace",
             "Magisk poskytuje MagiskSU, moduly, MagiskBoot a Zygisk. Operace modulů probíhají jen na vybraném autorizovaném ADB zařízení a vyžadují schválený root přístup.",
         )
         overview.pack(fill="x", pady=(0, 10))
@@ -16038,7 +16050,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(row, "Český návod", lambda: webbrowser.open("https://github.com/waldwmar/ACID-FLASH/blob/main/ACID-Flash/docs/MAGISK_CZ.md")).pack(side="left", padx=8)
 
         module_card = self._card(
-            self.content, "Nainstalované moduly",
+            container, "Nainstalované moduly",
             "Zapnutí/vypnutí a odebrání se plánuje pomocí značek Magisku pro příští start. ACID FLASH nemaže složky modulů ručně ani nespouští jejich instalační skripty.",
         )
         module_card.pack(fill="both", expand=True, pady=(0, 10))
@@ -16059,7 +16071,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(actions, "Naplánovat odebrání", lambda: self._magisk_workspace_action("remove")).pack(side="left", padx=8)
 
         zygisk_card = self._card(
-            self.content, "Zygisk / Zygisk Next – kontrola ZIP",
+            container, "Zygisk / Zygisk Next – kontrola ZIP",
             "Statická inspekce module.prop, podporovaných ABI, požadavků a kontrolního součtu. Žádné shell skripty z ZIPu se nespouštějí.",
         )
         zygisk_card.pack(fill="x", pady=(0, 10))
@@ -16075,7 +16087,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.magisk_zygisk_output.configure(state="disabled")
 
         note = self._card(
-            self.content, "Důležité upozornění",
+            container, "Důležité upozornění",
             "Změny stavových značek modulu se projeví při příštím restartu. Modul může být pro systém kritický; před vypnutím nebo odebráním si ověř jeho účel a měj připravenou obnovu zařízení.",
         )
         note.pack(fill="x")
@@ -16430,14 +16442,35 @@ class AcidFlashApp(WorkflowPagesMixin):
         except MagiskWorkspaceError as exc:
             self._set_text(self.magisk_zygisk_output, f"ANALÝZA SELHALA\n{exc}")
 
+    def _orangefox_page(self):
+        self.clear_content()
+        self._section_heading(
+            "OrangeFox",
+            "Verze a stažení pro codename, doplňky a témata, nastavení, české návody a automatizovaná instalace s pojistkami.",
+        )
+        self._rc_notebook("orangefox")
+
+    def _recovery_tool_page(self, name):
+        tool = {"SHRP": "shrp", "PitchBlack": "pitchblack",
+                "LineageOS Recovery": "lineage_recovery"}[name]
+        self.clear_content()
+        self._section_heading(
+            name,
+            "Verze a stažení pro codename, doplňky, nastavení, české návody "
+            "a automatizovaná instalace s pojistkami.",
+        )
+        self._rc_notebook(tool)
+
     def _twrp_workspace_page(self):
         self.clear_content()
         self._section_heading(
             "TWRP & Recovery",
-            "Inspekce TWRP manifestu, ověření recovery/boot/vendor_boot oddílů a generátor build skriptu pro konkrétní codename.",
+            "Verze a stažení pro codename, doplňky a témata, nastavení, české návody, automatizovaná instalace a build nástroje.",
         )
+        tabs = self._rc_notebook("twrp", extra_tabs=(("tools", "Build a manifest"),))
+        container = tabs["tools"]
         manifest_card = self._card(
-            self.content, "Repo manifest",
+            container, "Repo manifest",
             "Přiložený manifest platform_manifest_twrp_aosp branch twrp-12.1 je zdrojová definice repozitářů, nikoli hotový recovery image.",
         )
         manifest_card.pack(fill="x", pady=(0, 10))
@@ -16453,7 +16486,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.twrp_manifest_output.configure(state="disabled")
 
         build_card = self._card(
-            self.content, "Generátor TWRP build skriptu",
+            container, "Generátor TWRP build skriptu",
             "Příprava probíhá přes AOSP Repo v Linuxu/WSL. Kód se automaticky nestahuje ani nekompiluje; ACID FLASH pouze vytvoří skript.",
         )
         build_card.pack(fill="x", pady=(0, 10))
@@ -16474,14 +16507,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(build_card, "Vygenerovat a uložit build_twrp.sh", self._twrp_build_plan, True).pack(anchor="w", padx=14, pady=(0, 12))
 
         fastboot_card = self._card(
-            self.content, "Rozložení recovery oddílů zařízení",
+            container, "Rozložení recovery oddílů zařízení",
             "Read-only dotazy Fastboot getvar. Výstup neprokazuje kompatibilitu obrazu; vždy je potřeba přesné device tree a codename.",
         )
         fastboot_card.pack(fill="x", pady=(0, 10))
         self.twrp_fastboot_output = tk.Text(fastboot_card, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.twrp_fastboot_output.pack(fill="x", padx=14, pady=10)
         self._button(fastboot_card, "Zkontrolovat oddíly vybraného Fastboot zařízení", self._twrp_fastboot_inspect).pack(anchor="w", padx=14, pady=(0, 12))
-        self._button(self.content, "Oficiální TWRP", lambda: webbrowser.open("https://twrp.me/")).pack(anchor="w")
+        self._button(container, "Oficiální TWRP", lambda: webbrowser.open("https://twrp.me/")).pack(anchor="w")
 
     def _twrp_manifest_pick(self):
         path = filedialog.askopenfilename(
@@ -17290,6 +17323,34 @@ class AcidFlashApp(WorkflowPagesMixin):
             self._root_platform_manager_page()
         elif name == "TWRP & Recovery":
             self._twrp_workspace_page()
+        elif name == "OrangeFox":
+            self._orangefox_page()
+        elif name == "SHRP":
+            self._recovery_tool_page(name)
+        elif name == "PitchBlack":
+            self._recovery_tool_page(name)
+        elif name == "LineageOS Recovery":
+            self._recovery_tool_page(name)
+        elif name == "KernelSU":
+            self._tool_page(name)
+        elif name == "APatch":
+            self._tool_page(name)
+        elif name == "LSPosed":
+            self._tool_page(name)
+        elif name == "Shizuku":
+            self._tool_page(name)
+        elif name == "GApps":
+            self._tool_page(name)
+        elif name == "microG a obchody":
+            self._tool_page(name)
+        elif name == "Zálohy a soukromí":
+            self._tool_page(name)
+        elif name == "OEM flash nástroje":
+            self._tool_page(name)
+        elif name == "Kritické oddíly":
+            self._tool_page(name)
+        elif name == "Doplňky a mody":
+            self._tool_page(name)
         elif name == "Termux & CLI":
             self._termux_workspace_page()
         elif name == "Android Platform AIDL / GBL":

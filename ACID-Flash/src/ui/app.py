@@ -497,11 +497,12 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             self.saved_settings.get("android_sdk_root") or None,
             adb_path=self.service.adb,
         )
-        self.android_runtime_apk_manager = APKManager(
-            self.android_sdk_manager.status().adb_path or self.service.adb
-        )
+        # Jedna kanonická adb binárka pro celou aplikaci: střídání
+        # verzí zabíjelo adb server a telefon opakovaně žádal
+        # povolení ladění USB.
+        self.android_runtime_apk_manager = APKManager(self.service.adb)
         self.android_settings_shortcuts = AndroidSettingsShortcuts(self.service.adb)
-        runtime_adb = self.android_sdk_manager.status().adb_path or self.service.adb
+        runtime_adb = self.service.adb
         self.apk_compatibility_analyzer = APKCompatibilityAnalyzer(
             runtime_adb, self.android_sdk_manager.sdk_root
         )
@@ -603,7 +604,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.battery_stats_last_report: BatteryStatsReport | None = None
         self.battery_trend_last_result: BatteryTrend | None = None
         self.cli_capability_auditor = CLICapabilityAuditor()
-        self.scrcpy_manager = ScrcpyManager(bundled_tools.prefer(self.saved_settings.get("scrcpy_path"), "scrcpy"))
+        self.scrcpy_manager = ScrcpyManager(bundled_tools.prefer(self.saved_settings.get("scrcpy_path"), "scrcpy"), adb_path=self.service.adb)
         self.device_control = DeviceControlManager(self.service.adb)
         self.device_access = AndroidDeviceAccess(self.service.adb)
         self.android_service_audit = AndroidServiceAudit(self.service.adb or "adb")
@@ -672,8 +673,13 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self._style()
         self._layout()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._scan_merger = None
+        self._refresh_busy = False
+        self._refresh_pending = False
+        self._refresh_retry_after = None
         self.refresh_devices()
         self.root.after(700, self._maybe_first_run_downloads)
+        self.root.after(1800, self._maybe_auto_update)
         self.root.after(250, self._poll_sideload_result)
         self.root.after(250, self._poll_background_task)
 
@@ -764,7 +770,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.matrix_rain.place(x=0, y=0, relwidth=1, relheight=1)
         header = tk.Frame(self.root, bg=PANEL, highlightthickness=2,
                           highlightbackground=self._active_color())
-        header.pack(fill="x", padx=18, pady=(16, 12))
+        header.pack(fill="x", padx=22, pady=(22, 18))
 
         brand = tk.Frame(header, bg=PANEL)
         brand.pack(side="left", fill="y", padx=(12, 0), pady=8)
@@ -797,17 +803,25 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
 
         controls = tk.Frame(header, bg=PANEL)
         controls.pack(side="right", fill="y", padx=(0, 12))
+        self.refresh_button = tk.Button(
+            controls, text="↻  OBNOVIT", command=self.refresh_devices,
+            bg=self._active_color(), fg="#04120a",
+            activebackground=darken(self._active_color(), 0.75),
+            activeforeground="#04120a", relief="flat", bd=0,
+            padx=30, pady=16, font=(FONT, 15, "bold"), cursor="hand2",
+            highlightthickness=2, highlightbackground=TEXT)
+        self.refresh_button.pack(side="right", padx=(14, 0), pady=8)
         self.background_combo = ttk.Combobox(
             controls, textvariable=self.background_choice, state="readonly",
             width=24, values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
         self.background_combo.pack(side="left", padx=(0, 6), pady=10)
         self.background_combo.bind("<<ComboboxSelected>>", self._on_background_selected)
-        self._button(controls, "↻ Obnovit", self.refresh_devices, True).pack(side="left", pady=8)
 
-        body = tk.Frame(self.root, bg=BG)
-        body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
+        # Bez neprůhledného těla přes celé okno: Matrix rain musí
+        # prosvítat kolem skleněných panelů i v mezerách mezi nimi.
+        body = self.root
         nav = tk.Frame(body, bg=PANEL, width=312, highlightthickness=2, highlightbackground=self._active_color())
-        nav.pack(side="left", fill="y", padx=(0, 14))
+        nav.pack(side="left", fill="y", padx=(22, 18), pady=(0, 70))
         nav.pack_propagate(False)
         nav_top = tk.Frame(nav, bg=PANEL)
         nav_top.pack(fill="x", padx=12, pady=(14, 8))
@@ -843,7 +857,8 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         # posuvník, kolečko myši kdekoli v obsahu (mimo stromy/texty,
         # které si kolečko obsluhují samy).
         content_outer = tk.Frame(body, bg=BG)
-        content_outer.pack(side="left", fill="both", expand=True)
+        content_outer.pack(side="left", fill="both", expand=True,
+                           padx=(0, 22), pady=(0, 70))
         self.content_canvas = tk.Canvas(content_outer, bg=BG,
                                         highlightthickness=0, bd=0)
         self.content_vscroll = AcidScrollbar(
@@ -869,7 +884,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.root.bind_all("<Button-4>", self._on_global_wheel, add="+")
         self.root.bind_all("<Button-5>", self._on_global_wheel, add="+")
         footer = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
-        footer.pack(fill="x", side="bottom", padx=18, pady=(0, 14))
+        footer.place(x=22, rely=1.0, y=-56, relwidth=1.0, width=-44, height=38)
         tk.Label(footer, textvariable=self.status, bg=PANEL, fg=MUTED,
                  font=(FONT, 10), anchor="w").pack(fill="x", padx=20, pady=8)
         self.select_section(self.active_section if self.active_section in NAV_ITEMS else "Přehled")
@@ -1258,34 +1273,128 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         return f"{device.serial}  •  {device.mode}  •  {device.state}"
 
     def refresh_devices(self):
-        previous_serial = self.selected_device.serial if self.selected_device else ""
-        devices, errors = self.service.scan()
-        self.devices = devices
-        self.selected_device = next((item for item in devices if item.serial == previous_serial), None)
-        if self.selected_device is None and len(devices) == 1:
-            self.selected_device = devices[0]
-        if hasattr(self, "header_device_combo") and self.header_device_combo.winfo_exists():
-            self.header_device_map = {self._device_label(item): item for item in devices}
-            choices = list(self.header_device_map) or ["Žádné zařízení"]
-            self.header_device_combo.configure(values=choices)
-            if self.selected_device:
-                self.header_device_var.set(self._device_label(self.selected_device))
-            else:
-                self.header_device_var.set(choices[0])
-        dashboard_alive = bool(getattr(self, "tree", None) and self.tree.winfo_exists())
-        if dashboard_alive:
-            self.tree.delete(*self.tree.get_children())
-            for device in devices:
-                self.tree.insert("", "end", values=(device.serial, device.mode, device.state, device.details))
-        versions = self.service.versions()
-        if dashboard_alive and getattr(self, "device_stat", None) and self.device_stat.winfo_exists():
-            self.device_stat.configure(text=str(len(devices)))
-            self.adb_stat.configure(text="Dostupné" if versions["adb"] not in ("Nenalezeno", "Chyba") else "Chybí")
-            self.fb_stat.configure(text="Dostupné" if versions["fastboot"] not in ("Nenalezeno", "Chyba") else "Chybí")
-        msg = f"Nalezeno zařízení: {len(devices)} | ADB: {versions['adb']} | Fastboot: {versions['fastboot']}"
-        if errors:
-            msg += " | " + "; ".join(errors)
-        self.status.set(msg)
+        """Debounce + grace: žádné kill-server, zařízení nemizí při
+        krátkém výpadku, na autorizaci se čeká s návodem a automatickým
+        opakováním."""
+        import time as _time
+        if getattr(self, "_refresh_busy", False):
+            self._refresh_pending = True
+            return
+        self._refresh_busy = True
+        try:
+            from src.core.device_state import ScanMerger, status_hint
+            if getattr(self, "_scan_merger", None) is None:
+                self._scan_merger = ScanMerger()
+            previous_serial = self.selected_device.serial if self.selected_device else ""
+            devices, errors = self.service.scan()
+            devices = self._scan_merger.merge(devices, _time.monotonic())
+            self.devices = devices
+            self.selected_device = next((item for item in devices if item.serial == previous_serial), None)
+            if self.selected_device is None and len(devices) == 1:
+                self.selected_device = devices[0]
+            if hasattr(self, "header_device_combo") and self.header_device_combo.winfo_exists():
+                self.header_device_map = {self._device_label(item): item for item in devices}
+                choices = list(self.header_device_map) or ["Žádné zařízení"]
+                self.header_device_combo.configure(values=choices)
+                if self.selected_device:
+                    self.header_device_var.set(self._device_label(self.selected_device))
+                else:
+                    self.header_device_var.set(choices[0])
+            dashboard_alive = bool(getattr(self, "tree", None) and self.tree.winfo_exists())
+            if dashboard_alive:
+                self.tree.delete(*self.tree.get_children())
+                for device in devices:
+                    self.tree.insert("", "end", values=(device.serial, device.mode, device.state, device.details))
+            versions = self.service.versions()
+            if dashboard_alive and getattr(self, "device_stat", None) and self.device_stat.winfo_exists():
+                self.device_stat.configure(text=str(len(devices)))
+                self.adb_stat.configure(text="Dostupné" if versions["adb"] not in ("Nenalezeno", "Chyba") else "Chybí")
+                self.fb_stat.configure(text="Dostupné" if versions["fastboot"] not in ("Nenalezeno", "Chyba") else "Chybí")
+            hint = status_hint(devices)
+            msg = hint or f"Nalezeno zařízení: {len(devices)} | ADB: {versions['adb']} | Fastboot: {versions['fastboot']}"
+            if errors and not hint:
+                msg += " | " + "; ".join(errors)
+            self.status.set(msg)
+            # Automatické znovu připojení: dokud zařízení čeká na
+            # povolení / je offline, samo se za 3 s zeptáme znovu.
+            if getattr(self, "_refresh_retry_after", None) is not None:
+                try:
+                    self.root.after_cancel(self._refresh_retry_after)
+                except tk.TclError:
+                    pass
+                self._refresh_retry_after = None
+            if self._scan_merger.needs_retry(devices):
+                self._refresh_retry_after = self.root.after(
+                    3000, self.refresh_devices)
+        finally:
+            self._refresh_busy = False
+            if getattr(self, "_refresh_pending", False):
+                self._refresh_pending = False
+                self.root.after(800, self.refresh_devices)
+
+    # --- automatická aktualizace aplikace ---
+    def _maybe_auto_update(self):
+        if self.saved_settings.get("auto_update_check", "on") == "off":
+            return
+        self._check_app_update(interactive=False)
+
+    def _check_app_update(self, interactive=True):
+        def worker():
+            try:
+                from src.core import app_update
+                update = app_update.check_latest()
+            except Exception as exc:
+                if interactive:
+                    self.root.after(0, lambda: messagebox.showerror(
+                        "Aktualizace", f"Kontrola aktualizace selhala:\n{exc}",
+                        parent=self.root))
+                return
+            self.root.after(0, lambda: self._offer_app_update(update, interactive))
+        threading.Thread(target=worker, daemon=True).start()
+        if interactive:
+            self.status.set("Kontroluji aktualizace…")
+
+    def _offer_app_update(self, update, interactive=True):
+        if not update.available:
+            if interactive:
+                messagebox.showinfo(
+                    "Aktualizace",
+                    f"ACID FLASH {update.current} je nejnovější verze.",
+                    parent=self.root)
+            return
+        if not messagebox.askyesno(
+                "ACID FLASH – aktualizace",
+                f"Je dostupná novější verze {update.latest} "
+                f"(nainstalovaná {update.current}).\n\n"
+                "Stáhnout instalátor, ověřit kontrolní součet a spustit "
+                "aktualizaci? Aplikaci pak zavři, instalátor ji nahradí.",
+                parent=self.root):
+            return
+        self.status.set(f"Stahuji aktualizaci {update.latest}…")
+
+        def worker():
+            try:
+                from src.core import app_update
+                path = app_update.download_installer(update)
+            except Exception as exc:
+                self.root.after(0, lambda: messagebox.showerror(
+                    "Aktualizace", f"Stažení aktualizace selhalo:\n{exc}",
+                    parent=self.root))
+                return
+            def launch():
+                try:
+                    from src.core import app_update
+                    app_update.launch_installer(path)
+                    self.status.set(
+                        "Instalátor aktualizace běží – zavři ACID FLASH, "
+                        "ať ji může nahradit.")
+                except Exception as exc:
+                    messagebox.showerror(
+                        "Aktualizace",
+                        f"Instalátor je stažený v {path}, ale nepodařilo "
+                        f"se ho spustit:\n{exc}", parent=self.root)
+            self.root.after(0, launch)
+        threading.Thread(target=worker, daemon=True).start()
 
     @staticmethod
     def _set_text(widget: tk.Text, value: str):
@@ -15289,6 +15398,28 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self._button(drow, "Zkontrolovat a stáhnout vše",
                      lambda: self._first_run_dialog(forced=True),
                      True).pack(side="left")
+
+        updates = self._card(
+            self.content, "Aktualizace aplikace",
+            "Aplikace při spuštění sama zkontroluje nejnovější vydání "
+            "na GitHubu a nabídne aktualizaci z kterékoli verze. "
+            "Instalátor se ověří kontrolním součtem.")
+        updates.pack(fill="x", pady=(0, 12))
+        urow = tk.Frame(updates, bg=PANEL)
+        urow.pack(fill="x", padx=14, pady=12)
+        self.auto_update_var = tk.BooleanVar(
+            value=self.saved_settings.get("auto_update_check", "on") != "off")
+        tk.Checkbutton(
+            urow, text="Automaticky kontrolovat aktualizace při spuštění",
+            variable=self.auto_update_var, bg=PANEL, fg=TEXT,
+            selectcolor=PANEL2, activebackground=PANEL,
+            activeforeground=TEXT, font=(FONT, 12),
+            command=lambda: self.settings_store.save(
+                {"auto_update_check": "on" if self.auto_update_var.get() else "off"})
+        ).pack(side="left")
+        self._button(urow, "Zkontrolovat aktualizace teď",
+                     lambda: self._check_app_update(interactive=True),
+                     True).pack(side="left", padx=14)
 
         managed = self.platform_manager.status()
         manager = self._card(self.content, "Android SDK Platform-Tools", "ADB a Fastboot jsou součástí jedné oficiální sady od Googlu.")

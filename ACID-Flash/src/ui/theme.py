@@ -17,11 +17,12 @@ from pathlib import Path
 FONT_FAMILY = "JetBrains Mono"
 FONT_FALLBACKS = ("Consolas", "DejaVu Sans Mono", "Courier New")
 
-# Základní plochy – tmavé, téměř neprůhledné panely nad Matrix pozadím,
-# aby obsah zůstal čitelný a barevné sekce od pozadí jasně vystupovaly.
-BG = "#050a08"
-PANEL = "#0d1512"
-PANEL2 = "#16211c"
+# Základní plochy – tmavé skleněné panely: téměř černé, aby Matrix
+# rain kolem nich i v mezerách jasně prosvítal (Tkinter neumí alfa
+# průhlednost widgetů, sklo dělá barva + stipple na plátnech).
+BG = "#020604"
+PANEL = "#060d0a"
+PANEL2 = "#0b1712"
 TEXT = "#eafff2"
 MUTED = "#9db8a9"
 BORDER = "#24382e"
@@ -80,24 +81,48 @@ def register_bundled_fonts(root: tk.Tk) -> str:
     """
     fonts = assets_dir() / "fonts"
     if sys.platform.startswith("win"):
+        # FR_PRIVATE (0x10) písmo schovalo před Tk – font families ho
+        # neviděly a Windows spadly na výchozí sans, proto písmo
+        # "zmizelo". Registrujeme bez FR_PRIVATE a pošleme
+        # WM_FONTCHANGE, aby ho Tk/GDI skutečně našly.
         try:
             import ctypes
+            added = 0
             for name in ("JetBrainsMono-Regular.ttf", "JetBrainsMono-Bold.ttf"):
                 path = fonts / name
                 if path.is_file():
-                    ctypes.windll.gdi32.AddFontResourceExW(str(path), 0x10, 0)
+                    added += ctypes.windll.gdi32.AddFontResourceExW(
+                        str(path), 0, 0)
+            if added:
+                ctypes.windll.user32.SendMessageW(0xFFFF, 0x001D, 0, 0)
         except Exception:
             pass
     try:
         available = set(root.tk.call("font", "families"))
     except tk.TclError:
         available = set()
-    if FONT_FAMILY in available or sys.platform.startswith("win"):
-        return FONT_FAMILY
-    for fallback in FONT_FALLBACKS:
-        if fallback in available:
-            return fallback
-    return FONT_FAMILY
+    chosen = FONT_FAMILY
+    if FONT_FAMILY not in available and not sys.platform.startswith("win"):
+        chosen = next((f for f in FONT_FALLBACKS if f in available),
+                      FONT_FAMILY)
+    # Pojmenovaná písma Tk + výchozí pro všechny widgety, ať JetBrains
+    # Mono platí všude (vstupy, texty, stromy, nabídky), ne jen tam,
+    # kde je font výslovně uvedený.
+    try:
+        import tkinter.font as tkfont
+        for name, size, weight in (
+                ("TkDefaultFont", 11, "normal"), ("TkTextFont", 11, "normal"),
+                ("TkMenuFont", 11, "normal"), ("TkHeadingFont", 11, "bold"),
+                ("TkCaptionFont", 11, "bold"), ("TkFixedFont", 11, "normal")):
+            try:
+                tkfont.nametofont(name).configure(
+                    family=chosen, size=size, weight=weight)
+            except tk.TclError:
+                pass
+        root.option_add("*Font", (chosen, 11))
+    except Exception:
+        pass
+    return chosen
 
 
 class MatrixRain(tk.Canvas):
@@ -136,7 +161,7 @@ class MatrixRain(tk.Canvas):
 
     # -- kreslení ----------------------------------------------------
     def _color(self, bright: bool = False) -> str:
-        return "#d8ffe2" if bright else "#1fae4e"
+        return "#eafff2" if bright else "#27d95f"
 
     def _reset(self) -> None:
         self.stop()
@@ -144,14 +169,14 @@ class MatrixRain(tk.Canvas):
         width, height = self.winfo_width(), self.winfo_height()
         if width < 50 or height < 50 or self.mode == "off":
             return
-        step = 22
+        step = 19
         self._columns = []
         for x in range(8, width, step):
             self._columns.append({
                 "x": x,
                 "y": self._rng.uniform(-height, height),
                 "speed": self._rng.uniform(2.2, 5.2),
-                "length": self._rng.randint(6, 16),
+                "length": self._rng.randint(8, 20),
                 "items": [],
             })
         if self.mode == "static":
@@ -171,7 +196,7 @@ class MatrixRain(tk.Canvas):
                         column["x"], yy, anchor="n",
                         text=self._rng.choice(self.GLYPHS),
                         fill=self._color(bright=(i == 0)),
-                        font=(FONT_FAMILY, 13, "bold" if i == 0 else "normal"))
+                        font=(FONT_FAMILY, 15, "bold" if i == 0 else "normal"))
 
     def _tick(self) -> None:
         if self.mode != "animated" or not self.winfo_exists():
@@ -192,7 +217,7 @@ class MatrixRain(tk.Canvas):
                         column["x"], yy, anchor="n",
                         text=self._rng.choice(self.GLYPHS),
                         fill=self._color(bright=(i == 0)),
-                        font=(FONT_FAMILY, 13, "bold" if i == 0 else "normal")))
+                        font=(FONT_FAMILY, 15, "bold" if i == 0 else "normal")))
         self._after = self.after(self.FPS_MS, self._tick)
 
 

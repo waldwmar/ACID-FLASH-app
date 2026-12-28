@@ -8,7 +8,7 @@ class GuideCenterTests(unittest.TestCase):
     def test_every_tab_has_czech_guide(self):
         catalog = gc.load_catalog()
         self.assertEqual(gc.validate_catalog(catalog, NAV_ITEMS), [])
-        self.assertEqual(len(NAV_ITEMS), 67)
+        self.assertEqual(len(NAV_ITEMS), 68)
 
     def test_guide_text_contains_sections(self):
         catalog = gc.load_catalog()

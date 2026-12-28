@@ -130,7 +130,7 @@ jobs:
       - name: Upload Windows build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ACID-FLASH-Windows-x64-0.68.0
+          name: ACID-FLASH-Windows-x64-0.69.0
           path: ACID-Flash/dist/**
           if-no-files-found: error
           retention-days: 30

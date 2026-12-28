@@ -147,6 +147,7 @@ from src.ui.recovery_pages import RecoveryPagesMixin
 from src.core.recovery_center import RecoveryCenter
 from src.ui.tool_pages import TOOL_PAGES, ToolPagesMixin
 from src.ui.backup_pages import BackupPagesMixin
+from src.ui.downloads_pages import DownloadsPagesMixin
 from src.core.phone_backup import PhoneBackup
 from src.core.tool_center import ToolCenter
 from src.ui import theme as ui_theme
@@ -185,7 +186,7 @@ NAV_GROUPS = [
     ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "KernelSU", "APatch", "LSPosed", "Boot animace", "Root Platform Manager", "TWRP & Recovery", "OrangeFox", "SHRP", "PitchBlack", "LineageOS Recovery", "OEM flash nástroje", "Kritické oddíly", "ADB Sideload", "Databáze zařízení"]),
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
-    ("NÁSTROJE", ["Servisní centrum", "USB Lab", "Lock Service Center", "Service Token Center", "Příručka ADB / Fastboot", "Nástroje", "Kontrola souborů", "Pokročilé mazání", "Ovladače USB", "Šifrovaná data", "Záloha APK", "Záloha a obnova dat"]),
+    ("NÁSTROJE", ["Servisní centrum", "USB Lab", "Lock Service Center", "Service Token Center", "Příručka ADB / Fastboot", "Nástroje", "Kontrola souborů", "Pokročilé mazání", "Ovladače USB", "Ke stažení", "Šifrovaná data", "Záloha APK", "Záloha a obnova dat"]),
     ("RETRO", ["Retro telefony"]),
     ("WORKFLOW", ["Servisní workflow", "Diagnostika a zálohy", "Automatizace a komunita"]),
     ("PŘEDVOLBY", ["Nastavení"]),
@@ -198,7 +199,7 @@ NAV_ICONS = {
     "Dynamické oddíly": "▱", "Firmware Manager": "▥", "Fastboot Diagnostika": "⌁",
     "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "OrangeFox": "🦊", "KernelSU": "⬢", "APatch": "⬣", "LSPosed": "⌘", "SHRP": "▧", "PitchBlack": "●", "LineageOS Recovery": "▧", "OEM flash nástroje": "⚡", "Kritické oddíly": "⚠", "Shizuku": "◇", "GApps": "G", "microG a obchody": "◎", "Zálohy a soukromí": "↻", "Zálohování telefonu": "⛁", "Doplňky a mody": "✦", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
     "iOS Diagnostika": "●", "iOS Backup Inspector": "◫", "Příručka ADB / Fastboot": "?",
-    "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Šifrovaná data": "◇",
+    "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Ke stažení": "⇩", "Šifrovaná data": "◇",
     "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙", "Retro telefony": "☎", "Servisní workflow": "✓", "Diagnostika a zálohy": "✚", "Automatizace a komunita": "⚙",
 }
 
@@ -442,7 +443,7 @@ def _retro_call(func, *args, **kwargs):
     return func(*args)
 
 
-class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, BackupPagesMixin):
+class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, BackupPagesMixin, DownloadsPagesMixin):
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.logger, self.log_path = configure_logging()
@@ -17779,6 +17780,8 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             self._android_settings_shortcuts_page()
         elif name == "Ovladače USB":
             self._usb_drivers_page()
+        elif name == "Ke stažení":
+            self._downloads_page()
         elif name == "Nástroje":
             self._tools_page()
         elif name == "Kontrola souborů":

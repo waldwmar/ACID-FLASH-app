@@ -1,0 +1,1852 @@
+{
+ "version": 1,
+ "generated_by": "scripts/build_retro_graphics.py",
+ "note": "Vlastní kresba (Pillow), žádné cizí fotografie ani obrázky. Značky jsou uvedené jen jako textový popis typu zařízení.",
+ "counts": {
+  "phones": 13,
+  "diagrams": 8,
+  "icons": 6,
+  "sequences": 10,
+  "sequence_steps": 64
+ },
+ "total_bytes": 1750353,
+ "graphics": [
+  {
+   "file": "phone_nokia_candybar.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10986,
+   "sha256": "7499fb989f75a64931d0458a290734ea139982bd81d6ef816eba5183de615862",
+   "id": "nokia_candybar",
+   "kind": "phone",
+   "title": "Nokia candybar (klasický)",
+   "description": "Klasický tvar, barevný displej, Pop-Port / CA-53, firmware MCU+PPM+CNT podle RM kódu.",
+   "brand": "Nokia",
+   "platforms": [
+    "dct3",
+    "dct4",
+    "bb5",
+    "s40",
+    "series 40"
+   ],
+   "forms": [
+    "candybar",
+    "bar",
+    "klasicky"
+   ],
+   "tags": [
+    "3310",
+    "6230",
+    "6300",
+    "pop-port",
+    "ca-53"
+   ],
+   "resolution": "128 × 160"
+  },
+  {
+   "file": "phone_nokia_communicator.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 12516,
+   "sha256": "d193b51079a4ef7d0cf5bd3eb7567aacef248f50b1ee4440f232f8e92fcdcfd8",
+   "id": "nokia_communicator",
+   "kind": "phone",
+   "title": "Nokia Communicator (QWERTY)",
+   "description": "Otevřený komunikátor: široký displej nahoře, plná QWERTY klávesnice dole, Symbian aplikace.",
+   "brand": "Nokia",
+   "platforms": [
+    "s80",
+    "s60",
+    "symbian",
+    "communicator"
+   ],
+   "forms": [
+    "qwerty",
+    "communicator",
+    "klavesnice"
+   ],
+   "tags": [
+    "9300",
+    "9500",
+    "e90",
+    "e61",
+    "e71"
+   ],
+   "resolution": "640 × 200"
+  },
+  {
+   "file": "phone_nokia_slider.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10978,
+   "sha256": "b595af0d3703cc2fddbd017e31bfdb6734363f8bd306cab9e45fd3a686b395aa",
+   "id": "nokia_slider",
+   "kind": "phone",
+   "title": "Nokia slider (vysouvací)",
+   "description": "Vysouvací konstrukce: displej a navigace na horním dílu, číselná klávesnice se vysune dolů.",
+   "brand": "Nokia",
+   "platforms": [
+    "s40",
+    "series 40",
+    "bb5",
+    "s60",
+    "symbian"
+   ],
+   "forms": [
+    "slider",
+    "vysouvaci"
+   ],
+   "tags": [
+    "5300",
+    "6111",
+    "n95",
+    "6500 slide"
+   ],
+   "resolution": "240 × 320"
+  },
+  {
+   "file": "phone_nokia_touch_symbian.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 11377,
+   "sha256": "bf68e227fd0c1f0d81ba47e0be659df90e5a4e61c3b4f674885c0518a3dc6381",
+   "id": "nokia_touch_symbian",
+   "kind": "phone",
+   "title": "Dotykový Symbian (5800 styl)",
+   "description": "Velký dotykový displej, jen tři tlačítka pod ním, Symbian S60 5th edition, stylus v těle.",
+   "brand": "Nokia",
+   "platforms": [
+    "s60",
+    "symbian",
+    "s60v5"
+   ],
+   "forms": [
+    "touch",
+    "dotykovy",
+    "dotyk"
+   ],
+   "tags": [
+    "5800",
+    "5530",
+    "n97",
+    "x6",
+    "5230"
+   ],
+   "resolution": "360 × 640"
+  },
+  {
+   "file": "phone_sony_ericsson_candybar.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10708,
+   "sha256": "0bc287eb31368b0705bada5482971256a79f5ad397d333ff97ea5fe98ebf1e7d",
+   "id": "sony_ericsson_candybar",
+   "kind": "phone",
+   "title": "Sony Ericsson candybar",
+   "description": "Joystick uprostřed, FastPort dole, firmware MAIN+FS+CDA musí sedět CID a CDA.",
+   "brand": "Sony Ericsson",
+   "platforms": [
+    "a1",
+    "a2",
+    "db2010",
+    "db2020",
+    "db3150",
+    "db3210",
+    "semc"
+   ],
+   "forms": [
+    "candybar",
+    "bar",
+    "klasicky"
+   ],
+   "tags": [
+    "k750",
+    "k800",
+    "w800",
+    "fastport",
+    "dcu-60"
+   ],
+   "resolution": "176 × 220"
+  },
+  {
+   "file": "phone_sony_ericsson_walkman_slider.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 11286,
+   "sha256": "93532c27ca4afc1a34f326552a1d6dc5155f622dfae42ac499eac18fd17c70d1",
+   "id": "sony_ericsson_walkman_slider",
+   "kind": "phone",
+   "title": "Sony Ericsson slider (Walkman styl)",
+   "description": "Walkman slider: oranžové hudební prvky, ovládání přehrávače na horním dílu, FastPort.",
+   "brand": "Sony Ericsson",
+   "platforms": [
+    "a1",
+    "a2",
+    "db2020",
+    "db3150",
+    "walkman"
+   ],
+   "forms": [
+    "slider",
+    "vysouvaci"
+   ],
+   "tags": [
+    "w580",
+    "w760",
+    "w910",
+    "w595",
+    "walkman"
+   ],
+   "resolution": "240 × 320"
+  },
+  {
+   "file": "phone_flip_generic.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10787,
+   "sha256": "ee790091cda7a7b104125638bd77fa3dd8328776f9495ab5cc775342b5774e17",
+   "id": "flip_generic",
+   "kind": "phone",
+   "title": "Véčko (flip) – obecný tvar",
+   "description": "Otevírací véčko: displej v horním dílu, klávesnice v dolním, pant uprostřed, vnější mini displej.",
+   "brand": "",
+   "platforms": [
+    "flip"
+   ],
+   "forms": [
+    "flip",
+    "vecko",
+    "clamshell"
+   ],
+   "tags": [
+    "vecko",
+    "flip"
+   ],
+   "resolution": "176 × 220"
+  },
+  {
+   "file": "phone_motorola_razr_flip.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10983,
+   "sha256": "621d07447a5c807200eaf3e77970abc42e489e90153e07746601e80f31c80aef",
+   "id": "motorola_razr_flip",
+   "kind": "phone",
+   "title": "Motorola RAZR styl (tenké véčko)",
+   "description": "Tenké kovové véčko, plochá leptaná klávesnice, mini-USB, bootloader režim * + # + zapnutí.",
+   "brand": "Motorola",
+   "platforms": [
+    "p2k",
+    "motorola"
+   ],
+   "forms": [
+    "flip",
+    "vecko",
+    "clamshell",
+    "razr"
+   ],
+   "tags": [
+    "razr",
+    "v3",
+    "v3i",
+    "krzr"
+   ],
+   "resolution": "176 × 220"
+  },
+  {
+   "file": "phone_samsung_slider.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10642,
+   "sha256": "1fb231a7f89d7508b68af5caa57266810c1e9d48513e00b41c57a1c5c2b2cc99",
+   "id": "samsung_slider",
+   "kind": "phone",
+   "title": "Samsung slider",
+   "description": "Tenký slider, dotyková navigační plocha u některých modelů, servisní kódy a nástroje podle čipsetu.",
+   "brand": "Samsung",
+   "platforms": [
+    "samsung",
+    "swift",
+    "agere",
+    "sysol"
+   ],
+   "forms": [
+    "slider",
+    "vysouvaci"
+   ],
+   "tags": [
+    "d900",
+    "u600",
+    "e250"
+   ],
+   "resolution": "240 × 320"
+  },
+  {
+   "file": "phone_siemens_candybar.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10958,
+   "sha256": "bc1726377275fc84ac76c3be6e3436bfee7e96b2a5e5132851c3d4773dc371be",
+   "id": "siemens_candybar",
+   "kind": "phone",
+   "title": "Siemens candybar",
+   "description": "Klasický Siemens s joystickem, konektor Lumberg, kabel DCA-510 (USB-serial + nabíjení).",
+   "brand": "Siemens",
+   "platforms": [
+    "siemens",
+    "benq-siemens",
+    "x65",
+    "x75",
+    "egold",
+    "sgold"
+   ],
+   "forms": [
+    "candybar",
+    "bar",
+    "klasicky"
+   ],
+   "tags": [
+    "c65",
+    "cx65",
+    "s65",
+    "m65",
+    "dca-510",
+    "lumberg"
+   ],
+   "resolution": "132 × 176"
+  },
+  {
+   "file": "phone_mtk_feature.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 11512,
+   "sha256": "110ad06ff9a09891d91bce627a73612c45c11e7bdf2b7d2e5bdf78f0b6b18dee",
+   "id": "mtk_feature",
+   "kind": "phone",
+   "title": "MTK čínský feature phone",
+   "description": "Levný MTK telefon: Dual SIM, velký reproduktor, svítilna, preloader/BROM režim přes USB COM.",
+   "brand": "",
+   "platforms": [
+    "mtk",
+    "mediatek",
+    "mt62",
+    "mt65"
+   ],
+   "forms": [
+    "candybar",
+    "bar",
+    "klasicky",
+    "feature"
+   ],
+   "tags": [
+    "mtk",
+    "mediatek",
+    "dual sim",
+    "cinsky"
+   ],
+   "resolution": "240 × 320"
+  },
+  {
+   "file": "phone_spreadtrum_feature.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 11232,
+   "sha256": "5f7d6539947e5acb92c459f2083f00a92552f1ddb2eda1a5991c2df0057c98c0",
+   "id": "spreadtrum_feature",
+   "kind": "phone",
+   "title": "Spreadtrum / Unisoc feature phone",
+   "description": "Základní Spreadtrum telefon: velké písmo, Dual SIM, boot režim držením Vol- při připojení USB.",
+   "brand": "",
+   "platforms": [
+    "spreadtrum",
+    "unisoc",
+    "sc65",
+    "sc77"
+   ],
+   "forms": [
+    "candybar",
+    "bar",
+    "klasicky",
+    "feature"
+   ],
+   "tags": [
+    "spreadtrum",
+    "unisoc",
+    "sc6531"
+   ],
+   "resolution": "128 × 160"
+  },
+  {
+   "file": "phone_generic_retro.png",
+   "format": "PNG",
+   "width": 480,
+   "height": 640,
+   "size": 10371,
+   "sha256": "13d72bf1360713d2086538dca9b91c7acf721583159e0653b8d1121366a4647e",
+   "id": "generic_retro",
+   "kind": "phone",
+   "title": "Retro telefon (obecný)",
+   "description": "Obecný retro telefon – náhradní obrázek, když katalog nezná značku, platformu ani tvar modelu.",
+   "brand": "",
+   "platforms": [],
+   "forms": [
+    "candybar",
+    "bar",
+    "klasicky"
+   ],
+   "tags": [
+    "generic",
+    "obecny"
+   ],
+   "resolution": "176 × 220"
+  },
+  {
+   "file": "diagram_pop_port_pinout.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 16359,
+   "sha256": "fabec9600d609220264107c0e850a90f06cedf98fa141a919ac508280126b563",
+   "id": "pop_port_pinout",
+   "kind": "diagram",
+   "title": "Nokia Pop-Port – pinout",
+   "description": "14 kontaktů Pop-Portu: nabíjení, ACI, USB/FBUS data, mikrofon a stereo audio.",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "nokia",
+    "pop-port",
+    "dku-2",
+    "ca-42",
+    "ca-53",
+    "kabel"
+   ]
+  },
+  {
+   "file": "diagram_fastport_pinout.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 16480,
+   "sha256": "9b11c9aebdcafc260802ffcb6853172472d2a018b25f04659eaa840dcd910455",
+   "id": "fastport_pinout",
+   "kind": "diagram",
+   "title": "Sony Ericsson FastPort – pinout",
+   "description": "12 kontaktů FastPortu pro DCU-60/DCU-65, nabíjení, audio a data A1/A2.",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "sony ericsson",
+    "fastport",
+    "dcu-60",
+    "dcu-65",
+    "kabel"
+   ]
+  },
+  {
+   "file": "diagram_dku2_vs_ca42.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 19658,
+   "sha256": "f478ecf70161db3bef0b8b12a2be8dc0957724a7bd49cb431851ccd303767468",
+   "id": "dku2_vs_ca42",
+   "kind": "diagram",
+   "title": "DKU-2 vs. CA-42",
+   "description": "Přímý USB kabel vs. USB-serial kabel s čipem PL2303 – stejná zástrčka, jiná elektronika.",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "nokia",
+    "dku-2",
+    "ca-42",
+    "pl2303",
+    "kabel"
+   ]
+  },
+  {
+   "file": "diagram_dca510_siemens.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 17023,
+   "sha256": "648a6db2e4944bafdbf7e6215bbdb9246f9d2da427b6675a76e46c2b7aa092f9",
+   "id": "dca510_siemens",
+   "kind": "diagram",
+   "title": "Siemens DCA-510 (Lumberg)",
+   "description": "USB-serial kabel s nabíjením pro Siemens x65/x75, srovnání s DCA-500 a DCA-540.",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "siemens",
+    "dca-510",
+    "lumberg",
+    "kabel"
+   ]
+  },
+  {
+   "file": "diagram_mini_usb_p2k.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 13808,
+   "sha256": "19f921d65a31cb107bf01fcd86829081da0a48f1d928fbbf59a885d22c127e64",
+   "id": "mini_usb_p2k",
+   "kind": "diagram",
+   "title": "Motorola P2K – mini-USB pinout",
+   "description": "5 pinů mini-USB a režimy P2K telefonu (AT, P2K, bootloader).",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "motorola",
+    "p2k",
+    "mini-usb",
+    "razr",
+    "kabel"
+   ]
+  },
+  {
+   "file": "diagram_connection_diagram.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 13268,
+   "sha256": "f668a5488d85fdb682d3da0c0e65f026a7cee587aca766ddcb0591d28029e252",
+   "id": "connection_diagram",
+   "kind": "diagram",
+   "title": "Připojení telefon–kabel–PC",
+   "description": "Jak spolu souvisí telefon, kabel, ovladač a režim připojení (COM/AT, flash, nabíjení).",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "pripojeni",
+    "kabel",
+    "pc",
+    "com",
+    "ovladac"
+   ]
+  },
+  {
+   "file": "diagram_risk_scale.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 13876,
+   "sha256": "4041b3a9b15a9e9ebb1752be9b0d9cad4052b783d50f7aa841abfe8e5c3ca145",
+   "id": "risk_scale",
+   "kind": "diagram",
+   "title": "Stupnice rizika 0–4",
+   "description": "Grafické varování: co znamená riziko 0 až 4 u kódů a postupů.",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "riziko",
+    "varovani",
+    "risk"
+   ]
+  },
+  {
+   "file": "diagram_platform_timeline.png",
+   "format": "PNG",
+   "width": 720,
+   "height": 520,
+   "size": 13499,
+   "sha256": "287723c77f3c562d795c86320922676ca02681ed89ea325b70500f12eddf823d",
+   "id": "platform_timeline",
+   "kind": "diagram",
+   "title": "Časová osa platforem 1999–2012",
+   "description": "Období platforem DCT/BB5, A1/A2, P2K, Siemens, MTK a Spreadtrum.",
+   "brand": "",
+   "platforms": [],
+   "forms": [],
+   "tags": [
+    "casova osa",
+    "platformy",
+    "historie"
+   ]
+  },
+  {
+   "file": "icon_nokia_dct_bb5.png",
+   "format": "PNG",
+   "width": 240,
+   "height": 240,
+   "size": 3342,
+   "sha256": "9ec8e08edbba9491a61a5e6c69f2bafb6abcacf206ca41568fb76f3d3668fc06",
+   "id": "nokia_dct_bb5",
+   "kind": "icon",
+   "title": "Ikona Nokia DCT / BB5",
+   "description": "Ikona platformy Nokia DCT/BB5 (DCT • BB5 • S40/S60).",
+   "brand": "",
+   "platforms": [
+    "nokia dct/bb5"
+   ],
+   "forms": [],
+   "tags": [
+    "nokia dct/bb5"
+   ]
+  },
+  {
+   "file": "icon_sony_ericsson_a1_a2.png",
+   "format": "PNG",
+   "width": 240,
+   "height": 240,
+   "size": 3516,
+   "sha256": "87604dc021acf4d35453992dbeea9f9d684ed4f0ae036808bf8ebe896b618815",
+   "id": "sony_ericsson_a1_a2",
+   "kind": "icon",
+   "title": "Ikona Sony Ericsson A1 / A2",
+   "description": "Ikona platformy Sony Ericsson A1/A2 (A1 • A2 • FastPort).",
+   "brand": "",
+   "platforms": [
+    "sony ericsson a1/a2"
+   ],
+   "forms": [],
+   "tags": [
+    "sony ericsson a1/a2"
+   ]
+  },
+  {
+   "file": "icon_mtk.png",
+   "format": "PNG",
+   "width": 240,
+   "height": 240,
+   "size": 3332,
+   "sha256": "08502c3a80f6b60c91b362a861d81b7888878703d2d187e83da743254fc4fe91",
+   "id": "mtk",
+   "kind": "icon",
+   "title": "Ikona MediaTek MTK",
+   "description": "Ikona platformy MediaTek MTK (preloader • BROM).",
+   "brand": "",
+   "platforms": [
+    "mediatek mtk"
+   ],
+   "forms": [],
+   "tags": [
+    "mediatek mtk"
+   ]
+  },
+  {
+   "file": "icon_spreadtrum.png",
+   "format": "PNG",
+   "width": 240,
+   "height": 240,
+   "size": 3699,
+   "sha256": "51fb0719283f74f72e2fdcce8beb97755b36efc6aab8296065c70655566f1bbb",
+   "id": "spreadtrum",
+   "kind": "icon",
+   "title": "Ikona Spreadtrum / Unisoc",
+   "description": "Ikona platformy Spreadtrum/Unisoc (bootrom • Vol- + USB).",
+   "brand": "",
+   "platforms": [
+    "spreadtrum/unisoc"
+   ],
+   "forms": [],
+   "tags": [
+    "spreadtrum/unisoc"
+   ]
+  },
+  {
+   "file": "icon_motorola_p2k.png",
+   "format": "PNG",
+   "width": 240,
+   "height": 240,
+   "size": 3447,
+   "sha256": "d435b613826e8ff2f13542995d2a5f11d5245e01ce40a9bf3f15793fec4619e4",
+   "id": "motorola_p2k",
+   "kind": "icon",
+   "title": "Ikona Motorola P2K",
+   "description": "Ikona platformy Motorola P2K (mini-USB • bootloader).",
+   "brand": "",
+   "platforms": [
+    "motorola p2k"
+   ],
+   "forms": [],
+   "tags": [
+    "motorola p2k"
+   ]
+  },
+  {
+   "file": "icon_siemens.png",
+   "format": "PNG",
+   "width": 240,
+   "height": 240,
+   "size": 3146,
+   "sha256": "582a2b5cfd2ef9d7e14878b997773a7ce46a3ffff6b9baab537588bf1cd16ff9",
+   "id": "siemens",
+   "kind": "icon",
+   "title": "Ikona Siemens",
+   "description": "Ikona platformy Siemens (x65/x75 • Lumberg).",
+   "brand": "",
+   "platforms": [
+    "siemens"
+   ],
+   "forms": [],
+   "tags": [
+    "siemens"
+   ]
+  }
+ ],
+ "sequences": [
+  {
+   "id": "se_service_menu",
+   "title": "Sony Ericsson – servisní menu",
+   "brand": "Sony Ericsson",
+   "platform": "A1 / A2",
+   "risk": 1,
+   "policy": "service_menu",
+   "code": ">*<<*<*",
+   "intro": "Na pohotovostní obrazovce mačkej šipky a hvězdičku v tomto pořadí. Nic se nemaže.",
+   "result": "Otevře se servisní menu (info o telefonu, testy, nastavení). V menu nic neměň bez důvodu.",
+   "warning": "",
+   "gif": {
+    "file": "seq_se_service_menu.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 16,
+    "size": 103229,
+    "sha256": "2641a1f4f864c0fa0df8c957b5c4fb53ba6c898802d8aab40d99a24b0ab9f3d3"
+   },
+   "steps": [
+    {
+     "file": "seq_se_service_menu_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7319,
+     "sha256": "6141c4857249aa1433ac01d9885878b043c45ea8a642a2575d04acf646c6af21",
+     "n": 1,
+     "keys": [
+      "right"
+     ],
+     "token": ">",
+     "label": "Šipka / joystick doprava."
+    },
+    {
+     "file": "seq_se_service_menu_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7086,
+     "sha256": "049b6e13598031b0b025a09a4316d39abaa600384adfd17f53277ed3c0d7e1cb",
+     "n": 2,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Hvězdička *."
+    },
+    {
+     "file": "seq_se_service_menu_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7415,
+     "sha256": "378d1268fddd58fdc65a19e065d861eda46fdbc4aa069120f805922921288d5a",
+     "n": 3,
+     "keys": [
+      "left"
+     ],
+     "token": "<",
+     "label": "Šipka / joystick doleva."
+    },
+    {
+     "file": "seq_se_service_menu_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7120,
+     "sha256": "de2f02ad9027f48aa5f21f4eecce63023caef8484d27e2c81ea74a8c4b384103",
+     "n": 4,
+     "keys": [
+      "left"
+     ],
+     "token": "<",
+     "label": "Znovu doleva."
+    },
+    {
+     "file": "seq_se_service_menu_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7159,
+     "sha256": "2200ad6ecb67a19e065d56c200e8cd69d6554df8b2ccbaacf4d64fb94e454810",
+     "n": 5,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Hvězdička *."
+    },
+    {
+     "file": "seq_se_service_menu_step6.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 6937,
+     "sha256": "b1f167d982aa0cbaf026e5f3bae478acf751b4e522229e57e81af1ddb3e9d50c",
+     "n": 6,
+     "keys": [
+      "left"
+     ],
+     "token": "<",
+     "label": "Doleva."
+    },
+    {
+     "file": "seq_se_service_menu_step7.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7382,
+     "sha256": "524cdf3e8142ef42e1cd008f6f83c048b86cbd4abb3c38e86b1a86671cc83b5e",
+     "n": 7,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Hvězdička * – menu se otevře."
+    }
+   ]
+  },
+  {
+   "id": "se_locks_status",
+   "title": "Sony Ericsson – stav zámků",
+   "brand": "Sony Ericsson",
+   "platform": "A1 / A2",
+   "risk": 1,
+   "policy": "shows_status",
+   "code": "<**<",
+   "intro": "Postup jen zobrazí stav zámků telefonu. Žádný kód se nepočítá ani nezadává.",
+   "result": "Telefon ukáže přehled zámků a jejich stav. Obrazovku zavři tlačítkem zpět, nic nezadávej.",
+   "warning": "",
+   "gif": {
+    "file": "seq_se_locks_status.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 10,
+    "size": 66472,
+    "sha256": "08e90345a03502e0b660915a10eff753889ea915dd50e424998bf5bde48e820e"
+   },
+   "steps": [
+    {
+     "file": "seq_se_locks_status_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7342,
+     "sha256": "76a0b30dbe647a26afbeaca6a58d14ecad835e9a7ff1bc971956948f02fa9ebd",
+     "n": 1,
+     "keys": [
+      "left"
+     ],
+     "token": "<",
+     "label": "Šipka / joystick doleva."
+    },
+    {
+     "file": "seq_se_locks_status_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7067,
+     "sha256": "430e33759dcf2a087bbd779812064f8cc971c095c276e22132fb479a0848145c",
+     "n": 2,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Hvězdička *."
+    },
+    {
+     "file": "seq_se_locks_status_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7185,
+     "sha256": "98f6de0287e0a9367cde3d3d433a03de2618d6360f6cfd1429fa9bc00b453e0d",
+     "n": 3,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Znovu hvězdička *."
+    },
+    {
+     "file": "seq_se_locks_status_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7351,
+     "sha256": "82606b118d028971a187b30022b61fb99fc44ce2817543e973932309e2d18335",
+     "n": 4,
+     "keys": [
+      "left"
+     ],
+     "token": "<",
+     "label": "Doleva – zobrazí se stav zámků."
+    }
+   ]
+  },
+  {
+   "id": "nokia_hard_format",
+   "title": "Nokia – hard formát (tři tlačítka)",
+   "brand": "Nokia",
+   "platform": "S60 / Symbian",
+   "risk": 4,
+   "policy": "factory_reset",
+   "code": "Zelené + * + 3 + Power",
+   "intro": "VAROVÁNÍ: formát smaže všechna data v paměti telefonu. Nejdřív zálohuj a nabij baterii.",
+   "result": "Drž tlačítka, dokud se neobjeví logo / nápis Formatting. Pak telefon nech doběhnout.",
+   "warning": "Smaže kontakty, SMS i nastavení v telefonu!",
+   "gif": {
+    "file": "seq_nokia_hard_format.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 14,
+    "size": 112341,
+    "sha256": "85e896d3fd35e21f70b9b13c6540e899f7b2688ffa51a0f2f7b49fcb7941609f"
+   },
+   "steps": [
+    {
+     "file": "seq_nokia_hard_format_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8202,
+     "sha256": "48d335f76373cdb24f7506bac06d709d19eab2871ff531b1aabe5b4185550b77",
+     "n": 1,
+     "keys": [
+      "red"
+     ],
+     "token": "Vypnout",
+     "label": "Telefon úplně vypni (červené tlačítko)."
+    },
+    {
+     "file": "seq_nokia_hard_format_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8314,
+     "sha256": "c09752688d80f04f1978dbd85354b3042e45cbba771ad437d7c1462ca929b5a6",
+     "n": 2,
+     "keys": [
+      "green"
+     ],
+     "token": "Zelené",
+     "label": "Stiskni a DRŽ zelené tlačítko hovoru."
+    },
+    {
+     "file": "seq_nokia_hard_format_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8182,
+     "sha256": "142bdde2e85b3eca7e1686694c9a19ab8f3a34bfe5c362ea88db342653e9300c",
+     "n": 3,
+     "keys": [
+      "green",
+      "*"
+     ],
+     "token": "+ *",
+     "label": "Přidej a drž hvězdičku *."
+    },
+    {
+     "file": "seq_nokia_hard_format_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8164,
+     "sha256": "281d20a5d7cf5a92cc66c754a7dd88bc41e2f72b2d597fe611723ea4bad449d2",
+     "n": 4,
+     "keys": [
+      "green",
+      "*",
+      "3"
+     ],
+     "token": "+ 3",
+     "label": "Přidej a drž číslici 3."
+    },
+    {
+     "file": "seq_nokia_hard_format_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8472,
+     "sha256": "80c85ac8e1eb91c8e14b37070b3179d0effea9fbc3d4fd65c7436bbeb88733d7",
+     "n": 5,
+     "keys": [
+      "green",
+      "*",
+      "3",
+      "power"
+     ],
+     "token": "+ Power",
+     "label": "Stále drž vše a stiskni zapínací tlačítko."
+    },
+    {
+     "file": "seq_nokia_hard_format_step6.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8317,
+     "sha256": "5f4514ae1b6d5ffa0ed0e43e9b7423595f6525db2539088fc09291b6d603c184",
+     "n": 6,
+     "keys": [
+      "green",
+      "*",
+      "3",
+      "power"
+     ],
+     "token": "Držet",
+     "label": "Drž, dokud neuvidíš logo / Formatting."
+    }
+   ]
+  },
+  {
+   "id": "nokia_format_code",
+   "title": "Nokia – formát kódem *#7370#",
+   "brand": "Nokia",
+   "platform": "S60 / Symbian",
+   "risk": 4,
+   "policy": "factory_reset",
+   "code": "*#7370#",
+   "intro": "VAROVÁNÍ: po zadání a potvrzení PINem (výchozí 12345) se telefon zformátuje. Nejdřív zálohuj.",
+   "result": "Telefon se zeptá na kód zámku a po potvrzení se zformátuje do továrního stavu.",
+   "warning": "Smaže kontakty, SMS i nastavení v telefonu!",
+   "gif": {
+    "file": "seq_nokia_format_code.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 16,
+    "size": 101358,
+    "sha256": "80d718b82f6c84c92cea4613092db0dfb1ef2bbe9822adc8f98b1d3e298f341e"
+   },
+   "steps": [
+    {
+     "file": "seq_nokia_format_code_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7423,
+     "sha256": "ed7dadc7f3a8f9bd204195f1c6ce2db6484afcf177e7fd7aa005231d596be58f",
+     "n": 1,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Stiskni tlačítko *."
+    },
+    {
+     "file": "seq_nokia_format_code_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7533,
+     "sha256": "81e3beaf9c2752c449ca2e20055dea6b3e88ebd7bc2eb8df1db3439d74526cc8",
+     "n": 2,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    },
+    {
+     "file": "seq_nokia_format_code_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7575,
+     "sha256": "c211e74030cdc6dc76b890e6003f47845acdeb5daa9000538fe0b65305fae78f",
+     "n": 3,
+     "keys": [
+      "7"
+     ],
+     "token": "7",
+     "label": "Stiskni tlačítko 7."
+    },
+    {
+     "file": "seq_nokia_format_code_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7596,
+     "sha256": "f010235098f2cc198302fd0754f1c009b9f861c032f992bd30c637daaca1727d",
+     "n": 4,
+     "keys": [
+      "3"
+     ],
+     "token": "3",
+     "label": "Stiskni tlačítko 3."
+    },
+    {
+     "file": "seq_nokia_format_code_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7547,
+     "sha256": "c6dcd1fa43f1af735193bd53f5bf9504c059ecacdde0b0412822ba027c1bd3fe",
+     "n": 5,
+     "keys": [
+      "7"
+     ],
+     "token": "7",
+     "label": "Stiskni tlačítko 7."
+    },
+    {
+     "file": "seq_nokia_format_code_step6.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7537,
+     "sha256": "e75adaed003f16448215f3eba8acc68dd6065b91cf327aef19720b6603d7823d",
+     "n": 6,
+     "keys": [
+      "0"
+     ],
+     "token": "0",
+     "label": "Stiskni tlačítko 0."
+    },
+    {
+     "file": "seq_nokia_format_code_step7.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7515,
+     "sha256": "2a591bec8359018ef469d8feb58dc68e4d35edac8e126d05847c3892be55f86c",
+     "n": 7,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    }
+   ]
+  },
+  {
+   "id": "motorola_bootloader",
+   "title": "Motorola – bootloader režim",
+   "brand": "Motorola",
+   "platform": "P2K",
+   "risk": 2,
+   "policy": "boot_mode",
+   "code": "* + # + Power",
+   "intro": "Na vypnutém telefonu podrž * a # a zapni. Slouží k zobrazení verze bootloaderu / flash režimu.",
+   "result": "Displej ukáže Boot Loader a verzi SW. Vypneš vyjmutím baterie nebo dlouhým podržením Power.",
+   "warning": "",
+   "gif": {
+    "file": "seq_motorola_bootloader.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 12,
+    "size": 86318,
+    "sha256": "e1fc136dae9c8c2613a88f5f99e210cccb3f98d3d1ee1f1815d55103b3be1cc9"
+   },
+   "steps": [
+    {
+     "file": "seq_motorola_bootloader_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7585,
+     "sha256": "68f29a37c494a0f4479ace82821369ee9bb6002702bd586092db049dcf7a1b52",
+     "n": 1,
+     "keys": [
+      "red"
+     ],
+     "token": "Vypnout",
+     "label": "Telefon úplně vypni."
+    },
+    {
+     "file": "seq_motorola_bootloader_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8039,
+     "sha256": "5cc4328ca64ae5a783e83ac69ef7ace2244297ffe1b91d91b0625ea90c9cf4ea",
+     "n": 2,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Stiskni a DRŽ hvězdičku *."
+    },
+    {
+     "file": "seq_motorola_bootloader_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7827,
+     "sha256": "7d65e8467937af4ab0fe20a5891ccd629f85c995448685d855c082af90bc7f11",
+     "n": 3,
+     "keys": [
+      "*",
+      "#"
+     ],
+     "token": "+ #",
+     "label": "Přidej a drž křížek #."
+    },
+    {
+     "file": "seq_motorola_bootloader_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7993,
+     "sha256": "155f74234b67fe1c317ce3c31e01411e1ade260037c8854a9b252b7a0aaa31e6",
+     "n": 4,
+     "keys": [
+      "*",
+      "#",
+      "power"
+     ],
+     "token": "+ Power",
+     "label": "Stále drž * a # a stiskni zapínání."
+    },
+    {
+     "file": "seq_motorola_bootloader_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7820,
+     "sha256": "09a3b76298caa31ce38ba434b19e8ed5460e171f673f14e843003a2a8652af02",
+     "n": 5,
+     "keys": [
+      "power"
+     ],
+     "token": "Pustit",
+     "label": "Po zobrazení Boot Loader tlačítka pusť."
+    }
+   ]
+  },
+  {
+   "id": "mtk_boot_key",
+   "title": "MTK – boot key + USB (preloader/BROM)",
+   "brand": "",
+   "platform": "MediaTek MTK",
+   "risk": 2,
+   "policy": "boot_mode",
+   "code": "Držet boot key + USB",
+   "intro": "Boot key bývá Vol- (u některých modelů tlačítko hovoru nebo Vol+). Připrav si ovladač MTK VCOM v PC.",
+   "result": "PC najde nový COM port (preloader/BROM). Teprve pak spouštěj flash nástroj; před zápisem zálohuj NVRAM.",
+   "warning": "",
+   "gif": {
+    "file": "seq_mtk_boot_key.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 12,
+    "size": 75751,
+    "sha256": "5df4390eb782e54a4c9653a523fbeca27fba1769aafe70a5aa2895f0a3bbcf53"
+   },
+   "steps": [
+    {
+     "file": "seq_mtk_boot_key_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8223,
+     "sha256": "65173735f23155ec8f802274d49a98552bbaa7d85c66f51037370858c1346359",
+     "n": 1,
+     "keys": [
+      "red"
+     ],
+     "token": "Vypnout",
+     "label": "Telefon vypni a vyndej / vrať baterii."
+    },
+    {
+     "file": "seq_mtk_boot_key_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8455,
+     "sha256": "b5922dff1184c0787e3d1e3969fbb80e111840e8cd6da4737e84b0e426c22fb3",
+     "n": 2,
+     "keys": [
+      "vol-"
+     ],
+     "token": "Držet Vol-",
+     "label": "Stiskni a DRŽ boot key (obvykle Vol-)."
+    },
+    {
+     "file": "seq_mtk_boot_key_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8428,
+     "sha256": "2911b6a51b873e43fb88cd94d73073371b942ca500877d12a21be9e4a3ea2303",
+     "n": 3,
+     "keys": [
+      "vol-",
+      "usb"
+     ],
+     "token": "+ USB",
+     "label": "Stále drž a připoj USB kabel k PC."
+    },
+    {
+     "file": "seq_mtk_boot_key_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8504,
+     "sha256": "27559585e6d47f6755931bd7bd4495e3dcd60a52de5bed881273cabe5dda58b6",
+     "n": 4,
+     "keys": [
+      "vol-",
+      "usb"
+     ],
+     "token": "Držet",
+     "label": "Drž, dokud PC nenajde COM port."
+    },
+    {
+     "file": "seq_mtk_boot_key_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8097,
+     "sha256": "9725f693aa0cf19e478f0a64be47e9b188db2c2df91f3a6b6182c69a86ca7cc3",
+     "n": 5,
+     "keys": [
+      "usb"
+     ],
+     "token": "Pustit",
+     "label": "Po detekci portu tlačítko pusť."
+    }
+   ]
+  },
+  {
+   "id": "spreadtrum_boot",
+   "title": "Spreadtrum – boot režim (Vol- + USB)",
+   "brand": "",
+   "platform": "Spreadtrum / Unisoc",
+   "risk": 2,
+   "policy": "boot_mode",
+   "code": "Držet Vol- + USB",
+   "intro": "Připrav si ovladač Spreadtrum/SCI v PC a flash nástroj pro přesný model. Baterie nabitá.",
+   "result": "PC najde port SCI / Spreadtrum. Před jakýmkoli zápisem zálohuj původní firmware a NV data.",
+   "warning": "",
+   "gif": {
+    "file": "seq_spreadtrum_boot.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 12,
+    "size": 74100,
+    "sha256": "26704ce008efbde95165dcc11481c542577ac71d9e2162e78d6d4e2b6551a00f"
+   },
+   "steps": [
+    {
+     "file": "seq_spreadtrum_boot_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7806,
+     "sha256": "9f9685bba98f96239d08a84ccae30c31bfaed1e07117a78d129f94249cfcf176",
+     "n": 1,
+     "keys": [
+      "red"
+     ],
+     "token": "Vypnout",
+     "label": "Telefon úplně vypni."
+    },
+    {
+     "file": "seq_spreadtrum_boot_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8193,
+     "sha256": "f6af64449f40ab44618b0776b21a4217b9ec851038cba767e0334f0382736ead",
+     "n": 2,
+     "keys": [
+      "vol-"
+     ],
+     "token": "Držet Vol-",
+     "label": "Stiskni a DRŽ tlačítko hlasitosti dolů."
+    },
+    {
+     "file": "seq_spreadtrum_boot_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8309,
+     "sha256": "f3a7a17ef1f440f78881cecb2e13a88759a244c97217955881f0d3aadc02424c",
+     "n": 3,
+     "keys": [
+      "vol-",
+      "usb"
+     ],
+     "token": "+ USB",
+     "label": "Stále drž Vol- a připoj USB kabel."
+    },
+    {
+     "file": "seq_spreadtrum_boot_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8493,
+     "sha256": "043e04187a47dc71769c9a909e2a8d2bcb4f2aed8fb9a8ac4f2713e2b8f07eac",
+     "n": 4,
+     "keys": [
+      "vol-",
+      "usb"
+     ],
+     "token": "Držet",
+     "label": "Drž, dokud PC nenajde Spreadtrum port."
+    },
+    {
+     "file": "seq_spreadtrum_boot_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 8018,
+     "sha256": "f1d813099f6ae506cbddb4815e609aa9e62b65885373606a6c39f31b9b060648",
+     "n": 5,
+     "keys": [
+      "usb"
+     ],
+     "token": "Pustit",
+     "label": "Po detekci portu tlačítko pusť."
+    }
+   ]
+  },
+  {
+   "id": "samsung_full_reset",
+   "title": "Samsung – full reset *2767*3855#",
+   "brand": "Samsung",
+   "platform": "Samsung (starší)",
+   "risk": 4,
+   "policy": "factory_reset",
+   "code": "*2767*3855#",
+   "intro": "POZOR: u podporovaných modelů reset proběhne OKAMŽITĚ po posledním #, bez potvrzení. Nejdřív zálohuj!",
+   "result": "Telefon se okamžitě resetuje do továrního stavu včetně smazání uživatelských dat.",
+   "warning": "Okamžitý reset bez potvrzení – smaže data!",
+   "gif": {
+    "file": "seq_samsung_full_reset.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 24,
+    "size": 147082,
+    "sha256": "244436b6c8dcbee96c0784dc01d01d1bc2501c58b2a4a5f0b44be9badb2787ef"
+   },
+   "steps": [
+    {
+     "file": "seq_samsung_full_reset_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7790,
+     "sha256": "61fc2143b812b51afabf559026ecbe648e59fc596a0c33d32ad5629f708f5a40",
+     "n": 1,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Stiskni tlačítko *."
+    },
+    {
+     "file": "seq_samsung_full_reset_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7845,
+     "sha256": "cf0b2b9f7ca70bd8caeeed744764e36d304f3ac70b05ae2de589c299141cdaf2",
+     "n": 2,
+     "keys": [
+      "2"
+     ],
+     "token": "2",
+     "label": "Stiskni tlačítko 2."
+    },
+    {
+     "file": "seq_samsung_full_reset_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7897,
+     "sha256": "f2e1afd1d9b8673ae1e684f721fb02b2a39bdd043ff0c5bd40bb0369a5a68aa4",
+     "n": 3,
+     "keys": [
+      "7"
+     ],
+     "token": "7",
+     "label": "Stiskni tlačítko 7."
+    },
+    {
+     "file": "seq_samsung_full_reset_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7800,
+     "sha256": "bb3759278f5d2f5c1fe226e76742f6c187191dc81ae5769becd6ae6f0c07c55e",
+     "n": 4,
+     "keys": [
+      "6"
+     ],
+     "token": "6",
+     "label": "Stiskni tlačítko 6."
+    },
+    {
+     "file": "seq_samsung_full_reset_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7860,
+     "sha256": "a8a7ec250e86c3b2d3497851d376c8bde0cc7d12ee6b89101ca27da630c29fee",
+     "n": 5,
+     "keys": [
+      "7"
+     ],
+     "token": "7",
+     "label": "Stiskni tlačítko 7."
+    },
+    {
+     "file": "seq_samsung_full_reset_step6.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7798,
+     "sha256": "0bce7d63ec9d8862760be644debe600d961d9f93ef517e73580863c49dff33cb",
+     "n": 6,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Stiskni tlačítko *."
+    },
+    {
+     "file": "seq_samsung_full_reset_step7.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7821,
+     "sha256": "a80bc01b8be7ed72fba780822b33a94a16067f15143742351422a90779f611bc",
+     "n": 7,
+     "keys": [
+      "3"
+     ],
+     "token": "3",
+     "label": "Stiskni tlačítko 3."
+    },
+    {
+     "file": "seq_samsung_full_reset_step8.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7875,
+     "sha256": "33d9d4da68f403ca30f9d26ed18cfa3bf7e2820e30867f9ca8c87a2cf029df5f",
+     "n": 8,
+     "keys": [
+      "8"
+     ],
+     "token": "8",
+     "label": "Stiskni tlačítko 8."
+    },
+    {
+     "file": "seq_samsung_full_reset_step9.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7871,
+     "sha256": "f4baaa32dc5ddbab8dd01170f976ee128f284f79a0a74666e3bc2d37d462aebf",
+     "n": 9,
+     "keys": [
+      "5"
+     ],
+     "token": "5",
+     "label": "Stiskni tlačítko 5."
+    },
+    {
+     "file": "seq_samsung_full_reset_step10.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7854,
+     "sha256": "51031b1436db3ac03debbf6cd362511e4c2de31efab6718c977ee76ac12b651e",
+     "n": 10,
+     "keys": [
+      "5"
+     ],
+     "token": "5",
+     "label": "Stiskni tlačítko 5."
+    },
+    {
+     "file": "seq_samsung_full_reset_step11.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7791,
+     "sha256": "a183a83a288c49e309f8c2d548a619a053b89d7e9316683b3763e370d7d87f2c",
+     "n": 11,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    }
+   ]
+  },
+  {
+   "id": "siemens_factory_reset",
+   "title": "Siemens – tovární nastavení",
+   "brand": "Siemens",
+   "platform": "Siemens x65/x75 aj.",
+   "risk": 3,
+   "policy": "factory_reset",
+   "code": "*#9999#",
+   "intro": "Kód vrací nastavení telefonu do továrních hodnot. Zálohuj si kontakty a nastavení, ověř model.",
+   "result": "Po zadání kódu telefon obnoví tovární nastavení; případnou výzvu potvrď podle displeje.",
+   "warning": "Vrátí nastavení do továrních hodnot.",
+   "gif": {
+    "file": "seq_siemens_factory_reset.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 16,
+    "size": 98196,
+    "sha256": "0679f778ca760d99e6603876f3f2a21b80b583cb8022b633c1a4b2d6decd243e"
+   },
+   "steps": [
+    {
+     "file": "seq_siemens_factory_reset_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7095,
+     "sha256": "64fc758c8350fad90dd304e2b7257ca1f5a6b6ffe72ff4436a7a2b2ebdd62ee5",
+     "n": 1,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Stiskni tlačítko *."
+    },
+    {
+     "file": "seq_siemens_factory_reset_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7282,
+     "sha256": "49d03fab19934398e3c8223716e782d9c3e443f4028ab0b56cbdb09fbe141270",
+     "n": 2,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    },
+    {
+     "file": "seq_siemens_factory_reset_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7325,
+     "sha256": "2e267df5557887776113f648650e58f78e6d2e97fd1ae4210bd0d0d8e9bf4859",
+     "n": 3,
+     "keys": [
+      "9"
+     ],
+     "token": "9",
+     "label": "Stiskni tlačítko 9."
+    },
+    {
+     "file": "seq_siemens_factory_reset_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7416,
+     "sha256": "b7eb1640ba9071dfced02ac6b225e6eca76297ee229ef034eb85b88f9052ce12",
+     "n": 4,
+     "keys": [
+      "9"
+     ],
+     "token": "9",
+     "label": "Stiskni tlačítko 9."
+    },
+    {
+     "file": "seq_siemens_factory_reset_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7385,
+     "sha256": "40f64c03fed1cd3ddb65a469f261e12fd9e1c592c64dccaf21ce9e2d015c776f",
+     "n": 5,
+     "keys": [
+      "9"
+     ],
+     "token": "9",
+     "label": "Stiskni tlačítko 9."
+    },
+    {
+     "file": "seq_siemens_factory_reset_step6.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7299,
+     "sha256": "1f1e4117e97d2ab998911db48ab545dbf3ef38a09ad2ffc59a05af4077eacd24",
+     "n": 6,
+     "keys": [
+      "9"
+     ],
+     "token": "9",
+     "label": "Stiskni tlačítko 9."
+    },
+    {
+     "file": "seq_siemens_factory_reset_step7.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7173,
+     "sha256": "4c1ed641b28d42c000d791849b158181bb18e0c0ec51dbc619cbdcdb13be086d",
+     "n": 7,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    }
+   ]
+  },
+  {
+   "id": "lg_service_menu",
+   "title": "LG – servisní menu (starší GSM)",
+   "brand": "LG",
+   "platform": "LG GSM",
+   "risk": 2,
+   "policy": "service_menu",
+   "code": "2945#*#",
+   "intro": "Pro starší LG GSM modely. V servisním menu nic neměň, pokud přesně nevíš, co položka dělá.",
+   "result": "Otevře se servisní menu (verze SW, testy). Odejdi tlačítkem zpět / červeným tlačítkem.",
+   "warning": "",
+   "gif": {
+    "file": "seq_lg_service_menu.gif",
+    "format": "GIF",
+    "width": 360,
+    "height": 480,
+    "frames": 16,
+    "size": 103025,
+    "sha256": "648429079531f2fc2575b187b79f875421d745e14e3fda998eb3c88b715a8a53"
+   },
+   "steps": [
+    {
+     "file": "seq_lg_service_menu_step1.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7503,
+     "sha256": "66c651c1fc843398247c6144153ab4ba346a04dea61a828e3a0c5e2c1e1051b7",
+     "n": 1,
+     "keys": [
+      "2"
+     ],
+     "token": "2",
+     "label": "Stiskni tlačítko 2."
+    },
+    {
+     "file": "seq_lg_service_menu_step2.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7594,
+     "sha256": "7e436adf107fd9294fd7b539f3a6fd49b32b9633aac858bf12b69a381ec68d50",
+     "n": 2,
+     "keys": [
+      "9"
+     ],
+     "token": "9",
+     "label": "Stiskni tlačítko 9."
+    },
+    {
+     "file": "seq_lg_service_menu_step3.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7570,
+     "sha256": "a287864f851307acb0606124de0b725c918eb3155eb418fbb98d1a3d7b40281e",
+     "n": 3,
+     "keys": [
+      "4"
+     ],
+     "token": "4",
+     "label": "Stiskni tlačítko 4."
+    },
+    {
+     "file": "seq_lg_service_menu_step4.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7521,
+     "sha256": "861350cc0739ee8625843873619c79c1026fd01e451324cf6dd434c2de89651f",
+     "n": 4,
+     "keys": [
+      "5"
+     ],
+     "token": "5",
+     "label": "Stiskni tlačítko 5."
+    },
+    {
+     "file": "seq_lg_service_menu_step5.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7627,
+     "sha256": "5d5f3a9c63f7f1b380b16ab4af5cadf3529f0619aa1493500bc0b4ffd83ca526",
+     "n": 5,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    },
+    {
+     "file": "seq_lg_service_menu_step6.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7589,
+     "sha256": "3697501b2a2c8334c0ff9a3a78365993c5b4018b8e3d1bf094201a10d2ecdff2",
+     "n": 6,
+     "keys": [
+      "*"
+     ],
+     "token": "*",
+     "label": "Stiskni tlačítko *."
+    },
+    {
+     "file": "seq_lg_service_menu_step7.png",
+     "format": "PNG",
+     "width": 360,
+     "height": 480,
+     "size": 7581,
+     "sha256": "cf12b8d8b4c14f726a74bae387aaa4715463b680317262cf73f2bb7bd9e46e70",
+     "n": 7,
+     "keys": [
+      "#"
+     ],
+     "token": "#",
+     "label": "Stiskni tlačítko #."
+    }
+   ]
+  }
+ ]
+}

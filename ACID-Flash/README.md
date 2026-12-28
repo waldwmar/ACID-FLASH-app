@@ -1,5 +1,11 @@
 # ACID FLASH
 
+## Version 0.67.0 - Phone Backup
+
+- New **Zálohování telefonu** tab (68th module, ANDROID section): one-click full backup with selectable parts, contacts to vCard/CSV, SMS and call history to CSV/JSON, whole-phone settings and a read-only account overview, apps with all their data (APKs including splits plus, with root, data from /data/data and /data/user_de; restore to another phone with owner/SELinux context and compatibility checks), incremental file backup (photos/music/videos) with a SHA-256 index, backup of all saved Wi-Fi passwords with root from WifiConfigStore.xml with encrypted or unencrypted export (unencrypted by default with a warning) and a QR guide without root, and password-manager/authenticator guides with storing your own export in the package.
+- Backup without root maximized: new **Bez rootu** sub-tab with a per-device capability matrix (root/Shizuku/Seedvault/companion detection), one-click backup of everything possible (contacts, SMS, calls, settings, accounts, APKs without data, files), starting Shizuku over ADB, Auto Backup/Seedvault status via bmgr, an adb backup attempt with honest limits, and downloading the companion app export over USB. The companion app gained in-phone backup exports (contacts vCard, SMS/calls JSON, app list, ZIP) and Wi-Fi download, plus an AndroidManifest with permissions.
+- Encryption of all packages and exports is optional and off by default (scrypt + AES-256-GCM when enabled); an unencrypted backup is a full-value choice with only a short warning. Transfer package with manifest and hashes, backup history and schedule, offline Czech guides including Android limits (sandbox, scoped storage, allowBackup, account tokens). Private app data is not possible without root (sandbox). Details in `docs/PHONE_BACKUP.md`; not yet verified on physical hardware.
+
 ## Version 0.66.0 - Recovery/Root Tool Tabs and Guide for Every Tab
 
 - New tabs in the TWRP/Magisk/OrangeFox style (versions and direct official download links, modules, settings, offline Czech guides, automated installation with safeguards): TWRP and Magisk upgraded, new OrangeFox, KernelSU, APatch, LSPosed, Shizuku, GApps, microG and stores, Backups and privacy, SHRP, PitchBlack, LineageOS Recovery, OEM flash tools, Critical partitions and Extras. Navigation now has 67 modules.

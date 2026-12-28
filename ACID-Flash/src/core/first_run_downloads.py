@@ -58,6 +58,20 @@ class DownloadItem:
     def missing(self) -> bool:
         return not self.present
 
+    @property
+    def target_label(self) -> str:
+        """Kam aplikace položku sama nainstaluje/uloží (přesná složka)."""
+        root = cache_root()
+        if self.kind == "data":
+            return str(root / "data" / self.file_name)
+        if self.kind == "ffmpeg":
+            return str(root / "ffmpeg")
+        if self.kind == "cmdline":
+            return str(root / "android-sdk" / "cmdline-tools" / "latest")
+        if self.category == "Externí nástroje":
+            return str(root / "tools" / self.target_dir)
+        return str(root / self.target_dir / self.file_name)
+
 
 # Oficiální zdroje + SHA-256 shodné s tools/tools-manifest.json.
 _TOOLS = (

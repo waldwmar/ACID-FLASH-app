@@ -355,3 +355,184 @@ def category_counts(items=None) -> dict[str, int]:
     values = list(items) if items is not None else collect_links()
     return {name: sum(1 for i in values if i.category == name)
             for name in CATEGORIES}
+
+
+# --- cílové umístění, návody, stažení do aplikace a import ---------------
+import os
+import re
+import shutil
+import unicodedata
+import urllib.parse
+import urllib.request
+
+_CATEGORY_DIRS = {
+    "Ovladače": "drivers",
+    "Databáze": "data",
+    "Nástroje": "tools",
+    "ROM a recovery": "rom",
+    "GApps a služby": "gapps",
+    "Retro": "retro",
+    "Ostatní": "downloads",
+}
+_DIRECT_SUFFIXES = (".zip", ".7z", ".rar", ".tar.gz", ".tgz", ".exe",
+                    ".msi", ".apk", ".jar", ".json", ".json.gz", ".gz",
+                    ".img", ".bin", ".iso", ".cab", ".inf")
+MAX_DOWNLOAD_BYTES = 2 * 1024 * 1024 * 1024
+
+
+def app_data_root() -> Path:
+    """%LOCALAPPDATA%\\ACIDFlash na Windows, ~/.cache/acidflash jinde.
+
+    Stejný kořen jako first_run_downloads.cache_root(), aby aplikace
+    stažené soubory vždy našla na jednom místě.
+    """
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA")
+    if base:
+        return Path(base) / "ACIDFlash"
+    return Path.home() / ".cache" / "acidflash"
+
+
+def slugify(name: str) -> str:
+    text = unicodedata.normalize("NFKD", name or "")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[^A-Za-z0-9]+", "-", text).strip("-").lower()
+    return text[:64] or "polozka"
+
+
+def target_dir(item: DownloadLink, root: Path | None = None) -> Path:
+    """Složka, kam aplikace soubor této položky uloží / kam patří."""
+    base = (root or app_data_root()) / _CATEGORY_DIRS.get(
+        item.category, "downloads")
+    # Databáze patří přímo do data/, ostatní do vlastní podsložky.
+    if item.category == "Databáze":
+        return base
+    return base / slugify(item.name)
+
+
+def target_label(item: DownloadLink) -> str:
+    return str(target_dir(item))
+
+
+def is_direct_download(item: DownloadLink) -> bool:
+    """True, když odkaz míří přímo na soubor a jde stáhnout do aplikace."""
+    if not item.url.startswith("https://"):
+        return False
+    path = urllib.parse.urlparse(item.url).path.casefold()
+    return path.endswith(_DIRECT_SUFFIXES)
+
+
+def install_guide(item: DownloadLink) -> str:
+    """Přesný český návod, kam soubor patří a co s ním po stažení."""
+    target = target_label(item)
+    steps = [f"Cílová složka aplikace: {target}"]
+    if is_direct_download(item):
+        steps.append(
+            "Tlačítko „Stáhnout do aplikace“ soubor stáhne z oficiálního "
+            "odkazu rovnou do cílové složky (archiv ZIP/TAR.GZ i bezpečně "
+            "rozbalí), nic nemusíš kopírovat ručně.")
+    elif item.url:
+        steps.append(
+            "1. Otevři oficiální odkaz a stáhni soubor pro přesný model/"
+            "verzi svého zařízení.\n"
+            "2. Vrať se sem a klikni „Importovat stažený soubor…“ – "
+            "aplikace vybraný soubor sama zkopíruje (archiv i rozbalí) "
+            "do cílové složky výše.\n"
+            "3. Ručně to jde také: zkopíruj stažený soubor do cílové "
+            "složky (tlačítko „Otevřít cílovou složku“ ji otevře).")
+    else:
+        steps.append(
+            "Oficiální veřejný odkaz neexistuje. Legálně získaný soubor "
+            "naimportuj tlačítkem „Importovat stažený soubor…“ – aplikace "
+            "ho zkopíruje do cílové složky výše, nebo ho tam zkopíruj ručně.")
+    steps += {
+        "Ovladače": "Instalace ovladače: balíček se jen uloží do cílové "
+                    "složky; vlastní instalaci spusť v záložce Ovladače "
+                    "USB s potvrzením a právy správce. INF balíček "
+                    "nainstaluješ přes Správce zařízení → Aktualizovat "
+                    "ovladač → Procházet počítač → cílová složka.",
+        "Databáze": "Databáze patří přímo do složky data výše; aplikace "
+                    "ji odtud načte při dalším spuštění. Surová data "
+                    "z upstreamu může být nutné nejdřív zpracovat "
+                    "generátorem v repozitáři.",
+        "Nástroje": "Nástroj patří do cílové složky výše; instalátor "
+                    "(EXE/MSI) spusť odtud a nainstaluj standardně, "
+                    "přenosný ZIP nech rozbalený v cílové složce – "
+                    "aplikace ho tam najde. Licencované nástroje "
+                    "aktivuj jen vlastním účtem/licencí poskytovatele.",
+        "ROM a recovery": "ROM/recovery patří do cílové složky výše a "
+                          "používá se z ní v záložkách ROM / TWRP / "
+                          "OrangeFox. Před flashem ověř přesný codename, "
+                          "region a hash; flashuj jen na odemčeném "
+                          "bootloaderu nebo oficiální cestou.",
+        "GApps a služby": "Balíček patří do cílové složky výše; instaluje "
+                          "se sideloadem z recovery podle návodu v záložce "
+                          "GApps (varianta podle Androidu a ABI), APK "
+                          "nainstaluj do telefonu jako běžnou aplikaci.",
+        "Retro": "Soubor patří do cílové složky výše; firmware/obsah "
+                 "používej v záložce Retro telefony, ověř přesný model, "
+                 "platformu a hash. Kabelový ovladač nainstaluj přes "
+                 "Správce zařízení z cílové složky.",
+        "Ostatní": "Soubor patří do cílové složky výše; APK nainstaluj "
+                   "do telefonu, instalátor spusť odtud, u služeb se "
+                   "přihlašuj jen na stránce poskytovatele.",
+    }.get(item.category, "")
+    return "\n".join(s for s in steps if s)
+
+
+def _safe_extract_into(archive: Path, dest: Path) -> bool:
+    """Bezpečně rozbal ZIP/TAR.GZ do dest; False když to není archiv."""
+    try:
+        from src.core.first_run_downloads import _safe_extract
+        _safe_extract(archive, dest)
+        return True
+    except Exception:
+        return False
+
+
+def download_into_app(item: DownloadLink, progress=None,
+                      root: Path | None = None) -> Path:
+    """Stáhni přímý oficiální soubor rovnou do cílové složky aplikace."""
+    if not is_direct_download(item):
+        raise ValueError(
+            "Odkaz nevede přímo na soubor – stáhni ho ručně z oficiální "
+            "stránky a pak použij Importovat stažený soubor.")
+    dest_dir = target_dir(item, root)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    name = Path(urllib.parse.urlparse(item.url).path).name or "stazeno.bin"
+    dest = dest_dir / name
+    request = urllib.request.Request(
+        item.url, headers={"User-Agent": "ACID-FLASH/0.68"})
+    downloaded = 0
+    with urllib.request.urlopen(request, timeout=60) as response, \
+            open(dest, "wb") as handle:
+        total = int(response.headers.get("Content-Length") or 0)
+        while True:
+            chunk = response.read(1024 * 256)
+            if not chunk:
+                break
+            downloaded += len(chunk)
+            if downloaded > MAX_DOWNLOAD_BYTES:
+                dest.unlink(missing_ok=True)
+                raise RuntimeError("Soubor je větší než povolený limit 2 GB.")
+            handle.write(chunk)
+            if progress and total:
+                progress(downloaded / total)
+    if dest.suffix.casefold() in (".zip", ".gz", ".tgz"):
+        _safe_extract_into(dest, dest_dir)
+    return dest
+
+
+def import_file(item: DownloadLink, source,
+                root: Path | None = None) -> Path:
+    """Zkopíruj uživatelem stažený soubor na správné místo podle položky."""
+    source = Path(source)
+    if not source.is_file():
+        raise FileNotFoundError(f"Soubor neexistuje: {source}")
+    dest_dir = target_dir(item, root)
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / source.name
+    if source.resolve() != dest.resolve():
+        shutil.copy2(source, dest)
+    if dest.suffix.casefold() in (".zip", ".gz", ".tgz"):
+        _safe_extract_into(dest, dest_dir)
+    return dest

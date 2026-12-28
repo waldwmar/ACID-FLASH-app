@@ -141,6 +141,7 @@ from src.core.device_access import AndroidDeviceAccess, DeviceAccessError
 from src.core.android_service_audit import AndroidServiceAudit, ServiceAuditError
 from src import APP_NAME, __version__
 from src.core.app_logging import configure_logging
+from src.ui.workflow_pages import WorkflowPagesMixin
 
 PALETTES = {
     "Lime": {"bg": "#0b1014", "panel": "#141f25", "panel2": "#1c2b33", "text": "#edf5f7", "muted": "#9aaeb5", "accent": "#9be564", "accent2": "#41c7b9", "border": "#2c4148", "selected": "#243b3a"},
@@ -168,6 +169,7 @@ NAV_GROUPS = [
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
     ("NÁSTROJE", ["Servisní centrum", "USB Lab", "Lock Service Center", "Service Token Center", "Příručka ADB / Fastboot", "Nástroje", "Kontrola souborů", "Pokročilé mazání", "Ovladače USB", "Šifrovaná data", "Záloha APK", "Záloha a obnova dat"]),
     ("RETRO", ["Retro telefony"]),
+    ("WORKFLOW", ["Servisní workflow", "Diagnostika a zálohy", "Automatizace a komunita"]),
     ("PŘEDVOLBY", ["Nastavení"]),
 ]
 NAV_ITEMS = [item for _, items in NAV_GROUPS for item in items]
@@ -179,7 +181,7 @@ NAV_ICONS = {
     "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
     "iOS Diagnostika": "●", "iOS Backup Inspector": "◫", "Příručka ADB / Fastboot": "?",
     "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Šifrovaná data": "◇",
-    "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙", "Retro telefony": "☎",
+    "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙", "Retro telefony": "☎", "Servisní workflow": "✓", "Diagnostika a zálohy": "✚", "Automatizace a komunita": "⚙",
 }
 
 
@@ -422,7 +424,7 @@ def _retro_call(func, *args, **kwargs):
     return func(*args)
 
 
-class AcidFlashApp:
+class AcidFlashApp(WorkflowPagesMixin):
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.logger, self.log_path = configure_logging()
@@ -16884,6 +16886,12 @@ class AcidFlashApp:
             self._command_reference_page()
         elif name == "Retro telefony":
             self._retro_phones_page()
+        elif name == "Servisní workflow":
+            self._workflow_page()
+        elif name == "Diagnostika a zálohy":
+            self._diagnostics_backup_page()
+        elif name == "Automatizace a komunita":
+            self._automation_page()
         elif name == "Nastavení":
             self._settings_page()
         else:

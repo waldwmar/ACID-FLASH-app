@@ -12,11 +12,9 @@ from src.core import automation_community as auto
 from src.core import diagnostics_backup as diag
 from src.core import workflow_center as wf
 
-BG = "#0b1014"
-PANEL = "#141f25"
-TEXT = "#edf5f7"
-MUTED = "#9aaeb5"
-ACCENT = "#9be564"
+from src.ui.theme import BG, FONT_FAMILY as FONT, MUTED, PANEL, TEXT
+
+ACCENT = "#39ff6a"
 
 
 def _data_home() -> Path:
@@ -32,7 +30,7 @@ class WorkflowPagesMixin:
     def _wf_text(self, parent, height=14):
         widget = tk.Text(parent, height=height, bg=PANEL, fg=TEXT,
                          insertbackground=TEXT, relief="flat",
-                         font=("Consolas", 9), wrap="word")
+                         font=(FONT, 11), wrap="word")
         widget.pack(fill="both", expand=True, padx=14, pady=12)
         return widget
 
@@ -322,3 +320,123 @@ class WorkflowPagesMixin:
                 ("Servisní USB", usb), ("Lokalizace", languages)]:
             self._button(row, label, command).pack(side="left", padx=(0, 6))
         procedures()
+
+    # ------------------------------------------------ firemní správa (MDM)
+    def _enterprise_page(self):
+        from src.core import enterprise_management as ent
+        self.clear_content()
+        self._section_heading(
+            "Firemní správa",
+            "MDM / Device Owner / pracovní profil na vlastním telefonu. "
+            "Žádné obcházení zámků cizích zařízení.")
+        card = self._card(self.content, "Stav a nastavení správy",
+                          "Detekce jen čte; nastavení vyžaduje potvrzení, "
+                          "Device Owner typicky i vymazání telefonu.")
+        card.pack(fill="x", pady=(0, 12))
+        output = self._wf_text(card, height=16)
+        row = tk.Frame(card, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(0, 6))
+        row2 = tk.Frame(card, bg=PANEL)
+        row2.pack(fill="x", padx=14, pady=(0, 12))
+
+        def manager():
+            return ent.EnterpriseManagement(self.service.adb)
+
+        def serial():
+            device = getattr(self, "selected_device", None)
+            if not device:
+                raise ent.EnterpriseError(
+                    "Nejdřív vyber připojené zařízení.")
+            return device.serial
+
+        def run(action):
+            try:
+                self._wf_set(output, action())
+            except Exception as exc:
+                self._wf_set(output, str(exc))
+
+        def detect():
+            run(lambda: manager().status(serial()).to_text())
+
+        def guide():
+            self._wf_set(output, ent.GUIDE)
+
+        def create_profile():
+            component = simpledialog.askstring(
+                "Pracovní profil",
+                "Komponenta správcovské aplikace (balicek/.Trida):",
+                parent=self.root)
+            if not component:
+                return
+            if not messagebox.askyesno(
+                    "Pracovní profil",
+                    "Vytvořit pracovní profil a nastavit Profile Ownera?\n"
+                    "Soukromý profil zůstane zachován.", parent=self.root):
+                return
+            run(lambda: manager().create_work_profile(
+                serial(), component, confirm=True))
+
+        def set_owner():
+            component = simpledialog.askstring(
+                "Device Owner",
+                "Komponenta správcovské aplikace (balicek/.Trida):",
+                parent=self.root)
+            if not component:
+                return
+            typed = simpledialog.askstring(
+                "Device Owner – potvrzení",
+                "Nastavení Device Ownera typicky vyžaduje čerstvý reset "
+                "a telefon se vymaže. Pro pokračování opiš: DEVICE OWNER",
+                parent=self.root)
+            if typed is None:
+                return
+            run(lambda: manager().set_device_owner(serial(), component, typed))
+
+        def reset_plan():
+            run(lambda: manager().factory_reset_plan(serial()))
+
+        def reset():
+            if not messagebox.askyesno(
+                    "Tovární reset",
+                    "Máš zálohu dat a odebrané účty (jinak FRP)?",
+                    parent=self.root):
+                return
+            typed = simpledialog.askstring(
+                "Tovární reset – potvrzení",
+                "Telefon se vymaže. Pro pokračování opiš: VYMAZAT",
+                parent=self.root)
+            if typed is None:
+                return
+            run(lambda: manager().factory_reset(
+                serial(), typed, backup_done=True))
+
+        def remove_profile():
+            user_id = simpledialog.askinteger(
+                "Odebrat pracovní profil", "ID pracovního profilu:",
+                parent=self.root)
+            if user_id is None:
+                return
+            typed = simpledialog.askstring(
+                "Odebrat pracovní profil – potvrzení",
+                "Profil i jeho data se smažou. Opiš: ODEBRAT PROFIL",
+                parent=self.root)
+            if typed is None:
+                return
+            run(lambda: manager().remove_work_profile(
+                serial(), user_id, typed))
+
+        def silent():
+            run(lambda: manager().silent_install_note(serial()))
+
+        for label, command in [
+                ("Zjistit stav správy", detect), ("Průvodce", guide),
+                ("Tichá instalace – info", silent)]:
+            self._button(row, label, command).pack(side="left", padx=(0, 6))
+        for label, command in [
+                ("Vytvořit pracovní profil", create_profile),
+                ("Nastavit Device Ownera", set_owner),
+                ("Plán resetu", reset_plan),
+                ("Tovární reset…", reset),
+                ("Odebrat pracovní profil", remove_profile)]:
+            self._button(row2, label, command).pack(side="left", padx=(0, 6))
+        guide()

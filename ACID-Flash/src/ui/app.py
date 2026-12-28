@@ -64,6 +64,7 @@ from src.core.driver_installer import DriverInstaller, DriverInstallError
 from src.core.adb_file_manager import ADBFileManager, ADBFileError
 from src.core.app_backup import AppBackupManager, AppBackupError
 from src.core.apk_manager import APKManager, APKManagerError
+from src.core.apk_install_center import APKInstallCenter, InstallOptions, explain_install_error
 from src.core.debloater import AndroidDebloater, DebloaterError, AndroidPackageRecord, DebloatSnapshot
 from src.core.firmware_library import FirmwareLibrary, FirmwareLibraryError, FirmwareRecord
 from src.core.device_data_backup import (
@@ -142,6 +143,13 @@ from src.core.android_service_audit import AndroidServiceAudit, ServiceAuditErro
 from src import APP_NAME, __version__
 from src.core.app_logging import configure_logging
 from src.ui.workflow_pages import WorkflowPagesMixin
+from src.ui import theme as ui_theme
+from src.ui.theme import (
+    BACKGROUND_LABELS, BACKGROUND_MODES, MatrixRain, SECTION_COLORS,
+    assets_dir, darken, register_bundled_fonts, section_color, shift_hue,
+)
+
+FONT = ui_theme.FONT_FAMILY
 
 PALETTES = {
     "Lime": {"bg": "#0b1014", "panel": "#141f25", "panel2": "#1c2b33", "text": "#edf5f7", "muted": "#9aaeb5", "accent": "#9be564", "accent2": "#41c7b9", "border": "#2c4148", "selected": "#243b3a"},
@@ -150,20 +158,20 @@ PALETTES = {
     "Sunset": {"bg": "#171015", "panel": "#281c24", "panel2": "#38252e", "text": "#fff3ed", "muted": "#c4a8a2", "accent": "#ff9d72", "accent2": "#f6c85f", "border": "#59404a", "selected": "#4b2d35"},
     "Ocean": {"bg": "#08151b", "panel": "#102630", "panel2": "#173541", "text": "#eafaff", "muted": "#91b5bf", "accent": "#5bd5ed", "accent2": "#67e2b4", "border": "#28505d", "selected": "#1d4650"},
 }
-BG = "#0b1014"
-PANEL = "#141f25"
-PANEL2 = "#1c2b33"
-TEXT = "#edf5f7"
-MUTED = "#9aaeb5"
-ACCENT = "#9be564"
-ACCENT2 = "#41c7b9"
-BORDER = "#2c4148"
-SELECTED = "#243b3a"
+BG = ui_theme.BG
+PANEL = ui_theme.PANEL
+PANEL2 = ui_theme.PANEL2
+TEXT = ui_theme.TEXT
+MUTED = ui_theme.MUTED
+ACCENT = "#39ff6a"
+ACCENT2 = "#00e5cc"
+BORDER = ui_theme.BORDER
+SELECTED = "#123524"
 
 NAV_GROUPS = [
     ("DOMŮ", ["Přehled"]),
     ("VZDÁLENÉ OPERACE", ["Vzdálené operace", "Servisní poskytovatelé"]),
-    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Skrytá nastavení", "Dial Codes"]),
+    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Firemní správa", "Skrytá nastavení", "Dial Codes"]),
     ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "Boot animace", "Root Platform Manager", "TWRP & Recovery", "ADB Sideload", "Databáze zařízení"]),
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
@@ -175,7 +183,7 @@ NAV_GROUPS = [
 NAV_ITEMS = [item for _, items in NAV_GROUPS for item in items]
 NAV_ICONS = {
     "Přehled": "▦", "Device Intelligence": "◉", "Firmware Lab": "▥", "USB Lab": "⌁", "Service Token Center": "🔐", "Lock Service Center": "🔒", "Vzdálené operace": "⇄", "Servisní poskytovatelé": "↗", "Servisní centrum": "▣", "ROM": "⇩", "Flash ROM": "⚡", "Flash Engine": "◈", "APK Manager": "▣", "APK Komponenty": "⌗", "Debloater": "✂", "Android SDK & Emulátor": "▣",
-    "Správce souborů": "▤", "Logcat & Bugreport": "≋", "Správa zařízení": "⌘", "Skrytá nastavení": "⚙",
+    "Správce souborů": "▤", "Logcat & Bugreport": "≋", "Správa zařízení": "⌘", "Firemní správa": "▣", "Skrytá nastavení": "⚙",
     "Zrcadlení a ovládání": "▣", "Dial Codes": "⌗", "Payload Dumper": "⇩", "Oddíly IMG": "▧", "Boot Image / AVB": "◉",
     "Dynamické oddíly": "▱", "Firmware Manager": "▥", "Fastboot Diagnostika": "⌁",
     "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
@@ -442,13 +450,37 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.root.configure(bg=BG)
         self.settings_store = SettingsStore()
         self.saved_settings = self.settings_store.load()
-        self.theme_name = self.saved_settings.get("theme_name", "Lime")
-        if self.theme_name not in PALETTES:
-            self.theme_name = "Lime"
-        self.auto_theme_var = tk.BooleanVar(value=self.saved_settings.get("auto_theme", "0") == "1")
-        self.theme_choice = tk.StringVar(value=self.theme_name)
+        global FONT
+        FONT = register_bundled_fonts(self.root)
+        self.theme_name = "Matrix"
+        self.background_mode = self.saved_settings.get("background_mode", "animated")
+        if self.background_mode not in BACKGROUND_MODES:
+            self.background_mode = "animated"
+        self.background_choice = tk.StringVar(
+            value=BACKGROUND_LABELS[self.background_mode])
+        # Plynulý posun odstínů sekcí (výchozí zapnuto, pomalu).
+        self.auto_theme_var = tk.BooleanVar(
+            value=self.saved_settings.get("hue_shift", "1") == "1")
+        try:
+            self.hue_speed = float(self.saved_settings.get("hue_speed", "1.0"))
+        except (TypeError, ValueError):
+            self.hue_speed = 1.0
+        self.hue_speed = min(5.0, max(0.1, self.hue_speed))
+        self.hue_offset = 0.0
+        try:
+            self.font_scale = float(self.saved_settings.get("font_scale", "1.0"))
+        except (TypeError, ValueError):
+            self.font_scale = 1.0
+        self.font_scale = min(1.6, max(0.8, self.font_scale))
+        try:
+            self._base_tk_scaling = float(self.root.tk.call("tk", "scaling"))
+            self.root.tk.call("tk", "scaling",
+                              self._base_tk_scaling * self.font_scale)
+        except tk.TclError:
+            self._base_tk_scaling = 1.0
         self._theme_cycle_after = None
-        self._apply_palette_values(self.theme_name)
+        self.matrix_rain = None
+        self._logo_image = None
         # Bundled tools (tools/ next to the exe or in the repository) are
         # the default; explicit user settings always take precedence.
         self.bundletool_jar_path = bundled_tools.prefer(
@@ -539,6 +571,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.file_manager = ADBFileManager(self.service.adb)
         self.app_backup_manager = AppBackupManager(self.service.adb)
         self.apk_manager = APKManager(self.service.adb)
+        self.apk_install_center = APKInstallCenter(self.apk_manager)
         self.debloater_manager = AndroidDebloater(self.service.adb)
         self.firmware_library = FirmwareLibrary()
         self.device_data_backup = DeviceDataBackupManager(self.service.adb, self.file_manager)
@@ -640,7 +673,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.refresh_devices()
         if self.auto_theme_var.get():
-            self._schedule_theme_rotation()
+            self._schedule_hue_shift()
         self.root.after(250, self._poll_sideload_result)
         self.root.after(250, self._poll_background_task)
 
@@ -667,6 +700,11 @@ class AcidFlashApp(WorkflowPagesMixin):
         ACCENT, ACCENT2 = palette["accent"], palette["accent2"]
         BORDER, SELECTED = palette["border"], palette["selected"]
 
+    def _active_color(self) -> str:
+        group = next((g for g, items in NAV_GROUPS
+                      if getattr(self, "active_section", "") in items), "ANDROID")
+        return section_color(group, getattr(self, "hue_offset", 0.0))
+
     def _style(self) -> None:
         style = ttk.Style()
         try:
@@ -674,9 +712,9 @@ class AcidFlashApp(WorkflowPagesMixin):
         except tk.TclError:
             pass
         style.configure("Treeview", background=PANEL, foreground=TEXT, fieldbackground=PANEL,
-                        rowheight=31, borderwidth=0, font=("Segoe UI", 9))
+                        rowheight=36, borderwidth=0, font=(FONT, 11))
         style.configure("Treeview.Heading", background=PANEL2, foreground=ACCENT,
-                        relief="flat", font=("Segoe UI", 9, "bold"))
+                        relief="flat", font=(FONT, 11, "bold"))
         style.map("Treeview", background=[("selected", SELECTED)], foreground=[("selected", TEXT)])
         style.configure("TProgressbar", troughcolor=PANEL2, background=ACCENT, bordercolor=PANEL2)
         style.configure("TCombobox", fieldbackground=PANEL2, background=PANEL2, foreground=TEXT,
@@ -684,67 +722,100 @@ class AcidFlashApp(WorkflowPagesMixin):
         style.map("TCombobox", fieldbackground=[("readonly", PANEL2)], foreground=[("readonly", TEXT)])
         style.configure("TNotebook", background=BG, borderwidth=0)
         style.configure("TNotebook.Tab", background=PANEL2, foreground=MUTED, padding=(14, 8),
-                        font=("Segoe UI", 9, "bold"))
+                        font=(FONT, 11, "bold"))
         style.map("TNotebook.Tab", background=[("selected", SELECTED)], foreground=[("selected", ACCENT)])
 
     def _button(self, parent, text, command, primary=False):
-        return tk.Button(parent, text=text, command=command, bg=ACCENT if primary else PANEL2,
-                         fg=BG if primary else TEXT, activebackground=ACCENT2 if primary else SELECTED,
+        color = self._active_color()
+        return tk.Button(parent, text=text, command=command, bg=color if primary else PANEL2,
+                         fg="#04120a" if primary else TEXT,
+                         activebackground=shift_hue(color, 18) if primary else darken(color, 0.35),
                          activeforeground=BG if primary else TEXT, relief="flat", bd=0,
-                         padx=15, pady=9, font=("Segoe UI", 9, "bold"), cursor="hand2",
+                         padx=15, pady=9, font=(FONT, 11, "bold"), cursor="hand2",
                          highlightthickness=0)
 
     def _card(self, parent, title, subtitle=""):
-        frame = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
-        tk.Label(frame, text=title, bg=PANEL, fg=TEXT, font=("Segoe UI", 12, "bold")).pack(anchor="w", padx=16, pady=(14, 2))
+        color = self._active_color()
+        frame = tk.Frame(parent, bg=PANEL, highlightthickness=2,
+                         highlightbackground=color)
+        header = tk.Frame(frame, bg=darken(color, 0.32))
+        header.pack(fill="x")
+        tk.Label(header, text=title, bg=darken(color, 0.32), fg=TEXT,
+                 font=(FONT, 14, "bold")).pack(anchor="w", padx=16, pady=(10, 2))
         if subtitle:
-            tk.Label(frame, text=subtitle, bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(anchor="w", padx=16)
+            tk.Label(header, text=subtitle, bg=darken(color, 0.32), fg=MUTED,
+                     font=(FONT, 11), wraplength=860, justify="left").pack(
+                         anchor="w", padx=16, pady=(0, 10))
+        else:
+            header.pack_configure(pady=(0, 4))
         return frame
 
     def _layout(self) -> None:
         self.root.configure(bg=BG)
-        header = tk.Frame(self.root, bg=BG)
-        header.pack(fill="x", padx=20, pady=(14, 12))
+        # Matrix rain pozadí za celým oknem; panely nad ním jsou
+        # neprůhledné a barevně odlišené, déšť je vidět kolem nich.
+        self.matrix_rain = MatrixRain(self.root, mode=self.background_mode,
+                                      hue_offset=self.hue_offset)
+        self.matrix_rain.place(x=0, y=0, relwidth=1, relheight=1)
+        header = tk.Frame(self.root, bg=PANEL, highlightthickness=2,
+                          highlightbackground=self._active_color())
+        header.pack(fill="x", padx=18, pady=(16, 12))
 
-        brand = tk.Frame(header, bg=BG)
-        brand.pack(side="left", fill="y")
-        tk.Label(brand, text="ACID", bg=BG, fg=ACCENT, font=("Segoe UI", 24, "bold")).pack(side="left")
-        tk.Label(brand, text="FLASH", bg=BG, fg=TEXT, font=("Segoe UI", 24, "bold")).pack(side="left", padx=(5, 0))
-        tk.Label(brand, text=f"  SERVICE WORKSPACE  •  v{__version__}", bg=BG, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(10, 0), pady=(11, 0))
+        brand = tk.Frame(header, bg=PANEL)
+        brand.pack(side="left", fill="y", padx=(12, 0), pady=8)
+        try:
+            logo_path = assets_dir() / "acid-flash.png"
+            if logo_path.is_file():
+                self._logo_image = tk.PhotoImage(file=str(logo_path)).subsample(4, 4)
+                tk.Label(brand, image=self._logo_image, bg=PANEL).pack(side="left", padx=(0, 10))
+        except tk.TclError:
+            self._logo_image = None
+        # Glitch logo: RGB posun textu ACID FLASH
+        glitch = tk.Frame(brand, bg=PANEL)
+        glitch.pack(side="left")
+        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg="#ff2e88",
+                 font=(FONT, 26, "bold")).place(x=2, y=1)
+        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg="#00e5ff",
+                 font=(FONT, 26, "bold")).place(x=-2, y=-1)
+        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg=TEXT,
+                 font=(FONT, 26, "bold")).pack()
+        tk.Label(brand, text=f"  v{__version__}", bg=PANEL, fg=MUTED,
+                 font=(FONT, 11, "bold")).pack(side="left", padx=(8, 0), pady=(14, 0))
 
         device_box = tk.Frame(header, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
         device_box.pack(side="left", padx=(24, 10), fill="y")
-        tk.Label(device_box, text="ZAŘÍZENÍ", bg=PANEL, fg=MUTED, font=("Segoe UI", 7, "bold")).pack(side="left", padx=(10, 4), pady=8)
+        tk.Label(device_box, text="ZAŘÍZENÍ", bg=PANEL, fg=MUTED, font=(FONT, 9, "bold")).pack(side="left", padx=(10, 4), pady=8)
         self.header_device_combo = ttk.Combobox(device_box, textvariable=self.header_device_var,
                                                 state="readonly", width=27, values=["Žádné zařízení"])
         self.header_device_combo.pack(side="left", padx=(0, 10), pady=6)
         self.header_device_combo.bind("<<ComboboxSelected>>", self._on_header_device_selected)
 
-        controls = tk.Frame(header, bg=BG)
-        controls.pack(side="right", fill="y")
-        self.theme_combo = ttk.Combobox(controls, textvariable=self.theme_choice, state="readonly",
-                                        width=10, values=list(PALETTES))
-        self.theme_combo.pack(side="left", padx=(0, 6), pady=4)
-        self.theme_combo.bind("<<ComboboxSelected>>", self._on_theme_selected)
+        controls = tk.Frame(header, bg=PANEL)
+        controls.pack(side="right", fill="y", padx=(0, 12))
+        self.background_combo = ttk.Combobox(
+            controls, textvariable=self.background_choice, state="readonly",
+            width=24, values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
+        self.background_combo.pack(side="left", padx=(0, 6), pady=10)
+        self.background_combo.bind("<<ComboboxSelected>>", self._on_background_selected)
         self.auto_theme_check = tk.Checkbutton(
-            controls, text="AUTO", variable=self.auto_theme_var, command=self._toggle_auto_theme,
-            bg=BG, fg=MUTED, selectcolor=PANEL2, activebackground=BG, activeforeground=ACCENT,
-            font=("Segoe UI", 8, "bold"), relief="flat", bd=0,
+            controls, text="Měnit odstíny", variable=self.auto_theme_var,
+            command=self._toggle_auto_theme,
+            bg=PANEL, fg=MUTED, selectcolor=PANEL2, activebackground=PANEL,
+            activeforeground=ACCENT, font=(FONT, 10, "bold"), relief="flat", bd=0,
         )
         self.auto_theme_check.pack(side="left", padx=(0, 8))
-        self._button(controls, "↻ Obnovit", self.refresh_devices, True).pack(side="left", pady=3)
+        self._button(controls, "↻ Obnovit", self.refresh_devices, True).pack(side="left", pady=8)
 
         body = tk.Frame(self.root, bg=BG)
-        body.pack(fill="both", expand=True, padx=20, pady=(0, 12))
-        nav = tk.Frame(body, bg=PANEL, width=248, highlightthickness=1, highlightbackground=BORDER)
+        body.pack(fill="both", expand=True, padx=18, pady=(0, 12))
+        nav = tk.Frame(body, bg=PANEL, width=312, highlightthickness=2, highlightbackground=self._active_color())
         nav.pack(side="left", fill="y", padx=(0, 14))
         nav.pack_propagate(False)
         nav_top = tk.Frame(nav, bg=PANEL)
         nav_top.pack(fill="x", padx=12, pady=(14, 8))
-        tk.Label(nav_top, text="WORKSPACE", bg=PANEL, fg=ACCENT, font=("Segoe UI", 8, "bold")).pack(anchor="w")
+        tk.Label(nav_top, text="MODULY", bg=PANEL, fg=self._active_color(), font=(FONT, 11, "bold")).pack(anchor="w")
         search = tk.Entry(nav_top, textvariable=self.nav_filter_var, bg=PANEL2, fg=TEXT,
-                          insertbackground=TEXT, relief="flat", font=("Segoe UI", 9),
+                          insertbackground=TEXT, relief="flat", font=(FONT, 11),
                           highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT)
         search.pack(fill="x", pady=(8, 2), ipady=7)
         search.insert(0, "")
@@ -767,14 +838,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.nav_buttons: dict[str, tk.Button] = {}
         self._draw_nav_items()
         tk.Label(nav, text=f"ACID FLASH  •  {len(NAV_ITEMS)} MODULŮ", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 7, "bold")).pack(side="bottom", anchor="w", padx=14, pady=12)
+                 font=(FONT, 9, "bold")).pack(side="bottom", anchor="w", padx=14, pady=12)
 
         self.content = tk.Frame(body, bg=BG)
         self.content.pack(side="left", fill="both", expand=True)
         footer = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
-        footer.pack(fill="x", side="bottom")
+        footer.pack(fill="x", side="bottom", padx=18, pady=(0, 14))
         tk.Label(footer, textvariable=self.status, bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 8), anchor="w").pack(fill="x", padx=20, pady=8)
+                 font=(FONT, 10), anchor="w").pack(fill="x", padx=20, pady=8)
         self.select_section(self.active_section if self.active_section in NAV_ITEMS else "Přehled")
 
     def _draw_nav_items(self) -> None:
@@ -788,16 +859,20 @@ class AcidFlashApp(WorkflowPagesMixin):
             matches = [item for item in items if not query or query in item.casefold()]
             if not matches:
                 continue
-            tk.Label(self.nav_inner, text=group, bg=PANEL, fg=MUTED,
-                     font=("Segoe UI", 7, "bold")).pack(anchor="w", padx=10, pady=(12, 4))
+            color = section_color(group, self.hue_offset)
+            header = tk.Frame(self.nav_inner, bg=color)
+            header.pack(fill="x", padx=3, pady=(14, 4))
+            tk.Label(header, text=group, bg=color, fg="#04120a",
+                     font=(FONT, 11, "bold")).pack(anchor="w", padx=10, pady=5)
             for name in matches:
                 active = name == self.active_section
-                label = f"{NAV_ICONS.get(name, '•')}   {name}"
+                label = f"{NAV_ICONS.get(name, '•')}  {name}"
                 button = tk.Button(
                     self.nav_inner, text=label, anchor="w", relief="flat", bd=0,
-                    bg=SELECTED if active else PANEL, fg=ACCENT if active else TEXT,
-                    activebackground=SELECTED, activeforeground=ACCENT,
-                    padx=11, pady=8, font=("Segoe UI", 9, "bold" if active else "normal"),
+                    bg=color if active else PANEL,
+                    fg="#04120a" if active else TEXT,
+                    activebackground=darken(color, 0.45), activeforeground=TEXT,
+                    padx=11, pady=9, font=(FONT, 12, "bold" if active else "normal"),
                     cursor="hand2", command=lambda n=name: self.select_section(n),
                 )
                 button.pack(fill="x", padx=3, pady=1)
@@ -806,22 +881,30 @@ class AcidFlashApp(WorkflowPagesMixin):
         if hasattr(self, "nav_canvas") and self.nav_canvas.winfo_exists():
             self.nav_canvas.configure(scrollregion=self.nav_canvas.bbox("all"))
 
-    def _on_theme_selected(self, _event=None) -> None:
-        name = self.theme_choice.get().strip()
-        if name in PALETTES:
-            self._set_theme(name, persist=True, rebuild=True)
+    def _on_background_selected(self, _event=None) -> None:
+        label = self.background_choice.get()
+        mode = next((m for m, text in BACKGROUND_LABELS.items()
+                     if text == label), "animated")
+        self.background_mode = mode
+        self.settings_store.save({"background_mode": mode})
+        if self.matrix_rain is not None and self.matrix_rain.winfo_exists():
+            self.matrix_rain.set_mode(mode)
+        self.status.set(f"Pozadí: {label}.")
 
-    def _set_theme(self, name: str, persist: bool = True, rebuild: bool = True) -> None:
-        if name not in PALETTES:
-            return
-        self.theme_name = name
-        self.theme_choice.set(name)
-        self._apply_palette_values(name)
-        self._style()
-        if persist:
-            self.settings_store.save({"theme_name": name})
-        if rebuild:
-            self._rebuild_layout()
+    def _on_hue_speed(self, value) -> None:
+        self.hue_speed = min(5.0, max(0.1, float(value)))
+        self.settings_store.save({"hue_speed": str(self.hue_speed)})
+
+    def _apply_font_scale(self) -> None:
+        self.font_scale = min(1.6, max(0.8, float(self.font_scale_var.get())))
+        self.settings_store.save({"font_scale": str(self.font_scale)})
+        try:
+            self.root.tk.call("tk", "scaling",
+                              self._base_tk_scaling * self.font_scale)
+        except tk.TclError:
+            pass
+        self._rebuild_layout()
+        self.select_section("Nastavení")
 
     def _rebuild_layout(self) -> None:
         section = self.active_section
@@ -835,7 +918,7 @@ class AcidFlashApp(WorkflowPagesMixin):
 
     def _toggle_auto_theme(self) -> None:
         enabled = bool(self.auto_theme_var.get())
-        self.settings_store.save({"auto_theme": "1" if enabled else "0"})
+        self.settings_store.save({"hue_shift": "1" if enabled else "0"})
         if self._theme_cycle_after:
             try:
                 self.root.after_cancel(self._theme_cycle_after)
@@ -843,21 +926,25 @@ class AcidFlashApp(WorkflowPagesMixin):
                 pass
             self._theme_cycle_after = None
         if enabled:
-            self._schedule_theme_rotation()
-        self.status.set("Automatická změna barev zapnuta." if enabled else "Automatická změna barev vypnuta.")
+            self._schedule_hue_shift()
+        self.status.set("Plynulá změna odstínů zapnuta."
+                        if enabled else "Plynulá změna odstínů vypnuta.")
 
-    def _schedule_theme_rotation(self) -> None:
+    def _schedule_hue_shift(self) -> None:
         if self.auto_theme_var.get():
-            self._theme_cycle_after = self.root.after(22000, self._rotate_theme)
+            self._theme_cycle_after = self.root.after(400, self._shift_hues)
 
-    def _rotate_theme(self) -> None:
+    def _shift_hues(self) -> None:
+        """Posuň odstíny všech sekcí o kousek; každá si drží svou barvu."""
         self._theme_cycle_after = None
         if not self.auto_theme_var.get():
             return
-        names = list(PALETTES)
-        next_name = names[(names.index(self.theme_name) + 1) % len(names)]
-        self._set_theme(next_name, persist=True, rebuild=True)
-        self._schedule_theme_rotation()
+        self.hue_offset = (self.hue_offset + 0.6 * self.hue_speed) % 360
+        # Překresli jen navigaci a pozadí – obsah stránky se neruší.
+        self._draw_nav_items()
+        if self.matrix_rain is not None and self.matrix_rain.winfo_exists():
+            self.matrix_rain.set_hue_offset(self.hue_offset)
+        self._schedule_hue_shift()
 
     def _on_header_device_selected(self, _event=None) -> None:
         label = self.header_device_var.get()
@@ -893,16 +980,27 @@ class AcidFlashApp(WorkflowPagesMixin):
             child.destroy()
 
     def _section_heading(self, title: str, subtitle: str):
-        tk.Label(self.content, text=title, bg=BG, fg=TEXT, font=("Segoe UI", 21, "bold")).pack(anchor="w", pady=(2, 4))
-        tk.Label(self.content, text=subtitle, bg=BG, fg=MUTED, font=("Segoe UI", 10)).pack(anchor="w", pady=(0, 16))
+        group = next((g for g, items in NAV_GROUPS
+                      if self.active_section in items), "")
+        color = self._active_color()
+        bar = tk.Frame(self.content, bg=PANEL, highlightthickness=2,
+                       highlightbackground=color)
+        bar.pack(fill="x", pady=(0, 14))
+        tk.Label(bar, text=f"{group}  ›  {title}", bg=PANEL, fg=color,
+                 font=(FONT, 12, "bold")).pack(anchor="w", padx=16, pady=(10, 0))
+        tk.Label(bar, text=title, bg=PANEL, fg=TEXT,
+                 font=(FONT, 24, "bold")).pack(anchor="w", padx=16, pady=(0, 2))
+        tk.Label(bar, text=subtitle, bg=PANEL, fg=MUTED, font=(FONT, 12),
+                 wraplength=880, justify="left").pack(
+                     anchor="w", padx=16, pady=(0, 12))
 
     def _stat(self, parent, title, value, hint):
         frame = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground="#222b3b")
         frame.pack(side="left", fill="x", expand=True, padx=(0, 10))
-        tk.Label(frame, text=title, bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).pack(anchor="w", padx=14, pady=(12, 0))
-        val = tk.Label(frame, text=value, bg=PANEL, fg=ACCENT, font=("Segoe UI", 17, "bold"))
+        tk.Label(frame, text=title, bg=PANEL, fg=MUTED, font=(FONT, 10, "bold")).pack(anchor="w", padx=14, pady=(12, 0))
+        val = tk.Label(frame, text=value, bg=PANEL, fg=ACCENT, font=(FONT, 19, "bold"))
         val.pack(anchor="w", padx=14, pady=2)
-        tk.Label(frame, text=hint, bg=PANEL, fg=MUTED, font=("Segoe UI", 8)).pack(anchor="w", padx=14, pady=(0, 12))
+        tk.Label(frame, text=hint, bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(anchor="w", padx=14, pady=(0, 12))
         return val
 
     def _overview(self):
@@ -933,7 +1031,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.info_card = self._card(self.content, "Informace o zařízení", "Vyber zařízení v tabulce a stiskni Načíst informace.")
         self.info_card.pack(fill="x")
         self.info_text = tk.Text(self.info_card, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                 relief="flat", font=("Consolas", 9), wrap="word")
+                                 relief="flat", font=(FONT, 11), wrap="word")
         self.info_text.pack(fill="x", padx=14, pady=12)
         self.info_text.insert("1.0", "Zatím nebylo vybráno žádné zařízení.")
         self.info_text.configure(state="disabled")
@@ -1064,7 +1162,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(row, "Ověřit po restartu", self._bootanim_verify).pack(side="left")
         self.bootanim_device_text = tk.Text(device_card, height=5, bg=PANEL, fg=TEXT,
                                             insertbackground=TEXT, relief="flat",
-                                            font=("Consolas", 9), wrap="word")
+                                            font=(FONT, 11), wrap="word")
         self.bootanim_device_text.pack(fill="x", padx=14, pady=(6, 12))
         self._set_text(self.bootanim_device_text,
                        "Připoj telefon přes USB (ADB) a klikni na Rozpoznat. "
@@ -1075,18 +1173,44 @@ class AcidFlashApp(WorkflowPagesMixin):
         gallery.pack(fill="both", expand=True, pady=(0, 12))
         grow = tk.Frame(gallery, bg=PANEL)
         grow.pack(fill="both", expand=True, padx=14, pady=12)
+        # Skrytý seznam drží výběr pro zbytek logiky stránky; viditelná
+        # je galerie s animovanými náhledy všech animací.
         self.bootanim_list = tk.Listbox(grow, bg=PANEL2, fg=TEXT, relief="flat",
-                                        font=("Segoe UI", 10), height=10,
+                                        font=(FONT, 12), height=10, width=1,
                                         selectbackground=SELECTED, activestyle="none")
-        self.bootanim_list.pack(side="left", fill="both", expand=True)
         self.bootanim_list.bind("<<ListboxSelect>>", self._bootanim_on_select)
+        grid_box = tk.Frame(grow, bg=PANEL)
+        grid_box.pack(side="left", fill="both", expand=True)
+        grid_canvas = tk.Canvas(grid_box, bg=PANEL, highlightthickness=0, bd=0,
+                                height=330)
+        grid_scroll = ttk.Scrollbar(grid_box, orient="vertical",
+                                    command=grid_canvas.yview)
+        grid_canvas.configure(yscrollcommand=grid_scroll.set)
+        grid_scroll.pack(side="right", fill="y")
+        grid_canvas.pack(side="left", fill="both", expand=True)
+        self.bootanim_grid = tk.Frame(grid_canvas, bg=PANEL)
+        grid_window = grid_canvas.create_window((0, 0), window=self.bootanim_grid,
+                                                anchor="nw")
+        self.bootanim_grid.bind(
+            "<Configure>",
+            lambda _e: grid_canvas.configure(scrollregion=grid_canvas.bbox("all")))
+        grid_canvas.bind(
+            "<Configure>",
+            lambda e: grid_canvas.itemconfigure(grid_window, width=e.width))
+        grid_canvas.bind(
+            "<MouseWheel>",
+            lambda e: grid_canvas.yview_scroll(int(-1 * (e.delta / 120)), "units"))
+        self.bootanim_grid_canvas = grid_canvas
+        self.bootanim_cells = []
+        self.bootanim_grid_after = None
         preview_box = tk.Frame(grow, bg=PANEL)
         preview_box.pack(side="left", padx=(14, 0))
-        self.bootanim_preview_label = tk.Label(preview_box, bg="#000000", width=27, height=14,
-                                               text="Náhled", fg=MUTED)
+        self.bootanim_preview_label = tk.Label(preview_box, bg="#000000",
+                                               text="Náhled", fg=MUTED,
+                                               font=(FONT, 12))
         self.bootanim_preview_label.pack()
-        self.bootanim_info = tk.Label(preview_box, bg=PANEL, fg=MUTED, font=("Segoe UI", 9),
-                                      wraplength=260, justify="left")
+        self.bootanim_info = tk.Label(preview_box, bg=PANEL, fg=MUTED, font=(FONT, 11),
+                                      wraplength=280, justify="left")
         self.bootanim_info.pack(anchor="w", pady=(8, 0))
         self._bootanim_refresh_list()
 
@@ -1096,7 +1220,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         crow = tk.Frame(custom, bg=PANEL)
         crow.pack(fill="x", padx=14, pady=12)
         entry = tk.Entry(crow, textvariable=self.bootanim_custom_path, bg=PANEL2, fg=TEXT,
-                         insertbackground=TEXT, relief="flat", font=("Segoe UI", 10))
+                         insertbackground=TEXT, relief="flat", font=(FONT, 12))
         entry.pack(side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         self._button(crow, "Vybrat soubor", self._bootanim_pick_custom).pack(side="left")
         self._button(crow, "Analyzovat a navrhnout", self._bootanim_use_custom, True).pack(side="left", padx=8)
@@ -1173,9 +1297,85 @@ class AcidFlashApp(WorkflowPagesMixin):
         for entry in self.bootanim_entries:
             mark = "★ " if entry.readonly else "• "
             self.bootanim_list.insert("end", f"{mark}{entry.name}")
+        self._bootanim_build_grid()
         if self.bootanim_entries:
             self.bootanim_list.selection_set(0)
             self._bootanim_on_select()
+
+    def _bootanim_build_grid(self):
+        """Galerie: animovaný náhled každé animace, výběr kliknutím."""
+        if not hasattr(self, "bootanim_grid") or not self.bootanim_grid.winfo_exists():
+            return
+        for child in self.bootanim_grid.winfo_children():
+            child.destroy()
+        self.bootanim_cells = []
+        color = self._active_color()
+        columns = 4
+        for index, entry in enumerate(self.bootanim_entries):
+            cell = tk.Frame(self.bootanim_grid, bg=PANEL2, highlightthickness=2,
+                            highlightbackground=BORDER, cursor="hand2")
+            cell.grid(row=index // columns, column=index % columns,
+                      padx=6, pady=6, sticky="nsew")
+            image_label = tk.Label(cell, bg="#000000", text="…", fg=MUTED,
+                                   font=(FONT, 11), width=16, height=8)
+            image_label.pack(padx=6, pady=(6, 2))
+            name_label = tk.Label(cell, text=entry.name, bg=PANEL2, fg=TEXT,
+                                  font=(FONT, 10, "bold"), wraplength=150,
+                                  justify="center")
+            name_label.pack(padx=6, pady=(0, 6))
+            frames = []
+            if entry.preview_path and Path(entry.preview_path).is_file():
+                try:
+                    from PIL import Image, ImageTk
+                    with Image.open(entry.preview_path) as img:
+                        while len(frames) < 16:
+                            frame = img.convert("RGB")
+                            frame.thumbnail((132, 132))
+                            frames.append(ImageTk.PhotoImage(frame))
+                            try:
+                                img.seek(img.tell() + 1)
+                            except EOFError:
+                                break
+                except Exception:
+                    frames = []
+            if frames:
+                image_label.configure(image=frames[0], text="",
+                                      width=132, height=132)
+            else:
+                image_label.configure(text="Náhled chybí")
+            for widget in (cell, image_label, name_label):
+                widget.bind("<Button-1>",
+                            lambda _e, i=index: self._bootanim_grid_select(i))
+            self.bootanim_cells.append(
+                {"frame": cell, "label": image_label, "frames": frames,
+                 "index": index})
+        for col in range(columns):
+            self.bootanim_grid.columnconfigure(col, weight=1)
+        self._bootanim_highlight_cell()
+        self._bootanim_animate_grid(0)
+
+    def _bootanim_grid_select(self, index):
+        self.bootanim_list.selection_clear(0, "end")
+        self.bootanim_list.selection_set(index)
+        self._bootanim_on_select()
+
+    def _bootanim_highlight_cell(self):
+        selection = self.bootanim_list.curselection()
+        selected = selection[0] if selection else -1
+        color = self._active_color()
+        for cell in getattr(self, "bootanim_cells", []):
+            cell["frame"].configure(
+                highlightbackground=color if cell["index"] == selected else BORDER)
+
+    def _bootanim_animate_grid(self, tick):
+        if not hasattr(self, "bootanim_grid") or not self.bootanim_grid.winfo_exists():
+            return
+        for cell in self.bootanim_cells:
+            frames = cell["frames"]
+            if len(frames) > 1:
+                cell["label"].configure(image=frames[tick % len(frames)])
+        self.bootanim_grid_after = self.root.after(
+            110, lambda: self._bootanim_animate_grid(tick + 1))
 
     def _bootanim_selected_entry(self):
         selection = self.bootanim_list.curselection()
@@ -1191,6 +1391,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.bootanim_info.configure(
             text=f"{entry.name}\n{entry.description or ''}\n"
                  f"{'Defaultní animace' if entry.readonly else 'Tvoje knihovna'}")
+        self._bootanim_highlight_cell()
         self._bootanim_show_preview_gif(entry.preview_path)
 
     def _bootanim_show_preview_gif(self, preview_path):
@@ -1588,7 +1789,7 @@ class AcidFlashApp(WorkflowPagesMixin):
     def _retro_detail_text(self, parent, height=6, initial=""):
         text = tk.Text(parent, height=height, bg=PANEL, fg=TEXT,
                        insertbackground=TEXT, relief="flat",
-                       font=("Consolas", 9), wrap="word")
+                       font=(FONT, 11), wrap="word")
         text.pack(fill="x", padx=14, pady=(4, 6))
         if initial:
             self._set_text(text, initial)
@@ -1598,7 +1799,7 @@ class AcidFlashApp(WorkflowPagesMixin):
     def _retro_entry(parent, variable, width=None):
         entry = tk.Entry(parent, textvariable=variable, bg=PANEL2, fg=TEXT,
                          insertbackground=TEXT, relief="flat",
-                         font=("Segoe UI", 10), width=width or 0)
+                         font=(FONT, 12), width=width or 0)
         return entry
 
     def _retro_fill_tree(self, tree, records, field_specs):
@@ -1822,12 +2023,12 @@ class AcidFlashApp(WorkflowPagesMixin):
         frame.pack(fill="x", padx=14, pady=(0, 12))
         image_label = tk.Label(frame, bg=PANEL, fg=MUTED,
                                text="Grafika není přibalená",
-                               font=("Segoe UI", 9))
+                               font=(FONT, 11))
         image_label.pack(side="left", padx=(0, 14))
         side = tk.Frame(frame, bg=PANEL)
         side.pack(side="left", fill="both", expand=True)
         tk.Label(side, text=title, bg=PANEL, fg=TEXT,
-                 font=("Segoe UI", 11, "bold")).pack(anchor="w")
+                 font=(FONT, 13, "bold")).pack(anchor="w")
         viewer = {"mode": mode, "entries": [], "index": 0, "frames": [],
                   "descriptions": [], "frame_index": 0, "playing": False,
                   "after": None, "image_label": image_label}
@@ -1855,11 +2056,11 @@ class AcidFlashApp(WorkflowPagesMixin):
         combo.bind("<<ComboboxSelected>>",
                    lambda _e, k=key: self._retro_viewer_select(k))
         viewer["desc"] = tk.Label(side, bg=PANEL, fg=MUTED, wraplength=560,
-                                  justify="left", font=("Segoe UI", 9))
+                                  justify="left", font=(FONT, 11))
         viewer["desc"].pack(anchor="w", fill="x")
         viewer["warning"] = tk.Label(side, bg=PANEL, fg="#e85454",
                                      wraplength=560, justify="left",
-                                     font=("Segoe UI", 9, "bold"))
+                                     font=(FONT, 11, "bold"))
         viewer["warning"].pack(anchor="w", fill="x")
         buttons = tk.Frame(side, bg=PANEL)
         buttons.pack(anchor="w", pady=(6, 0))
@@ -2065,9 +2266,18 @@ class AcidFlashApp(WorkflowPagesMixin):
             row, textvariable=self.retro_model_platform, state="readonly", width=20,
             values=["Všechny platformy"])
         self.retro_model_platform_combo.pack(side="left", padx=(0, 8))
+        self.retro_model_year = tk.StringVar(value="Všechny roky")
+        self.retro_model_year_combo = ttk.Combobox(
+            row, textvariable=self.retro_model_year, state="readonly", width=14,
+            values=["Všechny roky"])
+        self.retro_model_year_combo.pack(side="left", padx=(0, 8))
         self._button(row, "Vyhledat", self._retro_search_models, True).pack(side="left")
         self._button(row, "Zobrazit vše", self._retro_show_all_models).pack(side="left", padx=8)
 
+        self.retro_model_count = tk.Label(
+            card, text="", bg=PANEL, fg=self._active_color(),
+            font=(FONT, 12, "bold"))
+        self.retro_model_count.pack(anchor="w", padx=14, pady=(4, 0))
         self.retro_models_tree = self._retro_tree(card, (
             ("brand", "ZNAČKA", 140), ("model", "MODEL", 240),
             ("platform", "PLATFORMA", 220), ("years", "ROKY", 110)), height=7)
@@ -2080,17 +2290,17 @@ class AcidFlashApp(WorkflowPagesMixin):
         image_column = tk.Frame(detail_row, bg=PANEL)
         image_column.pack(side="left", padx=(0, 14))
         self.retro_model_image_label = tk.Label(
-            image_column, bg=PANEL, fg=MUTED, font=("Segoe UI", 9),
+            image_column, bg=PANEL, fg=MUTED, font=(FONT, 11),
             text="Obrázek telefonu")
         self.retro_model_image_label.pack()
         self.retro_model_image_caption = tk.Label(
-            image_column, bg=PANEL, fg=MUTED, font=("Segoe UI", 8),
+            image_column, bg=PANEL, fg=MUTED, font=(FONT, 10),
             wraplength=150, justify="center")
         self.retro_model_image_caption.pack(pady=(4, 0))
         self.retro_model_detail = tk.Text(
             detail_row, height=11, bg=PANEL, fg=TEXT,
             insertbackground=TEXT, relief="flat",
-            font=("Consolas", 9), wrap="word")
+            font=(FONT, 11), wrap="word")
         self.retro_model_detail.pack(side="left", fill="both", expand=True)
         self._set_text(self.retro_model_detail,
                        "Vyber model pro zobrazení detailu, kabelu a odkazů. "
@@ -2131,12 +2341,19 @@ class AcidFlashApp(WorkflowPagesMixin):
         if platforms:
             self.retro_model_platform_combo.configure(
                 values=["Všechny platformy"] + platforms)
+        years = sorted({_retro_text_value(_retro_field(
+            r, "years", "year", "released", "release_years"))
+            for r in records} - {""})
+        if years and hasattr(self, "retro_model_year_combo"):
+            self.retro_model_year_combo.configure(values=["Všechny roky"] + years)
         self.retro_all_model_records = records
 
     def _retro_show_all_models(self):
         self.retro_model_query.set("")
         self.retro_model_brand.set("Všechny značky")
         self.retro_model_platform.set("Všechny platformy")
+        if hasattr(self, "retro_model_year"):
+            self.retro_model_year.set("Všechny roky")
         self._retro_search_models()
 
     def _retro_search_models(self):
@@ -2162,6 +2379,20 @@ class AcidFlashApp(WorkflowPagesMixin):
         if platform:
             records = [r for r in records if platform.casefold() in
                        _retro_text_value(_retro_field(r, "platform", "os", "system", "series")).casefold()]
+        year = getattr(self, "retro_model_year", None)
+        year = year.get() if year is not None else "Všechny roky"
+        if year and year != "Všechny roky":
+            records = [r for r in records if year in _retro_text_value(
+                _retro_field(r, "years", "year", "released", "release_years"))]
+        records = sorted(records, key=lambda r: (
+            _retro_text_value(_retro_field(r, "brand", "manufacturer", "make")).casefold(),
+            _retro_text_value(_retro_field(r, "model", "name", "title")).casefold()))
+        if hasattr(self, "retro_model_count") and self.retro_model_count.winfo_exists():
+            self.retro_model_count.configure(
+                text=f"Zobrazeno {len(records)} modelů"
+                     + (f" · značka: {brand}" if brand else "")
+                     + (f" · platforma: {platform}" if platform else "")
+                     + (f" · rok: {year}" if year != "Všechny roky" else ""))
         self._retro_fill_tree(self.retro_models_tree, records, (
             ("brand", "manufacturer", "make"),
             ("model", "name", "title"),
@@ -3042,7 +3273,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         row = tk.Frame(card, bg=PANEL)
         row.pack(fill="x", padx=14, pady=14)
         entry = tk.Entry(row, textvariable=self.rom_path, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                         relief="flat", font=("Segoe UI", 10))
+                         relief="flat", font=(FONT, 12))
         entry.pack(side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         self._button(row, "Vybrat soubor", self.pick_rom).pack(side="left")
         self._button(row, "Analyzovat", self.inspect_rom, True).pack(side="left", padx=(8, 0))
@@ -3062,7 +3293,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result = self._card(self.content, "Výsledek analýzy", "Nalezené payloady, obrazy oddílů a důležité instalační soubory.")
         result.pack(fill="both", expand=True)
         self.rom_result = tk.Text(result, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
-                                  font=("Consolas", 9), wrap="none")
+                                  font=(FONT, 11), wrap="none")
         self.rom_result.pack(fill="both", expand=True, padx=14, pady=12)
         self.rom_result.insert("1.0", "Vyber ROM soubor a spusť analýzu.")
         self.rom_result.configure(state="disabled")
@@ -3171,7 +3402,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         source_row = tk.Frame(source_card, bg=PANEL)
         source_row.pack(fill="x", padx=14, pady=14)
         tk.Entry(source_row, textvariable=self.payload_path, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 10)).pack(
+                 insertbackground=TEXT, relief="flat", font=(FONT, 12)).pack(
                      side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         self._button(source_row, "Vybrat payload / OTA ZIP", self.pick_payload).pack(side="left")
         self._button(source_row, "Analyzovat OTA", self.inspect_payload, True).pack(side="left", padx=(8, 0))
@@ -3179,9 +3410,9 @@ class AcidFlashApp(WorkflowPagesMixin):
         source_base_row = tk.Frame(source_card, bg=PANEL)
         source_base_row.pack(fill="x", padx=14, pady=(0, 14))
         tk.Label(source_base_row, text="PŮVODNÍ IMG (pro delta OTA)", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 10))
+                 font=(FONT, 10, "bold")).pack(side="left", padx=(0, 10))
         tk.Entry(source_base_row, textvariable=self.payload_source_dir, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(
                      side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._button(source_base_row, "Vybrat složku IMG", self.pick_payload_source_dir).pack(side="left")
 
@@ -3203,7 +3434,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result_card = self._card(self.content, "3. Diagnostika payloadu", "Podpis výrobce OTA se neověřuje. Po extrakci se kontroluje SHA-256 oddílu, pokud ji manifest obsahuje.")
         result_card.pack(fill="both", expand=True)
         self.payload_result = tk.Text(result_card, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                      relief="flat", font=("Consolas", 9), wrap="word", height=8)
+                                      relief="flat", font=(FONT, 11), wrap="word", height=8)
         self.payload_result.pack(fill="both", expand=True, padx=14, pady=12)
         self.payload_result.insert("1.0", "Vyber payload.bin a spusť analýzu.")
         self.payload_result.configure(state="disabled")
@@ -3335,7 +3566,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         row = tk.Frame(source_card, bg=PANEL)
         row.pack(fill="x", padx=14, pady=14)
         tk.Entry(row, textvariable=self.img_analysis_path, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 10)).pack(
+                 insertbackground=TEXT, relief="flat", font=(FONT, 12)).pack(
                      side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         self._button(row, "Vybrat IMG", self.pick_img_for_analysis).pack(side="left")
         self._button(row, "Analyzovat", self.inspect_img, True).pack(side="left", padx=(8, 0))
@@ -3343,7 +3574,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result_card = self._card(self.content, "Výsledek", "Podpora: Android boot image, AVB vbmeta, Android sparse, ext filesystem, EROFS, DTB a komprimované streamy.")
         result_card.pack(fill="both", expand=True)
         self.img_analysis_result = tk.Text(result_card, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                           relief="flat", font=("Consolas", 10), wrap="word")
+                                           relief="flat", font=(FONT, 12), wrap="word")
         self.img_analysis_result.pack(fill="both", expand=True, padx=14, pady=12)
         self.img_analysis_result.insert("1.0", "Vyber IMG nebo BIN soubor a spusť analýzu.")
         self.img_analysis_result.configure(state="disabled")
@@ -3431,7 +3662,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         search_row = tk.Frame(search_card, bg=PANEL)
         search_row.pack(fill="x", padx=14, pady=(14, 6))
         entry = tk.Entry(search_row, textvariable=self.db_search_var, bg=PANEL2, fg=TEXT,
-                         insertbackground=TEXT, relief="flat", font=("Segoe UI", 10))
+                         insertbackground=TEXT, relief="flat", font=(FONT, 12))
         entry.pack(side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         entry.bind("<Return>", lambda _event: self.search_device_database())
         self._button(search_row, "Vyhledat", self.search_device_database, True).pack(side="left")
@@ -3442,14 +3673,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(lookup_row, text="TAC / IMEI:", bg=PANEL, fg=TEXT).pack(side="left")
         self.db_tac_var = tk.StringVar()
         tac_entry = tk.Entry(lookup_row, textvariable=self.db_tac_var, bg=PANEL2, fg=TEXT,
-                             insertbackground=TEXT, relief="flat", font=("Segoe UI", 10), width=22)
+                             insertbackground=TEXT, relief="flat", font=(FONT, 12), width=22)
         tac_entry.pack(side="left", ipady=7, padx=(6, 8))
         tac_entry.bind("<Return>", lambda _event: self.lookup_device_tac())
         self._button(lookup_row, "Identifikovat TAC", self.lookup_device_tac).pack(side="left")
         tk.Label(lookup_row, text="USB VID:PID:", bg=PANEL, fg=TEXT).pack(side="left", padx=(18, 0))
         self.db_usb_var = tk.StringVar()
         usb_entry = tk.Entry(lookup_row, textvariable=self.db_usb_var, bg=PANEL2, fg=TEXT,
-                             insertbackground=TEXT, relief="flat", font=("Segoe UI", 10), width=14)
+                             insertbackground=TEXT, relief="flat", font=(FONT, 12), width=14)
         usb_entry.pack(side="left", ipady=7, padx=(6, 8))
         usb_entry.bind("<Return>", lambda _event: self.lookup_device_usb())
         self._button(lookup_row, "Identifikovat USB", self.lookup_device_usb).pack(side="left")
@@ -3471,7 +3702,7 @@ class AcidFlashApp(WorkflowPagesMixin):
                                  "Specifikace, modelová čísla, ROM informace a vlastní servisní poznámky.")
         detail_card.pack(fill="x")
         self.db_detail = tk.Text(detail_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                 relief="flat", font=("Consolas", 9), wrap="word")
+                                 relief="flat", font=(FONT, 11), wrap="word")
         self.db_detail.pack(fill="x", padx=14, pady=(12, 6))
         self.db_detail.insert("1.0", "Vyber záznam pro zobrazení detailu.")
         self.db_detail.configure(state="disabled")
@@ -3648,7 +3879,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         image_row = tk.Frame(image_card, bg=PANEL)
         image_row.pack(fill="x", padx=14, pady=14)
         tk.Entry(image_row, textvariable=self.flash_image_path, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 10)).pack(
+                 insertbackground=TEXT, relief="flat", font=(FONT, 12)).pack(
                      side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         self._button(image_row, "Vybrat obraz", self.pick_flash_image).pack(side="left")
 
@@ -3657,7 +3888,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         target_row = tk.Frame(target_card, bg=PANEL)
         target_row.pack(fill="x", padx=14, pady=(14, 8))
         tk.Label(target_row, text="ZAŘÍZENÍ", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 8))
+                 font=(FONT, 10, "bold")).pack(side="left", padx=(0, 8))
         self.flash_device_target = tk.StringVar()
         self.flash_device_combo = ttk.Combobox(target_row, textvariable=self.flash_device_target,
                                                state="readonly", width=37)
@@ -3667,7 +3898,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         partition_row = tk.Frame(target_card, bg=PANEL)
         partition_row.pack(fill="x", padx=14, pady=(4, 14))
         tk.Label(partition_row, text="ODDÍL", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 8))
+                 font=(FONT, 10, "bold")).pack(side="left", padx=(0, 8))
         self.flash_partition = tk.StringVar(value="boot")
         self.flash_partition_combo = ttk.Combobox(
             partition_row, textvariable=self.flash_partition, state="normal", width=22,
@@ -3675,7 +3906,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         )
         self.flash_partition_combo.pack(side="left", padx=(0, 16))
         tk.Label(partition_row, text="SLOT", bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 8, "bold")).pack(side="left", padx=(0, 8))
+                 font=(FONT, 10, "bold")).pack(side="left", padx=(0, 8))
         self.flash_slot = tk.StringVar(value="")
         self.flash_slot_combo = ttk.Combobox(
             partition_row, textvariable=self.flash_slot, state="readonly", width=8,
@@ -3714,7 +3945,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.flash_batch_execute_button.pack(side="left")
         self.flash_batch_result = tk.Text(
             batch_card, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
-            font=("Consolas", 8), wrap="word", height=9,
+            font=(FONT, 10), wrap="word", height=9,
         )
         self.flash_batch_result.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         self.flash_batch_result.insert(
@@ -3749,7 +3980,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         boot_image_row.pack(fill="x", padx=14, pady=(12, 6))
         self.fastboot_boot_image_var = tk.StringVar()
         tk.Entry(boot_image_row, textvariable=self.fastboot_boot_image_var, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._button(boot_image_row, "Vybrat boot image…", self.pick_fastboot_boot_image).pack(side="left", padx=(0, 8))
         self._button(boot_image_row, "BOOT (dočasně)", self.run_fastboot_boot_image, True).pack(side="left")
         partition_action_row = tk.Frame(custom_ops, bg=PANEL)
@@ -3767,7 +3998,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result_card = self._card(self.content, "6. Výsledek předletové kontroly", "Při chybějících nebo nejednoznačných údajích se plán nevytvoří.")
         result_card.pack(fill="both", expand=True)
         self.flash_result = tk.Text(result_card, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                    relief="flat", font=("Consolas", 9), wrap="word", height=14)
+                                    relief="flat", font=(FONT, 11), wrap="word", height=14)
         self.flash_result.pack(fill="both", expand=True, padx=14, pady=12)
         self.flash_result.insert("1.0", "Vyber IMG, připoj telefon ve Fastboot a zvol cílový oddíl.\n\n"
                                  "Bez potvrzené informace o odemčeném bootloaderu, režimu a velikosti oddílu se příkaz nevygeneruje.")
@@ -3781,7 +4012,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.flash_execute_button.configure(state="disabled")
         self.flash_execute_button.pack(side="left", padx=(10, 0))
         tk.Label(bottom, text="Před zápisem se znovu ověří serial, režim, bootloader, velikost oddílu a SHA-256.",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 8)).pack(side="left", padx=12)
+                 bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(side="left", padx=12)
         self._refresh_flash_targets()
 
     def _render_flash_batch_queue(self):
@@ -4274,7 +4505,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         package_row = tk.Frame(package_card, bg=PANEL)
         package_row.pack(fill="x", padx=14, pady=14)
         tk.Entry(package_row, textvariable=self.sideload_package, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 10)).pack(
+                 insertbackground=TEXT, relief="flat", font=(FONT, 12)).pack(
                      side="left", fill="x", expand=True, ipady=9, padx=(0, 8))
         self._button(package_row, "Vybrat ZIP", self.pick_sideload_package).pack(side="left")
 
@@ -4300,7 +4531,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result_card = self._card(self.content, "Kontrola balíčku / výsledek", "Po dokončení přenosu ověř konečný výsledek instalace také na obrazovce Recovery.")
         result_card.pack(fill="both", expand=True)
         self.sideload_output = tk.Text(result_card, height=13, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                       relief="flat", font=("Consolas", 9), wrap="word")
+                                       relief="flat", font=(FONT, 11), wrap="word")
         self.sideload_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.sideload_output.insert("1.0", "1) Vyber OTA/update ZIP.\n2) Přepni telefon do Recovery → Apply update from ADB.\n3) Obnov seznam a zkontroluj balíček před spuštěním.\n\nUpozornění: nesprávný nebo nekompatibilní ZIP může způsobit selhání aktualizace nebo nefunkční systém.")
         self.sideload_output.configure(state="disabled")
@@ -4456,14 +4687,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Checkbutton(row, text="Preferovat EU/Global", variable=self.rom_eu_var, bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL, activeforeground=TEXT).pack(side="left", padx=(0, 10))
         self._button(row, "Hledat ROM", self.search_roms, True).pack(side="left")
         self.rom_builds = []
-        self.rom_list = tk.Listbox(card, height=10, bg=PANEL2, fg=TEXT, relief="flat", font=("Consolas", 8), selectbackground=SELECTED)
+        self.rom_list = tk.Listbox(card, height=10, bg=PANEL2, fg=TEXT, relief="flat", font=(FONT, 10), selectbackground=SELECTED)
         self.rom_list.pack(fill="x", padx=14, pady=6)
         brow = tk.Frame(card, bg=PANEL); brow.pack(fill="x", padx=14, pady=(0, 6))
         self._button(brow, "Stáhnout vybranou ROM…", self.download_selected_rom, True).pack(side="left", padx=(0, 8))
         self._button(brow, "Otevřít přímý odkaz", self.open_selected_rom_link).pack(side="left", padx=(0, 8))
         self._button(brow, "Klasifikovat lokální balíček…", self.classify_local_rom).pack(side="left", padx=(0, 8))
         self._button(brow, "Plán flashnutí (dry-run)", self.show_rom_flash_plan).pack(side="left")
-        self.rom_output = tk.Text(card, height=6, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 8), wrap="word")
+        self.rom_output = tk.Text(card, height=6, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 10), wrap="word")
         self.rom_output.pack(fill="x", padx=14, pady=(0, 14))
         self.rom_output.insert("1.0", "Zadej codename a klikni Hledat ROM. Stažení i flash vždy vyžadují potvrzení; před destruktivním flashem je povinná záloha vč. boot oddílů.")
         self.rom_output.configure(state="disabled")
@@ -4485,7 +4716,7 @@ class AcidFlashApp(WorkflowPagesMixin):
                            "Samsung Smart Switch, Sony Xperia Companion, Motorola Software Fix, Huawei HiSuite a oficiální cesta OnePlus/OPPO/realme. "
                            "Proprietární nástroje se nepřibalují – stáhnou se z oficiálního zdroje po potvrzení, nebo se otevře oficiální odkaz. Odin a MSM Download Tool nejsou veřejně distribuované; aplikace má vlastní FUS/Odin protokol a u OnePlus vysvětlí oficiální OTA cestu.")
         tools.pack(fill="x", pady=(0, 12))
-        self.oem_tools_list = tk.Listbox(tools, height=7, bg=PANEL2, fg=TEXT, relief="flat", font=("Consolas", 8), selectbackground=SELECTED)
+        self.oem_tools_list = tk.Listbox(tools, height=7, bg=PANEL2, fg=TEXT, relief="flat", font=(FONT, 10), selectbackground=SELECTED)
         self.oem_tools_list.pack(fill="x", padx=14, pady=(12, 6))
         self._oem_tools = []
         try:
@@ -4664,7 +4895,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         row.pack(fill="x", padx=14, pady=(12, 8))
         self.driver_include_files_var = tk.BooleanVar(value=False)
         admin_text = "SPUŠTĚNO JAKO SPRÁVCE" if self.driver_manager.is_admin() else "BĚŽNÝ REŽIM – pro instalaci/odebrání spusť jako správce"
-        tk.Label(row, text=admin_text, bg=PANEL, fg=ACCENT if self.driver_manager.is_admin() else "#ffb36b", font=("Segoe UI", 8, "bold")).pack(side="right", padx=(8, 0))
+        tk.Label(row, text=admin_text, bg=PANEL, fg=ACCENT if self.driver_manager.is_admin() else "#ffb36b", font=(FONT, 10, "bold")).pack(side="right", padx=(8, 0))
         self._button(row, "Načíst ovladače", self.enumerate_windows_drivers, True).pack(side="left", padx=(0, 10))
         tk.Checkbutton(row, text="Zobrazit i soubory balíčků (novější Windows)", variable=self.driver_include_files_var,
                        bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL, activeforeground=TEXT).pack(side="left")
@@ -4673,7 +4904,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         install_row.pack(fill="x", padx=14, pady=6)
         self.driver_inf_var = tk.StringVar()
         tk.Entry(install_row, textvariable=self.driver_inf_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                 relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+                 relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
         self._button(install_row, "Vybrat INF…", self.pick_driver_inf).pack(side="left", padx=(0, 8))
         self.driver_install_matching_var = tk.BooleanVar(value=True)
         tk.Checkbutton(install_row, text="Instalovat na odpovídající zařízení", variable=self.driver_install_matching_var,
@@ -4707,7 +4938,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(export_row, "Exportovat…", self.export_selected_driver).pack(side="left")
 
         self.driver_admin_output = tk.Text(admin, height=7, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                                           relief="flat", font=("Consolas", 8), wrap="word")
+                                           relief="flat", font=(FONT, 10), wrap="word")
         self.driver_admin_output.pack(fill="x", padx=14, pady=(0, 14))
         self.driver_admin_output.insert("1.0", "PnPUtil je součástí Windows. Načti seznam nebo vyber INF balíček. Operace přidání/odebrání mohou vyžadovat administrátorská práva.")
         self.driver_admin_output.configure(state="disabled")
@@ -4726,7 +4957,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(wizard_row, "Aktualizovat katalog", self.update_driver_catalog).pack(side="left", padx=(0, 8))
         self._button(wizard_row, "Zadig (expertní)", self.launch_zadig_expert).pack(side="left")
         self.driver_wizard_output = tk.Text(wizard, height=5, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                                            relief="flat", font=("Consolas", 8), wrap="word")
+                                            relief="flat", font=(FONT, 10), wrap="word")
         self.driver_wizard_output.pack(fill="x", padx=14, pady=(0, 14))
         self.driver_wizard_output.insert("1.0", "Vyber zařízení v seznamu níže; doporučení se zobrazí tady i ve sloupci Doporučení.")
         self.driver_wizard_output.configure(state="disabled")
@@ -4736,7 +4967,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         top = tk.Frame(summary, bg=PANEL)
         top.pack(fill="x", padx=14, pady=14)
         self.usb_summary = tk.Label(top, text="Stiskni Obnovit diagnostiku.", bg=PANEL, fg=TEXT,
-                                    font=("Segoe UI", 10), anchor="w", justify="left")
+                                    font=(FONT, 12), anchor="w", justify="left")
         self.usb_summary.pack(side="left", fill="x", expand=True)
         self._button(top, "Obnovit USB diagnostiku", self.refresh_usb_diagnostics, True).pack(side="right")
         columns = ("name", "mode", "status", "driver", "recommendation", "instance")
@@ -4755,7 +4986,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(device_actions, "Povolit vybrané", lambda: self.run_selected_usb_action("enable")).pack(side="left", padx=(0, 8))
         self._button(device_actions, "Zakázat vybrané", lambda: self.run_selected_usb_action("disable")).pack(side="left")
         self.usb_report = tk.Text(summary, height=4, bg=PANEL, fg=MUTED, insertbackground=TEXT,
-                                  relief="flat", font=("Consolas", 8), wrap="word")
+                                  relief="flat", font=(FONT, 10), wrap="word")
         self.usb_report.pack(fill="x", padx=14, pady=(0, 12))
         self.usb_visible_devices = []
         self.usb_tree.bind('<<TreeviewSelect>>', lambda _event: self.show_driver_recommendation())
@@ -5179,12 +5410,12 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.logcat_stop_button.configure(state="disabled")
         self.logcat_stop_button.pack(side="left")
         self.logcat_stream_status = tk.Label(stream_actions, text="Živé sledování je vypnuté.", bg=PANEL, fg=MUTED,
-                                             font=("Segoe UI", 8))
+                                             font=(FONT, 10))
         self.logcat_stream_status.pack(side="left", padx=12)
 
         output = self._card(self.content, "Výstup", "Logy a bugreport mohou obsahovat osobní údaje, názvy účtů, notifikace nebo identifikátory. Před sdílením je zkontroluj.")
         output.pack(fill="both", expand=True)
-        self.android_diag_output = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="none")
+        self.android_diag_output = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="none")
         self.android_diag_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.android_diag_output.insert("1.0", "Vyber ADB zařízení a načti Logcat, oprávnění aplikace nebo bugreport.")
         self.android_diag_output.configure(state="disabled")
@@ -5273,7 +5504,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         window.geometry("920x640")
         window.minsize(680, 420)
         window.configure(bg=BG)
-        tk.Label(window, text=heading, bg=BG, fg=TEXT, font=("Segoe UI", 13, "bold")).pack(
+        tk.Label(window, text=heading, bg=BG, fg=TEXT, font=(FONT, 15, "bold")).pack(
             anchor="w", padx=16, pady=(14, 8)
         )
         body = tk.Frame(window, bg=PANEL)
@@ -5281,7 +5512,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         scrollbar = ttk.Scrollbar(body, orient="vertical")
         output = tk.Text(
             body, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
-            font=("Consolas", 9), wrap="word", yscrollcommand=scrollbar.set,
+            font=(FONT, 11), wrap="word", yscrollcommand=scrollbar.set,
         )
         scrollbar.configure(command=output.yview)
         scrollbar.pack(side="right", fill="y")
@@ -5631,7 +5862,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         wireless_out = self._card(wireless_tab, "Výsledek", "Nejprve spáruj zařízení, potom použij připojovací port z obrazovky Bezdrátové ladění.")
         wireless_out.pack(fill="both", expand=True)
         self.wireless_output = tk.Text(wireless_out, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                       relief="flat", font=("Consolas", 9), wrap="word")
+                                       relief="flat", font=(FONT, 11), wrap="word")
         self.wireless_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.wireless_output, "Wireless ADB zatím nebylo spuštěno.")
         self._build_adb_connection_tab(connection_tab)
@@ -5662,7 +5893,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         process_out = self._card(process_tab, "Výstup", "Seznam procesů může obsahovat systémové názvy a UID; výstup ukládej nebo sdílej uvážlivě.")
         process_out.pack(fill="both", expand=True)
         self.process_output = tk.Text(process_out, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                      relief="flat", font=("Consolas", 9), wrap="none")
+                                      relief="flat", font=(FONT, 11), wrap="none")
         self.process_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.process_output, "Vyber zařízení a spusť čtení procesů nebo inventáře balíčků.")
         self._button(process_out, "Export inventáře CSV", self._export_package_inventory).pack(anchor="e", padx=14, pady=(0, 12))
@@ -5683,7 +5914,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         health_out = self._card(health_tab, "Výstup monitoru", "Výstup může obsahovat IP adresy, síťové názvy a stavové údaje zařízení.")
         health_out.pack(fill="both", expand=True)
         self.health_output = tk.Text(health_out, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                     relief="flat", font=("Consolas", 9), wrap="none")
+                                     relief="flat", font=(FONT, 11), wrap="none")
         self.health_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.health_output, "Vyber zařízení a načti diagnostiku hardware a sítě.")
 
@@ -5706,7 +5937,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         network_out = self._card(network_tab, "Výsledky síťové diagnostiky", "ICMP může být blokované sítí nebo výrobcem. Neúspěšný ping není sám o sobě důkazem, že internet nefunguje.")
         network_out.pack(fill="both", expand=True)
         self.network_output = tk.Text(network_out, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                      relief="flat", font=("Consolas", 9), wrap="none")
+                                      relief="flat", font=(FONT, 11), wrap="none")
         self.network_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.network_output, "Vyber zařízení a spusť síťovou diagnostiku.")
 
@@ -5724,7 +5955,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         storage_out = self._card(storage_tab, "Výsledky inspekce", "Výpis mountů a názvů oddílů může odhalit strukturu zařízení. Systémové oblasti jsou pouze čtené.")
         storage_out.pack(fill="both", expand=True)
         self.storage_output = tk.Text(storage_out, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                      relief="flat", font=("Consolas", 9), wrap="none")
+                                      relief="flat", font=(FONT, 11), wrap="none")
         self.storage_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.storage_output, "Vyber zařízení a spusť inspekci úložiště.")
 
@@ -5748,7 +5979,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         control_out = self._card(control_tab, "Stav příkazu", "Odeslání příkazu nepotvrzuje, že zařízení úspěšně nabootovalo do cílového režimu.")
         control_out.pack(fill="both", expand=True)
         self.control_output = tk.Text(control_out, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                      relief="flat", font=("Consolas", 9), wrap="word")
+                                      relief="flat", font=(FONT, 11), wrap="word")
         self.control_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.control_output, "Vyber zařízení. Restart se provede až po potvrzení.")
         self._build_privilege_tab(privilege_tab)
@@ -5758,8 +5989,8 @@ class AcidFlashApp(WorkflowPagesMixin):
 
     @staticmethod
     def _section_heading_in(parent, title: str, subtitle: str):
-        tk.Label(parent, text=title, bg=BG, fg=TEXT, font=("Segoe UI", 17, "bold")).pack(anchor="w", pady=(2, 4))
-        tk.Label(parent, text=subtitle, bg=BG, fg=MUTED, font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", pady=(0, 12))
+        tk.Label(parent, text=title, bg=BG, fg=TEXT, font=(FONT, 19, "bold")).pack(anchor="w", pady=(2, 4))
+        tk.Label(parent, text=subtitle, bg=BG, fg=MUTED, font=(FONT, 11), wraplength=950, justify="left").pack(anchor="w", pady=(0, 12))
 
 
     def _build_adb_connection_tab(self, parent):
@@ -5886,7 +6117,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         output_card.pack(fill="both", expand=True)
         self.adb_connection_output = tk.Text(
             output_card, height=7, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.adb_connection_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.adb_connection_output, "Vyber autorizované ADB zařízení pro správu TCP mapování.")
@@ -5929,7 +6160,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         perfetto_help.pack(anchor="w", padx=14, pady=(0, 8))
         self.perfetto_output = tk.Text(
             perfetto_card, height=4, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.perfetto_output.pack(fill="x", padx=14, pady=(0, 12))
         self._set_text(self.perfetto_output, "Výsledky Perfetto záznamu se zobrazí zde.")
@@ -5957,13 +6188,13 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(trend_row, "Exportovat trend CSV", self._battery_trend_export).pack(side="left", padx=4)
         self.battery_stats_output = tk.Text(
             battery_card, height=10, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.battery_stats_output.pack(fill="both", expand=True, padx=14, pady=(0, 8))
         self._set_text(self.battery_stats_output, "Vyber autorizované ADB zařízení v hlavní kartě Správa zařízení. Režim charged vyžaduje název balíčku Android.")
         self.battery_trend_output = tk.Text(
             battery_card, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.battery_trend_output.pack(fill="x", padx=14, pady=(0, 8))
         self._set_text(self.battery_trend_output, "Trend vyžaduje alespoň dva uložené JSON snímky stejného zařízení.")
@@ -6335,7 +6566,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         for level in (0, 25, 50, 75, 100):
             y = bottom - (level / 100) * (bottom - top)
             canvas.create_line(left, y, right, y, fill="#344054", dash=(2, 3))
-            canvas.create_text(left - 8, y, text=str(level), fill=MUTED, anchor="e", font=("Segoe UI", 8))
+            canvas.create_text(left - 8, y, text=str(level), fill=MUTED, anchor="e", font=(FONT, 10))
         points = trend.samples
         if len(points) == 1:
             x_values = [left]
@@ -6348,8 +6579,8 @@ class AcidFlashApp(WorkflowPagesMixin):
             canvas.create_oval(x - 3, y - 3, x + 3, y + 3, fill=ACCENT, outline="")
         if len(coords) >= 4:
             canvas.create_line(*coords, fill=ACCENT, width=2, smooth=False)
-        canvas.create_text(left, height - 8, text=points[0].captured_at.strftime("%m-%d %H:%M"), fill=MUTED, anchor="w", font=("Segoe UI", 8))
-        canvas.create_text(right, height - 8, text=points[-1].captured_at.strftime("%m-%d %H:%M"), fill=MUTED, anchor="e", font=("Segoe UI", 8))
+        canvas.create_text(left, height - 8, text=points[0].captured_at.strftime("%m-%d %H:%M"), fill=MUTED, anchor="w", font=(FONT, 10))
+        canvas.create_text(right, height - 8, text=points[-1].captured_at.strftime("%m-%d %H:%M"), fill=MUTED, anchor="e", font=(FONT, 10))
 
     def _battery_trend_export(self):
         trend = self.battery_trend_last_result
@@ -6536,14 +6767,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         status_card = self._card(parent, "Stav oprávnění", "Rozdíl mezi shell UID, existujícím su a podporou adbd root. Výsledek závisí na ROM, bootloaderu a výrobci.")
         status_card.pack(fill="x", pady=(0, 10))
         self.access_status_output = tk.Text(status_card, height=5, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                            relief="flat", font=("Consolas", 9), wrap="word")
+                                            relief="flat", font=(FONT, 11), wrap="word")
         self.access_status_output.pack(fill="x", padx=14, pady=12)
         self._set_text(self.access_status_output, "Vyber zařízení a klikni na Zjistit práva.")
 
         shell_card = self._card(parent, "ADB shell / Root shell", "Zadej příkaz pro Android shell. Root režim volá `su -c`; pokud su není dostupné, Android vrátí chybu. Příkazy mohou měnit nebo mazat systémová i uživatelská data.")
         shell_card.pack(fill="both", expand=True)
         self.device_shell_command = tk.Text(shell_card, height=4, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                                            relief="flat", font=("Consolas", 10), wrap="word")
+                                            relief="flat", font=(FONT, 12), wrap="word")
         self.device_shell_command.pack(fill="x", padx=14, pady=(12, 8))
         self.device_shell_command.insert("1.0", "id")
         command_row = tk.Frame(shell_card, bg=PANEL)
@@ -6552,7 +6783,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         ttk.Checkbutton(command_row, text="Spustit jako root (su -c)", variable=self.device_shell_root).pack(side="left")
         self._button(command_row, "Spustit příkaz", self._execute_device_shell, True).pack(side="right")
         self.device_shell_output = tk.Text(shell_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                           relief="flat", font=("Consolas", 9), wrap="word")
+                                           relief="flat", font=(FONT, 11), wrap="word")
         self.device_shell_output.pack(fill="both", expand=True, padx=14, pady=(0, 12))
         self._set_text(self.device_shell_output, "Výstup příkazu se zobrazí zde.")
 
@@ -6619,7 +6850,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.permission_profile_restore_button.pack(side="left", padx=8)
         self.permission_profile_status = tk.Label(
             profile_card, text="Není načten žádný profil oprávnění.", bg=PANEL, fg=MUTED,
-            font=("Segoe UI", 9), anchor="w", justify="left", wraplength=950,
+            font=(FONT, 11), anchor="w", justify="left", wraplength=950,
         )
         self.permission_profile_status.pack(fill="x", padx=14, pady=(0, 12))
 
@@ -6675,7 +6906,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(info_row, "Kapacita / aktivní user", self._load_android_user_capacity).pack(side="right")
 
         self.permissions_output = tk.Text(parent, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                          relief="flat", font=("Consolas", 9), wrap="word")
+                                          relief="flat", font=(FONT, 11), wrap="word")
         self.permissions_output.pack(fill="both", expand=True)
         self._set_text(self.permissions_output, "Výsledky grant/revoke, AppOps a správy balíčků se zobrazí zde.")
 
@@ -7178,7 +7409,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         audit_output_card.pack(fill="both", expand=True)
         self.service_audit_output = tk.Text(
             audit_output_card, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word"
+            relief="flat", font=(FONT, 11), wrap="word"
         )
         self.service_audit_output.pack(fill="both", expand=True, padx=14, pady=12)
         self._set_text(self.service_audit_output, "Vyber zařízení a spusť jednu z read-only kontrol.")
@@ -7564,7 +7795,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Entry(chain_row, textvariable=self.avb_chain_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
                  relief="flat").pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         tk.Label(avb_card, text="Formát záznamu: název:rollback_index:cesta_ke_klíči; více záznamů odděl středníkem.",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 8)).pack(anchor="w", padx=14, pady=(0, 4))
+                 bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(anchor="w", padx=14, pady=(0, 4))
         avb_actions = tk.Frame(avb_card, bg=PANEL)
         avb_actions.pack(fill="x", padx=14, pady=(4, 12))
         self._button(avb_actions, "Načíst AVB metadata", self._inspect_avb_image, True).pack(side="left")
@@ -7574,7 +7805,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         output = self._card(self.content, "Výstup a protokol", "Výstup AOSP nástrojů se ukládá beze změny zdrojového obrazu.")
         output.pack(fill="both", expand=True)
         self.boot_output_text = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                        relief="flat", font=("Consolas", 9), wrap="word")
+                                        relief="flat", font=(FONT, 11), wrap="word")
         self.boot_output_text.pack(fill="both", expand=True, padx=14, pady=12)
         self.boot_output_text.insert("1.0", "Nastav AOSP nástroje a vyber boot.img, vendor_boot.img nebo vbmeta.img.")
         self.boot_output_text.configure(state="disabled")
@@ -7848,7 +8079,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             tk.Checkbutton(flags, text=label, variable=variable, bg=PANEL, fg=TEXT,
                            activebackground=PANEL, selectcolor=PANEL2).pack(side="left", padx=(0, 14))
         table_label = tk.Label(builder_card, text="Logické oddíly", bg=PANEL, fg=TEXT,
-                               font=("Segoe UI", 9, "bold"))
+                               font=(FONT, 11, "bold"))
         table_label.pack(anchor="w", padx=14, pady=(8, 2))
         headers = tk.Frame(builder_card, bg=PANEL)
         headers.pack(fill="x", padx=14, pady=(0, 2))
@@ -7945,7 +8176,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         output = self._card(self.content, "Výstup", "Metadata, výpis oddílů a průběh extrakce.")
         output.pack(fill="both", expand=True)
         self.dynamic_output_text = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                            relief="flat", font=("Consolas", 9), wrap="word")
+                                            relief="flat", font=(FONT, 11), wrap="word")
         self.dynamic_output_text.pack(fill="both", expand=True, padx=14, pady=12)
         self.dynamic_output_text.insert("1.0", "Vyber super.img a načti jeho metadata, nebo zvol připojené ADB zařízení.")
         self.dynamic_output_text.configure(state="disabled")
@@ -8381,7 +8612,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         output = self._card(self.content, "Bootloader report", "Souhrnný report používá běžné proměnné. Vlastní getvar / all umožňuje načíst také vendor-specific údaje; příkaz je pouze pro čtení.")
         output.pack(fill="both", expand=True)
         self.fastboot_diag_output = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                            relief="flat", font=("Consolas", 9), wrap="word")
+                                            relief="flat", font=(FONT, 11), wrap="word")
         self.fastboot_diag_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.fastboot_diag_output.insert("1.0", "Vyber připojené Fastboot zařízení a spusť read-only kontrolu.")
         self.fastboot_diag_output.configure(state="disabled")
@@ -8488,7 +8719,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         output = self._card(self.content, "Výstup diagnostiky", "Výstup můžeš uložit jako textový protokol.")
         output.pack(fill="both", expand=True)
         self.tool_output = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
-                                   font=("Consolas", 9), wrap="none")
+                                   font=(FONT, 11), wrap="none")
         self.tool_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.tool_output.insert("1.0", "Vyber zařízení a spusť některou z kontrol.")
         self.tool_output.configure(state="disabled")
@@ -8509,7 +8740,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         row.pack(fill="x", padx=14, pady=14)
         self.artifact_path_var = tk.StringVar()
         tk.Entry(row, textvariable=self.artifact_path_var, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
         self._button(row, "Procházet…", self._artifact_choose_file).pack(side="left", padx=(0, 8))
         self._button(row, "Analyzovat", self._artifact_start_inspection, True).pack(side="left")
 
@@ -8519,7 +8750,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         )
         output.pack(fill="both", expand=True)
         self.artifact_output = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                       relief="flat", font=("Consolas", 9), wrap="word")
+                                       relief="flat", font=(FONT, 11), wrap="word")
         self.artifact_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.artifact_output.insert("1.0", "Vyber APK, ZIP, EXE, RAR, 7z nebo instalační skript a spusť statickou kontrolu.\n\nSoubor nebude spuštěn ani nainstalován.")
         self.artifact_output.configure(state="disabled")
@@ -8585,7 +8816,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         )
         warning.pack(fill="x", pady=(0, 10))
         tk.Label(warning, text="Tyto akce nelze vrátit zpět. ACID FLASH vyžaduje přesnou potvrzovací frázi a znovu ověří cílové zařízení těsně před provedením.",
-                 bg=PANEL, fg=ACCENT, font=("Segoe UI", 9, "bold"), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
+                 bg=PANEL, fg=ACCENT, font=(FONT, 11, "bold"), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
         notebook = ttk.Notebook(self.content)
         notebook.pack(fill="both", expand=True)
         app_tab = tk.Frame(notebook, bg=BG)
@@ -8632,7 +8863,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(service_row, "Bootloader", lambda: self._destructive_reboot("bootloader")).pack(side="left")
 
         self.destructive_output = tk.Text(self.content, height=10, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                          relief="flat", font=("Consolas", 9), wrap="word")
+                                          relief="flat", font=(FONT, 11), wrap="word")
         self.destructive_output.pack(fill="both", expand=True, pady=(0, 8))
         self._set_text(self.destructive_output, "Vyber cílové zařízení. Nejprve se provede kontrola režimu a oprávnění; žádné mazání se nespustí bez přesné potvrzovací fráze.")
         self._refresh_destructive_targets()
@@ -8845,7 +9076,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         path_row.pack(fill="x", padx=14, pady=(12, 6))
         self.file_remote_path = tk.StringVar(value="/sdcard")
         tk.Entry(path_row, textvariable=self.file_remote_path, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Consolas", 9)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
         self._button(path_row, "Přejít / Obnovit", self.refresh_file_listing, True).pack(side="left")
         self._button(path_row, "O úroveň výš", self.file_go_up).pack(side="left", padx=6)
         self.file_root_var = tk.BooleanVar(value=False)
@@ -8874,7 +9105,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         ttk.Checkbutton(actions, text="Povolit přepsání cíle", variable=self.file_overwrite_var).pack(side="right", padx=8)
 
         self.file_output = tk.Text(browser, height=3, bg=PANEL, fg=MUTED, insertbackground=TEXT,
-                                   relief="flat", font=("Consolas", 8), wrap="word")
+                                   relief="flat", font=(FONT, 10), wrap="word")
         self.file_output.pack(fill="x", padx=14, pady=(0, 10))
         self.file_output.insert("1.0", "Vyber autorizované ADB zařízení a načti /sdcard.")
         self.file_output.configure(state="disabled")
@@ -9105,7 +9336,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.backup_third_party = tk.BooleanVar(value=True)
         tk.Checkbutton(target, text="Pouze uživatelské aplikace (doporučeno)", variable=self.backup_third_party,
                        bg=PANEL, fg=TEXT, activebackground=PANEL, activeforeground=TEXT,
-                       selectcolor=PANEL2, font=("Segoe UI", 9)).pack(anchor="w", padx=14, pady=(0, 12))
+                       selectcolor=PANEL2, font=(FONT, 11)).pack(anchor="w", padx=14, pady=(0, 12))
 
         actions = tk.Frame(self.content, bg=BG)
         actions.pack(fill="x", pady=(0, 10))
@@ -9115,7 +9346,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result = self._card(self.content, "Výsledek", "APK záloha může obsahovat více souborů pro jednu aplikaci (base.apk a split APK). Některé systémové / chráněné APK nemusí být čitelné.")
         result.pack(fill="both", expand=True)
         self.backup_output = tk.Text(result, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                     relief="flat", font=("Consolas", 9), wrap="word")
+                                     relief="flat", font=(FONT, 11), wrap="word")
         self.backup_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.backup_output.insert("1.0", "Vyber zařízení. Export seznamu vytvoří CSV; záloha APK vytvoří složku pro každou aplikaci a backup-manifest.csv.")
         self.backup_output.configure(state="disabled")
@@ -9198,7 +9429,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             tk.Checkbutton(
                 folder_grid, text=name, variable=self.data_backup_folder_vars[name],
                 bg=PANEL, fg=TEXT, activebackground=PANEL, activeforeground=TEXT,
-                selectcolor=PANEL2, font=("Segoe UI", 9),
+                selectcolor=PANEL2, font=(FONT, 11),
             ).grid(row=index // 4, column=index % 4, sticky="w", padx=(0, 18), pady=3)
 
         actions = tk.Frame(self.content, bg=BG)
@@ -9218,13 +9449,13 @@ class AcidFlashApp(WorkflowPagesMixin):
         transfer.pack(fill="x", pady=(0, 10))
         transfer_row = tk.Frame(transfer, bg=PANEL)
         transfer_row.pack(fill="x", padx=14, pady=12)
-        tk.Label(transfer_row, text="Zdroj", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 6))
+        tk.Label(transfer_row, text="Zdroj", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left", padx=(0, 6))
         self.data_transfer_source = tk.StringVar()
         self.data_transfer_source_combo = ttk.Combobox(
             transfer_row, textvariable=self.data_transfer_source, state="readonly", width=31
         )
         self.data_transfer_source_combo.pack(side="left", padx=(0, 12))
-        tk.Label(transfer_row, text="Cíl", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 6))
+        tk.Label(transfer_row, text="Cíl", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left", padx=(0, 6))
         self.data_transfer_target = tk.StringVar()
         self.data_transfer_target_combo = ttk.Combobox(
             transfer_row, textvariable=self.data_transfer_target, state="readonly", width=31
@@ -9237,7 +9468,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result = self._card(self.content, "3. Výsledek a omezení", "Zálohy obsahují manifest JSON se SHA-256 každého souboru. Obnova kontroluje integritu a nikdy nepřepisuje existující soubory v telefonu.")
         result.pack(fill="both", expand=True)
         self.data_backup_output = tk.Text(result, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                          relief="flat", font=("Consolas", 9), wrap="word")
+                                          relief="flat", font=(FONT, 11), wrap="word")
         self.data_backup_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.data_backup_output.insert(
             "1.0",
@@ -9619,12 +9850,12 @@ class AcidFlashApp(WorkflowPagesMixin):
         note = tk.Label(
             self.content,
             text="DŮLEŽITÉ: ACID VAULT používá vlastní formát. Neumí odemknout BitLocker, FileVault, Android Credential Encrypted storage ani iPhone Data Protection jen zkopírováním souborů. Pro taková data musí být zařízení odemčené nebo musíš mít příslušné heslo/klíč a podporovaný formát.",
-            bg=BG, fg=MUTED, font=("Segoe UI", 9), justify="left", wraplength=850,
+            bg=BG, fg=MUTED, font=(FONT, 11), justify="left", wraplength=850,
         )
         note.pack(fill="x", pady=(0, 8))
         self.encrypted_data_output = tk.Label(
             self.content, text="Připraveno. Vyber složku, ZIP nebo šifrovaný 7z archiv.",
-            bg=PANEL, fg=TEXT, font=("Segoe UI", 9), justify="left", anchor="w", wraplength=850,
+            bg=PANEL, fg=TEXT, font=(FONT, 11), justify="left", anchor="w", wraplength=850,
         )
         self.encrypted_data_output.pack(fill="x", pady=(4, 0), padx=2)
 
@@ -9819,7 +10050,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         row.pack(fill="x", padx=14, pady=12)
         self.ios_backup_directory = tk.StringVar()
         tk.Entry(row, textvariable=self.ios_backup_directory, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(
                      side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
         self._button(row, "Najít zálohy automaticky", self.find_ios_backups).pack(side="left", padx=(0, 8))
         self._button(row, "Vybrat složku", self.pick_ios_backup_folder).pack(side="left", padx=(0, 8))
@@ -9829,7 +10060,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         summary.pack(fill="x", pady=(0, 10))
         self.ios_backup_summary = tk.Label(
             summary, text="Zatím nebyla načtena žádná záloha.", bg=PANEL, fg=TEXT,
-            font=("Segoe UI", 9), justify="left", anchor="w", wraplength=850,
+            font=(FONT, 11), justify="left", anchor="w", wraplength=850,
         )
         self.ios_backup_summary.pack(fill="x", padx=14, pady=(12, 4))
         self._button(summary, "Dešifrovat šifrovanou zálohu", self.decrypt_ios_backup).pack(anchor="w", padx=14, pady=(0, 12))
@@ -9840,7 +10071,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         controls.pack(fill="x", padx=14, pady=(12, 4))
         self.ios_backup_filter = tk.StringVar()
         tk.Entry(controls, textvariable=self.ios_backup_filter, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9), width=35).pack(side="left", ipady=7)
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11), width=35).pack(side="left", ipady=7)
         self.ios_backup_filter.trace_add("write", lambda *_: self.filter_ios_backup_files())
         self._button(controls, "Exportovat index CSV", self.export_ios_backup_index).pack(side="left", padx=8)
         self._button(controls, "Exportovat vybraný soubor", self.export_selected_ios_backup_file, True).pack(side="left")
@@ -9853,7 +10084,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             self.ios_backup_tree.column(col, width=width, anchor="w")
         self.ios_backup_tree.pack(fill="both", expand=True, padx=14, pady=(4, 12))
         self.ios_backup_output = tk.Label(files, text="Vyber zálohu a načti její index.",
-                                           bg=PANEL, fg=MUTED, font=("Segoe UI", 8), anchor="w")
+                                           bg=PANEL, fg=MUTED, font=(FONT, 10), anchor="w")
         self.ios_backup_output.pack(fill="x", padx=14, pady=(0, 12))
 
     def find_ios_backups(self):
@@ -10062,7 +10293,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             target, text="Zobrazit pouze uživatelské aplikace (doporučeno)",
             variable=self.apk_third_party_only, bg=PANEL, fg=TEXT,
             activebackground=PANEL, activeforeground=TEXT, selectcolor=PANEL2,
-            font=("Segoe UI", 9),
+            font=(FONT, 11),
         ).pack(anchor="w", padx=14, pady=(0, 12))
 
         apps = self._card(self.content, "2. Nainstalované aplikace", "Dvojklik nebo tlačítko zobrazí metadata vybraného balíčku.")
@@ -10099,9 +10330,47 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.apk_allow_test = tk.BooleanVar(value=False)
         ttk.Checkbutton(install_options, text="Test APK (-t)", variable=self.apk_allow_test).pack(side="left", padx=5)
 
+        queue_card = self._card(
+            self.content,
+            "3. Fronta instalací bez potvrzení",
+            "Přidej více APK/XAPK/APEX najednou, vlož cesty ze schránky, přetáhni soubory (pokud je dostupné tkinterdnd2), nebo stáhni APK z URL. Po autorizaci počítače běží ADB instalace na většině telefonů bez potvrzení; dialog výrobce/Play Protect aplikace neobchází, ale průvodce vysvětlí nastavení.",
+        )
+        queue_card.pack(fill="x", pady=(0, 10))
+        self.apk_queue_list = tk.Listbox(queue_card, height=5, bg=PANEL2, fg=TEXT,
+                                         selectbackground=ACCENT, selectforeground="white",
+                                         relief="flat", exportselection=False, font=(FONT, 11))
+        self.apk_queue_list.pack(fill="x", padx=14, pady=10)
+        try:
+            self.apk_queue_list.drop_target_register("DND_Files")
+            self.apk_queue_list.dnd_bind("<<Drop>>", lambda e: self._apk_queue_add_pasted(e.data))
+        except Exception:
+            pass
+        qactions = tk.Frame(queue_card, bg=PANEL)
+        qactions.pack(fill="x", padx=14, pady=(0, 8))
+        self._button(qactions, "Přidat soubory", self._apk_queue_add_files, True).pack(side="left")
+        self._button(qactions, "Vložit cesty ze schránky", self._apk_queue_paste).pack(side="left", padx=8)
+        self._button(qactions, "Instalovat frontu", self._apk_queue_run).pack(side="left", padx=8)
+        self._button(qactions, "Opakovat neúspěšné", self._apk_queue_retry).pack(side="left", padx=8)
+        self._button(qactions, "Vyčistit hotové", self._apk_queue_clear).pack(side="left", padx=8)
+        self.apk_session_install = tk.BooleanVar(value=False)
+        ttk.Checkbutton(qactions, text="Session instalace (install-create/commit)",
+                        variable=self.apk_session_install).pack(side="left", padx=8)
+        url_row = tk.Frame(queue_card, bg=PANEL)
+        url_row.pack(fill="x", padx=14, pady=(0, 8))
+        tk.Label(url_row, text="URL APK", bg=PANEL, fg=MUTED).pack(side="left", padx=(0, 6))
+        self.apk_url = tk.StringVar()
+        ttk.Entry(url_row, textvariable=self.apk_url).pack(side="left", fill="x", expand=True, ipady=4, padx=(0, 8))
+        self._button(url_row, "Stáhnout do fronty", self._apk_queue_download).pack(side="left")
+        guide_row = tk.Frame(queue_card, bg=PANEL)
+        guide_row.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(guide_row, "Proč vyskakuje potvrzení?", self._apk_confirmation_guide).pack(side="left")
+        self._button(guide_row, "Cesty bez potvrzení", self._apk_silent_routes).pack(side="left", padx=8)
+        self._button(guide_row, "Historie instalací", self._apk_history).pack(side="left", padx=8)
+        self._apk_queue_refresh()
+
         batch = self._card(
             self.content,
-            "3. Hromadná instalace na více telefonů",
+            "4. Hromadná instalace na více telefonů",
             "Vyber maximálně 16 online a autorizovaných ADB zařízení. ACID FLASH nejprve ověří všechna vybraná zařízení a až potom začne instalovat. Výsledek každého telefonu se zobrazí samostatně.",
         )
         batch.pack(fill="x", pady=(0, 10))
@@ -10112,7 +10381,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.apk_batch_target_list = tk.Listbox(
             batch_list_frame, selectmode=tk.EXTENDED, height=4,
             bg=PANEL2, fg=TEXT, selectbackground=ACCENT, selectforeground="white",
-            relief="flat", exportselection=False, font=("Segoe UI", 9),
+            relief="flat", exportselection=False, font=(FONT, 11),
         )
         batch_scroll = ttk.Scrollbar(batch_list_frame, orient="vertical", command=self.apk_batch_target_list.yview)
         self.apk_batch_target_list.configure(yscrollcommand=batch_scroll.set)
@@ -10128,7 +10397,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         result = self._card(self.content, "Výsledek", "Volba user ID umožňuje instalaci pro konkrétní profil. 'all' ponechá výchozí chování ADB. Volby -d, -g a -t se předávají Android Package Manageru.")
         result.pack(fill="x")
         self.apk_output = tk.Text(result, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                  relief="flat", font=("Consolas", 9), wrap="word")
+                                  relief="flat", font=(FONT, 11), wrap="word")
         self.apk_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.apk_output.insert("1.0", "Vyber ADB zařízení a načti seznam aplikací.")
         self.apk_output.configure(state="disabled")
@@ -10156,6 +10425,110 @@ class AcidFlashApp(WorkflowPagesMixin):
             self.apk_batch_target_list.get(index).split("  [", 1)[0]
             for index in self.apk_batch_target_list.curselection()
         )
+
+    def _apk_options(self):
+        return InstallOptions(
+            replace=self.apk_replace.get(), allow_downgrade=self.apk_allow_downgrade.get(),
+            grant_permissions=self.apk_grant_permissions.get(), allow_test=self.apk_allow_test.get(),
+            user_id=self.apk_install_user.get().strip() or "all",
+            session_install=getattr(self, "apk_session_install", tk.BooleanVar(value=False)).get())
+
+    def _apk_queue_refresh(self):
+        if not hasattr(self, "apk_queue_list") or not self.apk_queue_list.winfo_exists():
+            return
+        self.apk_queue_list.delete(0, tk.END)
+        for item in self.apk_install_center.queue:
+            self.apk_queue_list.insert(tk.END, f"[{item.status}] {Path(item.source).name} {item.package}")
+
+    def _apk_queue_add_files(self):
+        sources = filedialog.askopenfilenames(
+            title="Přidat APK/XAPK/APEX do fronty",
+            filetypes=[("Android balíčky", "*.apk *.xapk *.apex"), ("Všechny soubory", "*.*")])
+        added = self.apk_install_center.add_files(sources or ())
+        self._apk_queue_refresh()
+        self.status.set(f"Do fronty přidáno souborů: {added}")
+
+    def _apk_queue_add_pasted(self, text):
+        added = self.apk_install_center.add_pasted_paths(text)
+        self._apk_queue_refresh()
+        self.status.set(f"Do fronty přidáno souborů: {added}")
+
+    def _apk_queue_paste(self):
+        try:
+            text = self.root.clipboard_get()
+        except tk.TclError:
+            text = ""
+        self._apk_queue_add_pasted(text)
+
+    def _apk_queue_run(self):
+        serial = self._selected_adb_serial(self.apk_target)
+        if not serial:
+            messagebox.showinfo("ACID FLASH", "Vyber autorizované ADB zařízení (kabel nebo Wireless ADB).")
+            return
+        if not any(i.status == "čeká" for i in self.apk_install_center.queue):
+            messagebox.showinfo("Fronta instalací", "Fronta je prázdná.")
+            return
+        options = self._apk_options()
+        self._start_background_task(
+            "Fronta instalací APK",
+            lambda: self.apk_install_center.run_queue(serial, options),
+            lambda result, error: self._apk_queue_done(result, error))
+
+    def _apk_queue_done(self, result, error):
+        self._apk_queue_refresh()
+        if error:
+            self._set_text_if_exists("apk_output", explain_install_error(str(error)))
+            return
+        lines = ["FRONTA INSTALACÍ APK"]
+        for item in result:
+            lines += [f"[{item.status}] {Path(item.source).name} {item.package}", item.message, ""]
+        self._set_text_if_exists("apk_output", "\n".join(lines))
+        self.status.set(f"Fronta: {sum(i.status=='hotovo' for i in result)} OK, "
+                        f"{sum(i.status=='chyba' for i in result)} chyb")
+
+    def _apk_queue_retry(self):
+        count = self.apk_install_center.retry_failed()
+        self._apk_queue_refresh()
+        self.status.set(f"K opakování připraveno: {count}")
+
+    def _apk_queue_clear(self):
+        self.apk_install_center.clear_finished()
+        self._apk_queue_refresh()
+
+    def _apk_queue_download(self):
+        url = self.apk_url.get().strip()
+        if not url:
+            return
+        self._start_background_task(
+            "Stažení APK z URL",
+            lambda: self.apk_install_center.download_apk(url),
+            lambda result, error: (self._apk_queue_refresh(),
+                                   self._set_text_if_exists("apk_output",
+                                       explain_install_error(str(error)) if error else
+                                       f"Staženo do fronty: {result.source}\n{result.message}")))
+
+    def _apk_confirmation_guide(self):
+        serial = self._selected_adb_serial(self.apk_target)
+        if not serial:
+            messagebox.showinfo("ACID FLASH", "Vyber autorizované ADB zařízení.")
+            return
+        self._start_background_task(
+            "Diagnostika potvrzení instalace",
+            lambda: self.apk_install_center.diagnose_confirmation(serial).render(),
+            lambda result, error: self._apk_action_done("Průvodce potvrzením", result, error))
+
+    def _apk_silent_routes(self):
+        serial = self._selected_adb_serial(self.apk_target)
+        if not serial:
+            messagebox.showinfo("ACID FLASH", "Vyber autorizované ADB zařízení.")
+            return
+        self._start_background_task(
+            "Cesty instalace bez potvrzení",
+            lambda: self.apk_install_center.silent_install_routes(serial),
+            lambda result, error: self._apk_action_done("Cesty bez potvrzení", result, error))
+
+    def _apk_history(self):
+        self._set_text_if_exists("apk_output", self.apk_install_center.render_history())
 
     def install_apk_batch_file(self):
         serials = self._selected_apk_batch_serials()
@@ -10464,7 +10837,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             return
         self._start_background_task(
             "Instalace split APK sady",
-            lambda: self.apk_manager.install_apk_set(serial, sources),
+            lambda: self.apk_manager.install_apk_set(serial, sources, allow_downgrade=self.apk_allow_downgrade.get(), grant_permissions=self.apk_grant_permissions.get(), allow_test=self.apk_allow_test.get(), replace=self.apk_replace.get()),
             lambda installed, install_error: self._apk_action_done(
                 "Instalace split APK sady", installed, install_error, refresh=True
             ),
@@ -10546,7 +10919,7 @@ class AcidFlashApp(WorkflowPagesMixin):
                 "telefonní služby, Nastavení a další základní součásti jsou chráněné. "
                 "Neodstraňují se aplikace jiného uživatele ani aplikace třetích stran tímto modulem."
             ),
-            bg=PANEL, fg=MUTED, font=("Segoe UI", 9), wraplength=950, justify="left",
+            bg=PANEL, fg=MUTED, font=(FONT, 11), wraplength=950, justify="left",
         ).pack(anchor="w", padx=16, pady=(4, 14))
 
         target = self._card(self.content, "1. Zařízení a Android profil", "Vyber online autorizované ADB zařízení a profil, ve kterém se má stav aplikací změnit.")
@@ -10572,7 +10945,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         except Exception:
             catalog_status = "Databázi se nepodařilo načíst; balíčky se zobrazí bez doporučení."
         self.debloater_catalog_status = tk.StringVar(value=catalog_status)
-        tk.Label(catalog_row, textvariable=self.debloater_catalog_status, bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True)
+        tk.Label(catalog_row, textvariable=self.debloater_catalog_status, bg=PANEL, fg=MUTED, font=(FONT, 11)).pack(side="left", fill="x", expand=True)
         self._button(catalog_row, "Stáhnout / aktualizovat databázi", self._update_debloater_catalog, True).pack(side="right")
 
         listing = self._card(self.content, "3. Aplikace v zařízení", "Výchozí filtr ukazuje pouze systémové balíčky. Vyber jeden nebo více řádků; detail a doporučení se zobrazí níže.")
@@ -10581,7 +10954,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         filter_row.pack(fill="x", padx=14, pady=(12, 6))
         self.debloater_search_var = tk.StringVar()
         search = tk.Entry(filter_row, textvariable=self.debloater_search_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                          relief="flat", font=("Segoe UI", 9), highlightthickness=1, highlightbackground=BORDER,
+                          relief="flat", font=(FONT, 11), highlightthickness=1, highlightbackground=BORDER,
                           highlightcolor=ACCENT, width=28)
         search.pack(side="left", padx=(0, 8), ipady=6)
         self.debloater_risk_var = tk.StringVar(value="Všechny úrovně")
@@ -10635,19 +11008,19 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(filters_actions2, "Uložit preset z výběru", self._debloater_save_preset).pack(side="left", padx=7)
         self._button(filters_actions2, "Presety…", self._debloater_presets).pack(side="left", padx=7)
         tk.Label(filters_actions2, text="Výběr se zachovává i při změně filtru; kliknutím na záhlaví sloupce se řadí (i podle velikosti).",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+                 bg=PANEL, fg=MUTED, font=(FONT, 11)).pack(side="left", padx=(8, 0))
         self.debloater_roles_status = tk.StringVar(
             value="Výchozí role (launcher, volání, SMS, prohlížeč, klávesnice, asistent) se zjistí po načtení aplikací a budou chráněné.")
         tk.Label(listing, textvariable=self.debloater_roles_status, bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 4))
+                 font=(FONT, 11), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 4))
         self.debloater_selection_info = tk.StringVar(value="Vybráno: 0 balíčků.")
         tk.Label(listing, textvariable=self.debloater_selection_info, bg=PANEL, fg=TEXT,
-                 font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=14, pady=(0, 10))
+                 font=(FONT, 11, "bold")).pack(anchor="w", padx=14, pady=(0, 10))
 
         detail = self._card(self.content, "4. Detail a operace", "Odebírání a vypínání probíhá po potvrzení a pouze pro vybraný user ID. Obnova používá install-existing / enable.")
         detail.pack(fill="x", pady=(0, 10))
         self.debloater_details = tk.Text(detail, height=6, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                                         relief="flat", font=("Segoe UI", 9), wrap="word")
+                                         relief="flat", font=(FONT, 11), wrap="word")
         self.debloater_details.pack(fill="x", padx=14, pady=10)
         self.debloater_details.insert("1.0", "Načti aplikace nebo vyber balíček pro zobrazení popisu, závislostí a úrovně rizika.")
         self.debloater_details.configure(state="disabled")
@@ -10666,9 +11039,9 @@ class AcidFlashApp(WorkflowPagesMixin):
             text=r"Před vypnutím/odebráním zálohovat APK (base+split) do %APPDATA%\ACIDFlash\debloat-backups",
             variable=self.debloater_backup_before).pack(side="left")
         tk.Label(backup_row, text="Když záloha selže, dávka se neprovede.",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+                 bg=PANEL, fg=MUTED, font=(FONT, 11)).pack(side="left", padx=(8, 0))
         tk.Label(detail, text="Doporučený postup: nejdřív balíček vypnout a pár dní otestovat telefon; odebrání pro profil je až druhý krok. Odebrané balíčky najdeš ve filtru stavu „Odebráno“ a vrátíš je tlačítkem Obnovit vybrané odebrané.",
-                 bg=PANEL, fg=MUTED, font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
+                 bg=PANEL, fg=MUTED, font=(FONT, 11), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
 
         root_card = self._card(self.content, "5. Expertní: skutečné mazání z /system přes root",
                                "Jen pro zařízení s funkčním rootem (su). Před smazáním se povinně zálohují base+split APK; bez zálohy se nemaže. Na zařízeních s dynamickými oddíly může být /system read-only – pak pomůže Magisk overlay. OTA aktualizace může po zásahu selhat a obnova může vyžadovat reflash.")
@@ -10682,12 +11055,12 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(root_row, "Restartovat zařízení", self._debloater_reboot).pack(side="left", padx=7)
         self.debloater_root_status = tk.StringVar(value="Root zatím nebyl zjišťován. Kritické balíčky jsou chráněné i v root režimu.")
         tk.Label(root_card, textvariable=self.debloater_root_status, bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 9), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
+                 font=(FONT, 11), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
 
         result = self._card(self.content, "Protokol", "Výsledek každého balíčku je zaznamenán samostatně. Pokud Android/OEM zásah odmítne, ACID FLASH zobrazí odpověď Package Manageru.")
         result.pack(fill="x")
         self.debloater_output = tk.Text(result, height=5, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                        relief="flat", font=("Consolas", 9), wrap="word")
+                                        relief="flat", font=(FONT, 11), wrap="word")
         self.debloater_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.debloater_output.insert("1.0", "Připoj autorizované zařízení přes ADB. Pro bezdrátové připojení použij stávající modul Bezdrátové ADB.")
         self.debloater_output.configure(state="disabled")
@@ -11108,14 +11481,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         window.title("Debloater – presety")
         window.geometry("820x520")
         tk.Label(window, text="Vestavěné úrovně z UAD-NG a uložené presety (fungují offline)",
-                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
-        listing = tk.Listbox(window, font=("Consolas", 9), height=10)
+                 font=(FONT, 12, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        listing = tk.Listbox(window, font=(FONT, 11), height=10)
         listing.pack(fill="both", expand=True, padx=14, pady=6)
         for preset in presets:
             listing.insert("end", preset.describe())
         if not saved:
             listing.insert("end", "(žádný uložený preset – vytvoř ho tlačítkem Uložit preset z výběru)")
-        detail = tk.Text(window, height=9, font=("Consolas", 9), wrap="word")
+        detail = tk.Text(window, height=9, font=(FONT, 11), wrap="word")
         detail.pack(fill="both", expand=True, padx=14, pady=6)
 
         def chosen_preset():
@@ -11242,15 +11615,15 @@ class AcidFlashApp(WorkflowPagesMixin):
         window.geometry("760x460")
         tk.Label(window, text=f"Žurnál dávek pro {serial}, profil {user_id} "
                               f"({self.debloater_manager.history_dir})",
-                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
-        listing = tk.Listbox(window, font=("Consolas", 9), height=12)
+                 font=(FONT, 12, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        listing = tk.Listbox(window, font=(FONT, 11), height=12)
         listing.pack(fill="both", expand=True, padx=14, pady=6)
         if entries:
             for entry in entries:
                 listing.insert("end", entry.describe())
         else:
             listing.insert("end", "Zatím žádná dávka. Žurnál se zapisuje automaticky před každou dávkovou změnou.")
-        detail = tk.Text(window, height=7, font=("Consolas", 9), wrap="word")
+        detail = tk.Text(window, height=7, font=(FONT, 11), wrap="word")
         detail.pack(fill="both", expand=True, padx=14, pady=6)
         def show_entry(_event=None):
             selection = listing.curselection()
@@ -11428,8 +11801,8 @@ class AcidFlashApp(WorkflowPagesMixin):
         window.title("Debloater – obnova ze zálohy")
         window.geometry("760x380")
         tk.Label(window, text="Zálohy balíčků pro toto zařízení (root, Magisk i před odebráním)",
-                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
-        listing = tk.Listbox(window, font=("Consolas", 9), height=10)
+                 font=(FONT, 12, "bold")).pack(anchor="w", padx=14, pady=(12, 6))
+        listing = tk.Listbox(window, font=(FONT, 11), height=10)
         listing.pack(fill="both", expand=True, padx=14, pady=6)
         for backup in backups:
             listing.insert("end", backup.describe())
@@ -11687,7 +12060,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(sdk_path_row, text="SDK root", bg=PANEL, fg=TEXT, width=12, anchor="w").pack(side="left")
         tk.Entry(
             sdk_path_row, textvariable=self.android_sdk_root_var, bg=PANEL2, fg=TEXT,
-            insertbackground=TEXT, relief="flat", font=("Segoe UI", 9),
+            insertbackground=TEXT, relief="flat", font=(FONT, 11),
         ).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         self._button(sdk_path_row, "Vybrat složku", self._android_sdk_pick_root).pack(side="left")
         sdk_actions = tk.Frame(sdk, bg=PANEL)
@@ -11702,7 +12075,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(sdk_actions, "Command-line tools", lambda: webbrowser.open(ANDROID_CMDLINE_TOOLS_URL)).pack(side="left", padx=8)
         self._button(sdk_actions, "Android CLI", lambda: webbrowser.open(ANDROID_CLI_URL)).pack(side="left", padx=8)
         self.android_sdk_status = tk.Text(sdk, height=5, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                          relief="flat", font=("Consolas", 9), wrap="word")
+                                          relief="flat", font=(FONT, 11), wrap="word")
         self.android_sdk_status.pack(fill="x", padx=14, pady=(0, 12))
         self.android_sdk_status.insert("1.0", "Načítám stav Android SDK…")
         self.android_sdk_status.configure(state="disabled")
@@ -11715,7 +12088,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         ).pack(side="left", padx=10)
         self.android_cli_audit_output = tk.Text(
             sdk, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.android_cli_audit_output.pack(fill="x", padx=14, pady=(0, 12))
         self._set_text(self.android_cli_audit_output, "Spusť audit, aby se porovnaly lokálně dostupné verze a příkazy ADB, Fastboot, Android CLI, Emulatoru a servisních nástrojů.")
@@ -11755,7 +12128,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             bg=PANEL, fg=MUTED,
         ).pack(side="left", padx=10)
         self.emulator_setup_output = tk.Text(packages, height=4, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                             relief="flat", font=("Consolas", 9), wrap="word")
+                                             relief="flat", font=(FONT, 11), wrap="word")
         self.emulator_setup_output.pack(fill="x", padx=14, pady=(0, 12))
         self.emulator_setup_output.insert("1.0", "Průvodce zatím nebyl spuštěn.")
         self.emulator_setup_output.configure(state="disabled")
@@ -11818,7 +12191,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(geny_actions, "Zastavit zařízení", self._genymotion_stop).pack(side="left", padx=8)
         self._button(geny_actions, "Připojit přes ADB", self._genymotion_connect).pack(side="left", padx=8)
         self.genymotion_output = tk.Text(geny, height=3, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                         relief="flat", font=("Consolas", 9), wrap="word")
+                                         relief="flat", font=(FONT, 11), wrap="word")
         self.genymotion_output.pack(fill="x", padx=14, pady=(0, 12))
         self.genymotion_output.insert("1.0", "Stav Genymotionu se načte po obnovení.")
         self.genymotion_output.configure(state="disabled")
@@ -11844,7 +12217,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(file_row, text="APK soubor", bg=PANEL, fg=TEXT, width=12, anchor="w").pack(side="left")
         self.android_runtime_apk_var = tk.StringVar()
         tk.Entry(file_row, textvariable=self.android_runtime_apk_var, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         self._button(file_row, "Procházet", self._android_runtime_pick_apk).pack(side="left")
         package_row = tk.Frame(apk, bg=PANEL)
         package_row.pack(fill="x", padx=14, pady=(0, 8))
@@ -11866,7 +12239,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(apk_actions, "Spustit aplikaci", self._android_runtime_launch_apk).pack(side="left", padx=8)
         self._button(apk_actions, "Smoke test (15 s)", self._android_runtime_smoke_test).pack(side="left", padx=8)
         self.android_runtime_output = tk.Text(apk, height=7, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                              relief="flat", font=("Consolas", 9), wrap="word")
+                                              relief="flat", font=(FONT, 11), wrap="word")
         self.android_runtime_output.pack(fill="x", padx=14, pady=(0, 12))
         self.android_runtime_output.insert("1.0", "Připraveno. Vyber APK a cílové ADB zařízení.")
         self.android_runtime_output.configure(state="disabled")
@@ -11882,14 +12255,14 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(aab_file_row, text="AAB soubor", bg=PANEL, fg=TEXT, width=12, anchor="w").pack(side="left")
         self.android_runtime_aab_var = tk.StringVar()
         tk.Entry(aab_file_row, textvariable=self.android_runtime_aab_var, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         self._button(aab_file_row, "Procházet", self._android_runtime_pick_aab).pack(side="left")
         jar_row = tk.Frame(aab, bg=PANEL)
         jar_row.pack(fill="x", padx=14, pady=(0, 8))
         tk.Label(jar_row, text="bundletool JAR", bg=PANEL, fg=TEXT, width=12, anchor="w").pack(side="left")
         self.android_runtime_bundletool_var = tk.StringVar(value=self.bundletool_jar_path)
         tk.Entry(jar_row, textvariable=self.android_runtime_bundletool_var, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         self._button(jar_row, "Vybrat JAR", self._android_runtime_pick_bundletool).pack(side="left")
         aab_actions = tk.Frame(aab, bg=PANEL)
         aab_actions.pack(fill="x", padx=14, pady=(0, 12))
@@ -12612,7 +12985,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         row.pack(fill="x", padx=14, pady=14)
         self.firmware_folder_var = tk.StringVar()
         tk.Entry(row, textvariable=self.firmware_folder_var, bg=PANEL2, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+                 insertbackground=TEXT, relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
         self._button(row, "Vybrat složku", self.pick_firmware_folder).pack(side="left")
         self._button(row, "Prohledat", self.scan_firmware_folder, True).pack(side="left", padx=(8, 0))
 
@@ -12632,7 +13005,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(actions, "Exportovat katalog CSV", self.export_firmware_catalog).pack(side="left", padx=8)
         self.firmware_status = tk.StringVar(value="Zatím nebyl vytvořen žádný katalog.")
         tk.Label(catalog, textvariable=self.firmware_status, bg=PANEL, fg=MUTED,
-                 font=("Segoe UI", 9)).pack(anchor="w", padx=14, pady=(0, 12))
+                 font=(FONT, 11)).pack(anchor="w", padx=14, pady=(0, 12))
 
     def pick_firmware_folder(self):
         folder = filedialog.askdirectory(title="Vybrat složku s firmware")
@@ -12844,7 +13217,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         output = self._card(self.content, "Výstup a servisní log", "Výstupy příkazů se zobrazují celé, aby šlo diagnostikovat i chybové hlášky nástrojů.")
         output.pack(fill="both", expand=True)
         self.ios_diag_output = tk.Text(output, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                       relief="flat", font=("Consolas", 9), wrap="word", height=16)
+                                       relief="flat", font=(FONT, 11), wrap="word", height=16)
         self.ios_diag_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.ios_diag_output.insert("1.0", "Připoj iPhone/iPad, obnov seznam zařízení a vyber cílové UDID.")
         self.ios_diag_output.configure(state="disabled")
@@ -13181,9 +13554,9 @@ class AcidFlashApp(WorkflowPagesMixin):
 
         search_row = tk.Frame(self.content, bg=BG)
         search_row.pack(fill="x", pady=(0, 10))
-        tk.Label(search_row, text="Hledat nástroj nebo režim", bg=BG, fg=MUTED, font=("Segoe UI", 9)).pack(side="left", padx=(2, 8))
+        tk.Label(search_row, text="Hledat nástroj nebo režim", bg=BG, fg=MUTED, font=(FONT, 11)).pack(side="left", padx=(2, 8))
         search_entry = tk.Entry(search_row, textvariable=self.provider_search_var, bg=PANEL2, fg=TEXT,
-                                insertbackground=TEXT, relief="flat", font=("Segoe UI", 10))
+                                insertbackground=TEXT, relief="flat", font=(FONT, 12))
         search_entry.pack(side="left", fill="x", expand=True, ipady=7)
         self._button(search_row, "Filtrovat", self._provider_refresh_cards, True).pack(side="left", padx=8)
         self._button(search_row, "Vymazat", lambda: (self.provider_search_var.set(""), self._provider_refresh_cards())).pack(side="left")
@@ -13207,7 +13580,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         providers = self.provider_catalog.list_providers(self.provider_search_var.get())
         if not providers:
             tk.Label(self.provider_cards_host, text="Žádný poskytovatel neodpovídá hledání.",
-                     bg=BG, fg=MUTED, font=("Segoe UI", 10)).pack(anchor="w", padx=8, pady=12)
+                     bg=BG, fg=MUTED, font=(FONT, 12)).pack(anchor="w", padx=8, pady=12)
             return
         for provider in providers:
             card = self._card(
@@ -13219,17 +13592,17 @@ class AcidFlashApp(WorkflowPagesMixin):
             body = tk.Frame(card, bg=PANEL)
             body.pack(fill="x", padx=14, pady=(0, 12))
             tk.Label(body, text="Typy funkcí: " + " • ".join(provider.capabilities),
-                     bg=PANEL, fg=TEXT, font=("Segoe UI", 9), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 4))
+                     bg=PANEL, fg=TEXT, font=(FONT, 11), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 4))
             tk.Label(body, text="Režimy / rozhraní: " + ", ".join(provider.modes),
-                     bg=PANEL, fg=ACCENT2, font=("Segoe UI", 8), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 4))
+                     bg=PANEL, fg=ACCENT2, font=(FONT, 10), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 4))
             tk.Label(body, text="Požadavky: " + "; ".join(provider.prerequisites),
-                     bg=PANEL, fg=MUTED, font=("Segoe UI", 8), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 6))
+                     bg=PANEL, fg=MUTED, font=(FONT, 10), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 6))
             tk.Label(body, text=provider.source_note, bg=PANEL, fg=MUTED,
-                     font=("Segoe UI", 8, "italic"), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 7))
+                     font=(FONT, 10, "italic"), wraplength=1040, justify="left").pack(anchor="w", pady=(0, 7))
             path_row = tk.Frame(body, bg=PANEL)
             path_row.pack(fill="x")
             tk.Label(path_row, text="Cesta k programu", bg=PANEL, fg=TEXT,
-                     font=("Segoe UI", 8), width=15, anchor="w").pack(side="left")
+                     font=(FONT, 10), width=15, anchor="w").pack(side="left")
             entry = tk.Entry(path_row, textvariable=self.provider_path_vars[provider.provider_id],
                              bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat")
             entry.pack(side="left", fill="x", expand=True, ipady=6, padx=5)
@@ -13292,7 +13665,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(
             consumer,
             text="Pozor: vzdálené vymazání přes Find Hub odstraní data, ale samo o sobě neodstraní FRP. Po resetu může telefon stále vyžadovat dříve synchronizovaný Google účet.",
-            bg=PANEL, fg=ACCENT, font=("Segoe UI", 9, "bold"), wraplength=980, justify="left",
+            bg=PANEL, fg=ACCENT, font=(FONT, 11, "bold"), wraplength=980, justify="left",
         ).pack(anchor="w", padx=16, pady=(0, 12))
 
         local = self._card(
@@ -13308,7 +13681,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(
             local,
             text="Před běžným továrním resetem: vlastník zařízení otevře Nastavení → Hesla a účty / Účty → Google → Odebrat účet a potom spustí reset z Nastavení. Pokud je telefon už zablokovaný ověřením Google, použij obnovu účtu nebo podporu výrobce s dokladem o vlastnictví.",
-            bg=PANEL, fg=MUTED, font=("Segoe UI", 9), wraplength=980, justify="left",
+            bg=PANEL, fg=MUTED, font=(FONT, 11), wraplength=980, justify="left",
         ).pack(anchor="w", padx=16, pady=(0, 12))
 
         enterprise = self._card(
@@ -13334,7 +13707,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Label(
             enterprise,
             text="Klíč servisního účtu zůstává v uvedeném souboru; do nastavení ACID FLASH se ukládá pouze jeho cesta. API vyžaduje zapnutý Android Management API, správně nakonfigurovanou Google Enterprise a administrátorská oprávnění.",
-            bg=PANEL, fg=MUTED, font=("Segoe UI", 8), wraplength=980, justify="left",
+            bg=PANEL, fg=MUTED, font=(FONT, 10), wraplength=980, justify="left",
         ).pack(anchor="w", padx=16, pady=(0, 8))
 
         table_wrap = tk.Frame(enterprise, bg=PANEL)
@@ -13364,16 +13737,16 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Checkbutton(
             option_row, text="Ponechat FRP ochranu po WIPE", variable=self.remote_ops_preserve_frp_var,
             bg=PANEL, fg=TEXT, activebackground=PANEL, activeforeground=TEXT, selectcolor=PANEL2,
-            font=("Segoe UI", 9),
+            font=(FONT, 11),
         ).pack(side="left")
         tk.Label(
             option_row,
             text="Vypnutí této volby odstraní FRP reset data pouze při oficiálním WIPE firemního DEVICE_OWNER zařízení.",
-            bg=PANEL, fg=ACCENT, font=("Segoe UI", 8), wraplength=660, justify="left",
+            bg=PANEL, fg=ACCENT, font=(FONT, 10), wraplength=660, justify="left",
         ).pack(side="left", padx=12)
 
         self.remote_ops_output = tk.Text(enterprise, height=5, bg=BG, fg=TEXT, insertbackground=TEXT,
-                                         relief="flat", font=("Consolas", 8), wrap="word")
+                                         relief="flat", font=(FONT, 10), wrap="word")
         self.remote_ops_output.pack(fill="x", padx=14, pady=(0, 12))
         self.remote_ops_output.insert(
             "1.0",
@@ -13556,7 +13929,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         card.pack(fill="x", pady=(10, 10))
         row = tk.Frame(card, bg=PANEL)
         row.pack(fill="x", padx=14, pady=10)
-        tk.Label(row, text="Stránka", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 8))
+        tk.Label(row, text="Stránka", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left", padx=(0, 8))
         self.android_settings_shortcut_map = {
             f"{item.title}  ·  {item.description}": item.key
             for item in AndroidSettingsShortcuts.SHORTCUTS
@@ -13579,7 +13952,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         buttons.pack(fill="x", padx=14, pady=(0, 12))
         self._button(buttons, "Otevřít v telefonu", self._android_open_settings_shortcut, True).pack(side="left")
         self._button(buttons, "Obnovit zařízení", self.refresh_devices).pack(side="left", padx=8)
-        self.android_settings_output = tk.Text(self.content, height=14, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.android_settings_output = tk.Text(self.content, height=14, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.android_settings_output.pack(fill="both", expand=True, padx=4, pady=(0, 8))
         self.android_settings_output.insert("1.0", "Například Možnosti pro vývojáře, Usage Access, přístup k oznámením, optimalizace baterie, VPN, Wi-Fi nebo detail konkrétní aplikace.\n\nPokud OEM danou stránku neposkytuje, Android vrátí chybu Activity not found. ACID FLASH nebude zkoušet neveřejné activity třetích aplikací.")
         self._android_settings_shortcut_selection_changed()
@@ -13629,7 +14002,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         warning = self._card(self.content, "Důležitá informace", "Bootloader unlock obvykle provede tovární reset. Root obraz musí být získán ze stejného firmware a patchnut přímo na cílovém zařízení.")
         warning.pack(fill="x", pady=(0, 10))
         tk.Label(warning, text="Odemknutí může smazat všechna uživatelská data. Samsung, Xiaomi a další výrobci mohou vyžadovat vlastní oficiální postup, účet, čekací lhůtu nebo Download Mode.",
-                 bg=PANEL, fg=ACCENT, font=("Segoe UI", 9, "bold"), wraplength=900, justify="left").pack(anchor="w", padx=16, pady=(8, 14))
+                 bg=PANEL, fg=ACCENT, font=(FONT, 11, "bold"), wraplength=900, justify="left").pack(anchor="w", padx=16, pady=(8, 14))
         selected = self.selected_device
         matrix_text = "Není vybrané zařízení; přesný OEM profil nelze určit."
         if selected:
@@ -13671,7 +14044,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         method_card.pack(fill="x", pady=(0, 10))
         method_row = tk.Frame(method_card, bg=PANEL)
         method_row.pack(fill="x", padx=14, pady=12)
-        tk.Label(method_row, text="Metoda", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left", padx=(0, 8))
+        tk.Label(method_row, text="Metoda", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left", padx=(0, 8))
         self.bootloader_method_var = tk.StringVar(value="Standard Fastboot (doporučeno)")
         ttk.Combobox(method_row, textvariable=self.bootloader_method_var, state="readonly", width=34,
                      values=["Standard Fastboot (doporučeno)", "Legacy fastboot oem unlock"]).pack(side="left")
@@ -13681,10 +14054,10 @@ class AcidFlashApp(WorkflowPagesMixin):
 
         note = tk.Label(unlock_tab,
             text="Pixel / Motorola / řada dalších OEM: obvykle standardní Fastboot po povolení OEM unlocking. Xiaomi / Redmi / POCO: často Mi Unlock + svázaný účet a případná čekací lhůta. Samsung: nepoužívá standardní Fastboot unlock; postup závisí na modelu, regionu a Download Mode.",
-            bg=BG, fg=MUTED, font=("Segoe UI", 9), wraplength=940, justify="left")
+            bg=BG, fg=MUTED, font=(FONT, 11), wraplength=940, justify="left")
         note.pack(anchor="w", padx=8, pady=(0, 8))
         self.bootloader_output = tk.Text(unlock_tab, height=10, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                         relief="flat", font=("Consolas", 9), wrap="word")
+                                         relief="flat", font=(FONT, 11), wrap="word")
         self.bootloader_output.pack(fill="both", expand=True, padx=4, pady=(0, 8))
         self.bootloader_output.insert("1.0", "Načti stav zařízení. V ADB režimu lze zobrazit OEM unlock podporu a build; ve Fastboot režimu lze ověřit product, unlocked a unlock ability.\n")
 
@@ -13692,7 +14065,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         root_card.pack(fill="x", pady=(10, 10))
         root_info = tk.Label(root_card,
             text="1. Načti informace o zařízení.  2. Vyber stock boot.img / init_boot.img / vendor_boot.img / recovery.img z přesného stejného buildu.  3. ACID FLASH jej přenese do telefonu.  4. V Magisku zvol Install → Select and Patch a File.  5. Vrať magisk_patched*.img do PC a flashni jej do ověřeného oddílu.",
-            bg=PANEL, fg=MUTED, font=("Segoe UI", 9), wraplength=940, justify="left")
+            bg=PANEL, fg=MUTED, font=(FONT, 11), wraplength=940, justify="left")
         root_info.pack(anchor="w", padx=16, pady=(8, 12))
         row = tk.Frame(root_card, bg=PANEL)
         row.pack(fill="x", padx=14, pady=(0, 10))
@@ -13740,7 +14113,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(magisk_row, "Vybrat APK", self._root_pick_magisk_apk).pack(side="left")
         self._button(magisk_row, "Nainstalovat + spustit Magisk", self._root_install_magisk_apk, True).pack(side="left", padx=(8, 0))
         self.root_output = tk.Text(root_tab, height=9, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-                                   relief="flat", font=("Consolas", 9), wrap="word")
+                                   relief="flat", font=(FONT, 11), wrap="word")
         self.root_output.pack(fill="both", expand=True, padx=4, pady=(0, 8))
         self.root_output.insert("1.0", "Magisk musí patchnout stock image na stejném telefonu, na kterém bude obraz použit. Nepoužívej patched image z jiného zařízení, ani když má stejný model.\n")
 
@@ -13793,7 +14166,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(erow, "Analyzovat chybový kód", self._xiaomi_classify_error, True).pack(side="left")
         self._button(erow, "Zkontrolovat Python", self._xiaomi_python_status).pack(side="left", padx=8)
 
-        self.xiaomi_output = tk.Text(parent, height=13, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.xiaomi_output = tk.Text(parent, height=13, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.xiaomi_output.pack(fill="both", expand=True, padx=4, pady=(0, 8))
         self.xiaomi_output.insert("1.0", "Připoj Xiaomi / Redmi / POCO zařízení. V ADB režimu lze číst MIUI/HyperOS, model, codename a stav bootloaderu. Ve Fastboot režimu lze číst pouze dostupné Fastboot proměnné.\n\nDůležité: odemčení může smazat uživatelská data a snížit zabezpečení telefonu. Xiaomi může odmítnout žádost podle účtu, regionu, kvóty nebo čekací lhůty.\n")
 
@@ -13809,7 +14182,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         action.pack(fill="x", padx=14, pady=(0, 12))
         self._button(action, "Přenést na vybrané ADB zařízení", self._magisk_module_stage).pack(side="left")
         self._button(action, "Oficiální Magisk releases", lambda: webbrowser.open("https://github.com/topjohnwu/Magisk/releases")).pack(side="left", padx=8)
-        self.magisk_module_output = tk.Text(parent, height=17, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.magisk_module_output = tk.Text(parent, height=17, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.magisk_module_output.pack(fill="both", expand=True, padx=4, pady=(0, 8))
         self.magisk_module_output.insert("1.0", "Vyber ZIP modulu Magisk a spusť analýzu. ACID FLASH skripty neextrahuje ani nespouští.\nPo přenosu do telefonu otevři aplikaci Magisk → Modules → Install from storage a modul nainstaluj ručně až po vlastní kontrole.\n")
 
@@ -13847,7 +14220,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         detail.pack(fill="both", expand=True, pady=(0, 8))
         self.external_catalog_detail = tk.Text(
             detail, height=10, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.external_catalog_detail.pack(fill="both", expand=True, padx=14, pady=10)
         self.external_catalog_detail.insert(
@@ -13976,7 +14349,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         report_card.pack(fill="both", expand=True)
         self.apk_component_output = tk.Text(
             report_card, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word", height=20,
+            relief="flat", font=(FONT, 11), wrap="word", height=20,
         )
         self.apk_component_output.pack(fill="both", expand=True, padx=14, pady=12)
         self.apk_component_output.insert(
@@ -14543,12 +14916,12 @@ class AcidFlashApp(WorkflowPagesMixin):
         target.pack(fill="x", pady=(0, 10))
         row = tk.Frame(target, bg=PANEL)
         row.pack(fill="x", padx=14, pady=12)
-        self.dial_device_label = tk.Label(row, text="Zatím nebylo načteno zařízení.", bg=PANEL, fg=TEXT, font=("Segoe UI", 10, "bold"))
+        self.dial_device_label = tk.Label(row, text="Zatím nebylo načteno zařízení.", bg=PANEL, fg=TEXT, font=(FONT, 12, "bold"))
         self.dial_device_label.pack(side="left", fill="x", expand=True)
         self._button(row, "Načíst kódy pro zařízení", self._load_dial_codes, True).pack(side="right")
         search_row = tk.Frame(self.content, bg=BG)
         search_row.pack(fill="x", pady=(0, 8))
-        tk.Label(search_row, text="Hledat", bg=BG, fg=MUTED, font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Label(search_row, text="Hledat", bg=BG, fg=MUTED, font=(FONT, 11, "bold")).pack(side="left")
         self.dial_search_var = tk.StringVar()
         search = tk.Entry(search_row, textvariable=self.dial_search_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat")
         search.pack(side="left", fill="x", expand=True, padx=8, ipady=7)
@@ -14561,7 +14934,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             self.dial_tree.column(col, width=width, anchor="w")
         self.dial_tree.pack(fill="both", expand=True, padx=12, pady=10)
         self.dial_tree.bind("<<TreeviewSelect>>", self._on_dial_code_selected)
-        self.dial_detail = tk.Text(list_card, height=5, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Segoe UI", 9), wrap="word")
+        self.dial_detail = tk.Text(list_card, height=5, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.dial_detail.pack(fill="x", padx=12, pady=(0, 10))
         action_row = tk.Frame(list_card, bg=PANEL)
         action_row.pack(fill="x", padx=12, pady=(0, 12))
@@ -14656,7 +15029,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             self.command_tree.column(col, width=width, anchor="w")
         self.command_tree.pack(fill="both", expand=True, padx=12, pady=10)
         self.command_tree.bind("<<TreeviewSelect>>", self._on_command_selected)
-        self.command_detail = tk.Text(catalog, height=8, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.command_detail = tk.Text(catalog, height=8, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.command_detail.pack(fill="x", padx=12, pady=(0, 8))
         action = tk.Frame(catalog, bg=PANEL)
         action.pack(fill="x", padx=12, pady=(0, 12))
@@ -14718,13 +15091,50 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.clear_content()
         self._section_heading("Nastavení nástrojů", "Instaluj oficiální Platform Tools nebo nastav vlastní cesty. Nastavení se ukládá mezi spuštěními.")
 
+        appearance = self._card(
+            self.content, "Vzhled aplikace",
+            "Matrix rain pozadí, JetBrains Mono a barevné sekce, jejichž "
+            "odstíny se postupně plynule posouvají.")
+        appearance.pack(fill="x", pady=(0, 12))
+        arow = tk.Frame(appearance, bg=PANEL)
+        arow.pack(fill="x", padx=14, pady=12)
+        tk.Label(arow, text="Pozadí:", bg=PANEL, fg=TEXT,
+                 font=(FONT, 12, "bold")).pack(side="left")
+        bg_combo = ttk.Combobox(
+            arow, textvariable=self.background_choice, state="readonly",
+            width=24, values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
+        bg_combo.pack(side="left", padx=(8, 16))
+        bg_combo.bind("<<ComboboxSelected>>", self._on_background_selected)
+        tk.Checkbutton(
+            arow, text="Plynule měnit odstíny sekcí",
+            variable=self.auto_theme_var, command=self._toggle_auto_theme,
+            bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL,
+            font=(FONT, 12), relief="flat", bd=0).pack(side="left")
+        srow = tk.Frame(appearance, bg=PANEL)
+        srow.pack(fill="x", padx=14, pady=(0, 12))
+        tk.Label(srow, text="Rychlost změny odstínů:", bg=PANEL, fg=TEXT,
+                 font=(FONT, 12, "bold")).pack(side="left")
+        self.hue_speed_var = tk.DoubleVar(value=self.hue_speed)
+        tk.Scale(srow, from_=0.1, to=5.0, resolution=0.1, orient="horizontal",
+                 variable=self.hue_speed_var, length=160, bg=PANEL, fg=TEXT,
+                 troughcolor=PANEL2, highlightthickness=0,
+                 command=self._on_hue_speed).pack(side="left", padx=10)
+        tk.Label(srow, text="Velikost písma:", bg=PANEL, fg=TEXT,
+                 font=(FONT, 12, "bold")).pack(side="left", padx=(16, 0))
+        self.font_scale_var = tk.DoubleVar(value=self.font_scale)
+        tk.Scale(srow, from_=0.8, to=1.6, resolution=0.05, orient="horizontal",
+                 variable=self.font_scale_var, length=160, bg=PANEL, fg=TEXT,
+                 troughcolor=PANEL2, highlightthickness=0).pack(side="left", padx=10)
+        self._button(srow, "Použít písmo",
+                     self._apply_font_scale, True).pack(side="left", padx=8)
+
         managed = self.platform_manager.status()
         manager = self._card(self.content, "Android SDK Platform-Tools", "ADB a Fastboot jsou součástí jedné oficiální sady od Googlu.")
         manager.pack(fill="x", pady=(0, 12))
         details = (f"Instalační složka: {managed.directory}\n"
                    f"ADB: {managed.adb_version}\nFastboot: {managed.fastboot_version}\n"
                    f"Stav: {managed.message}")
-        tk.Label(manager, text=details, bg=PANEL, fg=TEXT, font=("Consolas", 9),
+        tk.Label(manager, text=details, bg=PANEL, fg=TEXT, font=(FONT, 11),
                  justify="left", anchor="w").pack(fill="x", padx=16, pady=12)
         manager_actions = tk.Frame(manager, bg=PANEL)
         manager_actions.pack(fill="x", padx=14, pady=(0, 14))
@@ -14741,7 +15151,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.ios_tools_dir_var = tk.StringVar(value=self.ios_device_diagnostics.tool_directory)
         ios_row = tk.Frame(card, bg=PANEL)
         ios_row.pack(fill="x", padx=14, pady=(12, 0))
-        tk.Label(ios_row, text="iOS Tools", width=10, anchor="w", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Label(ios_row, text="iOS Tools", width=10, anchor="w", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left")
         ttk.Entry(ios_row, textvariable=self.ios_tools_dir_var).pack(side="left", fill="x", expand=True, ipady=8, padx=8)
         self._button(ios_row, "Vybrat složku", self.choose_ios_tools_folder).pack(side="left")
         row = tk.Frame(card, bg=PANEL)
@@ -14756,15 +15166,15 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.java_path_var = tk.StringVar(value=self.java_path or shutil.which("java") or "")
         bundle_row = tk.Frame(bundle_card, bg=PANEL)
         bundle_row.pack(fill="x", padx=14, pady=(12, 0))
-        tk.Label(bundle_row, text="bundletool JAR", width=14, anchor="w", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Label(bundle_row, text="bundletool JAR", width=14, anchor="w", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left")
         tk.Entry(bundle_row, textvariable=self.bundletool_jar_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                 relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
+                 relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         self._button(bundle_row, "Vybrat JAR", self.browse_bundletool_jar).pack(side="left")
         java_row = tk.Frame(bundle_card, bg=PANEL)
         java_row.pack(fill="x", padx=14, pady=12)
-        tk.Label(java_row, text="Java", width=14, anchor="w", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Label(java_row, text="Java", width=14, anchor="w", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left")
         tk.Entry(java_row, textvariable=self.java_path_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                 relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
+                 relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=7, padx=8)
         self._button(java_row, "Vybrat Java", self.browse_java_executable).pack(side="left")
         self._button(bundle_card, "Uložit App Bundle nástroje", self.save_app_bundle_tools).pack(anchor="w", padx=14, pady=(0, 12))
 
@@ -14894,9 +15304,9 @@ class AcidFlashApp(WorkflowPagesMixin):
     def _tool_path_row(self, parent, label: str, variable: tk.StringVar):
         row = tk.Frame(parent, bg=PANEL)
         row.pack(fill="x", padx=14, pady=(12, 0))
-        tk.Label(row, text=label, width=10, anchor="w", bg=PANEL, fg=TEXT, font=("Segoe UI", 9, "bold")).pack(side="left")
+        tk.Label(row, text=label, width=10, anchor="w", bg=PANEL, fg=TEXT, font=(FONT, 11, "bold")).pack(side="left")
         tk.Entry(row, textvariable=variable, bg=PANEL2, fg=TEXT, insertbackground=TEXT,
-                 relief="flat", font=("Segoe UI", 9)).pack(side="left", fill="x", expand=True, ipady=8, padx=8)
+                 relief="flat", font=(FONT, 11)).pack(side="left", fill="x", expand=True, ipady=8, padx=8)
         self._button(row, "Procházet", lambda v=variable: self._browse_exe(v)).pack(side="left")
 
     def _browse_exe(self, variable: tk.StringVar):
@@ -14990,7 +15400,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         def field(row, col, label, key, width=34, values=None):
             cell = tk.Frame(body, bg=PANEL)
             cell.grid(row=row, column=col, sticky="ew", padx=(0 if col == 0 else 14, 0), pady=4)
-            tk.Label(cell, text=label.upper(), bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(cell, text=label.upper(), bg=PANEL, fg=MUTED, font=(FONT, 10, "bold")).pack(anchor="w")
             variable = tk.StringVar()
             self.service_form_vars[key] = variable
             if values:
@@ -15028,8 +15438,8 @@ class AcidFlashApp(WorkflowPagesMixin):
         ):
             cell = tk.Frame(body, bg=PANEL)
             cell.grid(row=row, column=0, columnspan=2, sticky="ew", pady=5)
-            tk.Label(cell, text=label, bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).pack(anchor="w")
-            widget = tk.Text(cell, height=height, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Segoe UI", 9), wrap="word")
+            tk.Label(cell, text=label, bg=PANEL, fg=MUTED, font=(FONT, 10, "bold")).pack(anchor="w")
+            widget = tk.Text(cell, height=height, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
             widget.pack(fill="x", pady=(3, 0))
             self.service_form_texts[key] = widget
 
@@ -15042,7 +15452,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         for label, key in (("VÝKUPNÍ NABÍDKA", "purchase_offer"), ("CÍLOVÁ PRODEJNÍ CENA", "target_resale_price"), ("ODHAD PRÁCE", "labor_estimate"), ("ODHAD DÍLŮ", "parts_estimate")):
             box = tk.Frame(price_row, bg=PANEL)
             box.pack(side="left", fill="x", expand=True, padx=(0, 8))
-            tk.Label(box, text=label, bg=PANEL, fg=MUTED, font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(box, text=label, bg=PANEL, fg=MUTED, font=(FONT, 10, "bold")).pack(anchor="w")
             ttk.Entry(box, textvariable=self.service_form_vars[key]).pack(fill="x", pady=(3, 0), ipady=4)
         self.service_authorized = tk.BooleanVar(value=False)
         ttk.Checkbutton(body, text="Mám oprávnění vlastníka / zákazníka provést požadovanou servisní operaci a zařízení převzít.",
@@ -15052,7 +15462,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(action, "Načíst z připojeného zařízení", self._service_center_fill_from_device).pack(side="left")
         self._button(action, "Přijmout zařízení a založit zakázku", self._service_center_create_ticket, True).pack(side="right")
         tk.Label(parent, text="Lokální evidence ukládá identifikátory, zákaznický kontakt a servisní historii do databáze ACID FLASH na tomto počítači. Nezadávej celé kopie občanských průkazů ani jiné nadbytečné osobní údaje.",
-                 bg=BG, fg=MUTED, font=("Segoe UI", 8), wraplength=950, justify="left").pack(anchor="w", pady=(2, 8))
+                 bg=BG, fg=MUTED, font=(FONT, 10), wraplength=950, justify="left").pack(anchor="w", pady=(2, 8))
 
     def _service_center_fill_from_device(self):
         device = self._selected_device_for(require_ready=False)
@@ -15140,7 +15550,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(row2, "Export protokolu HTML", self._service_center_export_report, True).pack(side="right", padx=4)
         detail = self._card(parent, "Detail zakázky", "Vyber záznam v tabulce. Zobrazí se identita, stav testů, externí kontroly a audit.")
         detail.pack(fill="both", expand=True)
-        self.service_ticket_detail = tk.Text(detail, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.service_ticket_detail = tk.Text(detail, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.service_ticket_detail.pack(fill="both", expand=True, padx=12, pady=10)
         self._service_center_refresh_jobs()
 
@@ -15149,7 +15559,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         card = self._card(parent, "Konektory poskytovatelů", "V této verzi lze uložit výsledek provedený v externí službě. Automatické API dotazy vyžadují smlouvu, účet a API přístup daného poskytovatele.")
         card.pack(fill="x", pady=(0, 12))
         tk.Label(card, text="Připravené integrační cíle: GSMA Device Check · Phonecheck API · M360 API · NSYS. Bez aktivních přihlašovacích údajů se žádná kontrola nevydává za ověřenou.",
-                 bg=PANEL, fg=TEXT, font=("Segoe UI", 10), wraplength=900, justify="left").pack(anchor="w", padx=14, pady=14)
+                 bg=PANEL, fg=TEXT, font=(FONT, 12), wraplength=900, justify="left").pack(anchor="w", padx=14, pady=14)
         form = self._card(parent, "Zapsat výsledek externí kontroly", "Vyber zakázku v záložce Zakázky a následně ulož skutečný výsledek z portálu/API poskytovatele.")
         form.pack(fill="x", pady=(0, 12))
         row = tk.Frame(form, bg=PANEL)
@@ -15167,7 +15577,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         ttk.Entry(row, textvariable=self.service_risk_reference, width=24).pack(side="left", padx=8, ipady=4)
         self._button(row, "Zapsat k zakázce", self._service_center_record_risk, True).pack(side="left", padx=6)
         tk.Label(parent, text="U výsledků CLEAR/FLAGGED musí být uveden konkrétní poskytovatel a reference. Kontrola IMEI sama o sobě nepotvrzuje vlastnictví ani legální původ zařízení. Pokud provider není připojen, nastav INCONCLUSIVE.",
-                 bg=BG, fg=MUTED, font=("Segoe UI", 8), wraplength=950, justify="left").pack(anchor="w")
+                 bg=BG, fg=MUTED, font=(FONT, 10), wraplength=950, justify="left").pack(anchor="w")
 
     def _service_center_refresh_jobs(self):
         if not hasattr(self, "service_ticket_tree") or not self.service_ticket_tree.winfo_exists():
@@ -15358,7 +15768,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         dialog.geometry("900x620")
         dialog.configure(bg=BG)
         tk.Label(dialog, text=f"{code} · {ticket['manufacturer']} {ticket['model']}", bg=BG, fg=TEXT,
-                 font=("Segoe UI", 15, "bold")).pack(anchor="w", padx=16, pady=(14, 6))
+                 font=(FONT, 17, "bold")).pack(anchor="w", padx=16, pady=(14, 6))
         tree = ttk.Treeview(dialog, columns=("category", "label", "result"), show="headings", height=15)
         for key, label, width in (("category", "OBLAST", 160), ("label", "TEST / KONTROLA", 480), ("result", "VÝSLEDEK", 140)):
             tree.heading(key, text=label)
@@ -15398,7 +15808,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(controls, "Uložit výsledek", save_check, True).pack(side="left", padx=8)
         self._button(controls, "Zavřít", dialog.destroy).pack(side="right")
         tk.Label(dialog, text="PASS = prošlo · FAIL = závada · NOT_TESTED = neotestováno · NOT_APPLICABLE = nevztahuje se",
-                 bg=BG, fg=MUTED, font=("Segoe UI", 8)).pack(anchor="w", padx=16, pady=(0, 12))
+                 bg=BG, fg=MUTED, font=(FONT, 10)).pack(anchor="w", padx=16, pady=(0, 12))
 
     def _service_center_export_report(self):
         code = self._service_center_selected_code()
@@ -15433,13 +15843,13 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.scrcpy_path_var = tk.StringVar(value=self.scrcpy_manager.executable)
         tk.Entry(
             path_row, textvariable=self.scrcpy_path_var, bg=PANEL2, fg=TEXT,
-            insertbackground=TEXT, relief="flat", font=("Segoe UI", 9),
+            insertbackground=TEXT, relief="flat", font=(FONT, 11),
         ).pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._button(path_row, "Vybrat scrcpy.exe", self._scrcpy_browse).pack(side="left")
         self._button(path_row, "Ověřit verzi", self._scrcpy_probe, True).pack(side="left", padx=(8, 0))
         action_link = tk.Label(
             source, text="Oficiální scrcpy releases: github.com/Genymobile/scrcpy/releases",
-            bg=PANEL, fg=ACCENT2, cursor="hand2", font=("Segoe UI", 8, "underline"),
+            bg=PANEL, fg=ACCENT2, cursor="hand2", font=(FONT, 10, "underline"),
         )
         action_link.pack(anchor="w", padx=14, pady=(0, 10))
         action_link.bind("<Button-1>", lambda _e: webbrowser.open("https://github.com/Genymobile/scrcpy/releases"))
@@ -15508,7 +15918,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             value=f"Aktivní relace: {self.scrcpy_manager.active_serial}" if self.scrcpy_manager.is_running()
             else "Stav: připraveno. Vyber scrcpy.exe a autorizované ADB zařízení."
         )
-        tk.Label(controls, textvariable=self.scrcpy_status_var, bg=PANEL, fg=ACCENT2, font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=14, pady=(0, 12))
+        tk.Label(controls, textvariable=self.scrcpy_status_var, bg=PANEL, fg=ACCENT2, font=(FONT, 11, "bold")).pack(anchor="w", padx=14, pady=(0, 12))
 
     def _scrcpy_browse(self):
         path = filedialog.askopenfilename(
@@ -15659,7 +16069,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Entry(zrow, textvariable=self.magisk_zygisk_path_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._button(zrow, "Vybrat ZIP", self._magisk_zygisk_pick).pack(side="left")
         self._button(zrow, "Analyzovat", self._magisk_zygisk_inspect, True).pack(side="left", padx=8)
-        self.magisk_zygisk_output = tk.Text(zygisk_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.magisk_zygisk_output = tk.Text(zygisk_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.magisk_zygisk_output.pack(fill="x", padx=14, pady=(0, 12))
         self.magisk_zygisk_output.insert("1.0", "Zygisk Next je samostatná implementace Zygisk pro Magisk/KernelSU. U Magisku musí být vestavěný Zygisk vypnutý a nesmí běžet konkurenční root implementace.")
         self.magisk_zygisk_output.configure(state="disabled")
@@ -15811,7 +16221,7 @@ class AcidFlashApp(WorkflowPagesMixin):
 
         self.root_platform_output = tk.Text(
             self.content, height=10, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word",
+            relief="flat", font=(FONT, 11), wrap="word",
         )
         self.root_platform_output.pack(fill="both", expand=True, padx=4, pady=(0, 8))
         self.root_platform_output.insert(
@@ -16037,7 +16447,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         tk.Entry(row, textvariable=self.twrp_manifest_path_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
         self._button(row, "Vybrat manifest ZIP/XML", self._twrp_manifest_pick).pack(side="left")
         self._button(row, "Analyzovat manifest", self._twrp_manifest_inspect, True).pack(side="left", padx=8)
-        self.twrp_manifest_output = tk.Text(manifest_card, height=7, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.twrp_manifest_output = tk.Text(manifest_card, height=7, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.twrp_manifest_output.pack(fill="x", padx=14, pady=(0, 12))
         self.twrp_manifest_output.insert("1.0", "Vyber přiložený ZIP s default.xml nebo soubor manifestu. Nástroj pouze čte XML.")
         self.twrp_manifest_output.configure(state="disabled")
@@ -16068,7 +16478,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             "Read-only dotazy Fastboot getvar. Výstup neprokazuje kompatibilitu obrazu; vždy je potřeba přesné device tree a codename.",
         )
         fastboot_card.pack(fill="x", pady=(0, 10))
-        self.twrp_fastboot_output = tk.Text(fastboot_card, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.twrp_fastboot_output = tk.Text(fastboot_card, height=6, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.twrp_fastboot_output.pack(fill="x", padx=14, pady=10)
         self._button(fastboot_card, "Zkontrolovat oddíly vybraného Fastboot zařízení", self._twrp_fastboot_inspect).pack(anchor="w", padx=14, pady=(0, 12))
         self._button(self.content, "Oficiální TWRP", lambda: webbrowser.open("https://twrp.me/")).pack(anchor="w")
@@ -16161,7 +16571,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(row, "Detekovat Termux a pluginy", self._termux_inspect_device, True).pack(side="left")
         self._button(row, "Oficiální Termux GitHub", lambda: webbrowser.open("https://github.com/termux/termux-app")).pack(side="left", padx=8)
         self._button(row, "Termux packages", lambda: webbrowser.open("https://github.com/termux/termux-packages")).pack(side="left", padx=8)
-        self.termux_device_output = tk.Text(status_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.termux_device_output = tk.Text(status_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.termux_device_output.pack(fill="x", padx=14, pady=(0, 12))
         self.termux_device_output.insert("1.0", "Vyber zařízení v ADB režimu a spusť detekci.")
         self.termux_device_output.configure(state="disabled")
@@ -16343,7 +16753,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(aidl_row, "Spustit AIDL audit", self._aidl_inspect, True).pack(side="left")
         self.aidl_path_var = tk.StringVar()
         tk.Entry(aidl_card, textvariable=self.aidl_path_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(fill="x", padx=14, pady=(0, 10), ipady=6)
-        self.aidl_output = tk.Text(aidl_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.aidl_output = tk.Text(aidl_card, height=8, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.aidl_output.pack(fill="x", padx=14, pady=(0, 12))
         self.aidl_output.insert("1.0", "Audit čte pouze .aidl a Android.bp soubory. Nic nekompiluje a žádné AIDL služby nenasazuje.")
         self.aidl_output.configure(state="disabled")
@@ -16359,7 +16769,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(gbl_row, "Analyzovat release", self._gbl_inspect, True).pack(side="left", padx=8)
         self.gbl_path_var = tk.StringVar()
         tk.Entry(gbl_card, textvariable=self.gbl_path_var, bg=PANEL2, fg=TEXT, insertbackground=TEXT, relief="flat").pack(fill="x", padx=14, pady=(0, 10), ipady=6)
-        self.gbl_output = tk.Text(gbl_card, height=7, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=("Consolas", 9), wrap="word")
+        self.gbl_output = tk.Text(gbl_card, height=7, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat", font=(FONT, 11), wrap="word")
         self.gbl_output.pack(fill="x", padx=14, pady=(0, 12))
         self.gbl_output.insert("1.0", "Vyber oficiální GBL release ZIP. Inspekce nevykoná flash ani změnu bootloaderu.")
         self.gbl_output.configure(state="disabled")
@@ -16492,7 +16902,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(row, "Exportovat JSON", self._export_device_intelligence).pack(side="left", padx=8)
         self._button(row, "Export pro zákaznický portál", self._export_customer_portal_report).pack(side="left", padx=8)
         self.device_intelligence_output = tk.Text(self.content, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word", height=24)
+            relief="flat", font=(FONT, 11), wrap="word", height=24)
         self.device_intelligence_output.pack(fill="both", expand=True)
         self.device_intelligence_output.insert("1.0", "Vyber zařízení v horní liště a spusť diagnostiku.")
         self.device_intelligence_output.configure(state="disabled")
@@ -16556,7 +16966,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(tool_row, "Nastavit payload-dumper-go…", self._firmware_lab_choose_external).pack(side="left")
         self._button(tool_row, "Vypsat oddíly externím nástrojem", self._firmware_lab_external_list).pack(side="left", padx=8)
         self.firmware_lab_output = tk.Text(self.content, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word", height=24)
+            relief="flat", font=(FONT, 11), wrap="word", height=24)
         self.firmware_lab_output.pack(fill="both", expand=True)
         self.firmware_lab_output.insert("1.0", "Vyber firmware soubor a spusť read-only analýzu.")
         self.firmware_lab_output.configure(state="disabled")
@@ -16620,7 +17030,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.lock_authorized_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(row, text="Potvrzuji, že mám oprávnění zařízení diagnostikovat a servisovat", variable=self.lock_authorized_var).pack(side="left")
         self.lock_evidence = tk.Text(self.content, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word", height=10)
+            relief="flat", font=(FONT, 11), wrap="word", height=10)
         self.lock_evidence.pack(fill="x", pady=(0, 8))
         self.lock_evidence.insert("1.0", "Vlož sem výstup diagnostiky ADB/Fastboot nebo servisní hlášení. Nepřidávej hesla, tokeny ani osobní údaje.\n\nPříklady: fastboot getvar all (před sdílením odstraň sériová čísla), adb shell dumpsys device_policy")
         actions = tk.Frame(self.content, bg=BG); actions.pack(fill="x", pady=(0, 8))
@@ -16628,7 +17038,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(actions, "Analyzovat zámky", self._lock_service_analyze).pack(side="left", padx=8)
         self._button(actions, "Exportovat protokol JSON", self._lock_service_export).pack(side="left")
         self.lock_service_output = tk.Text(self.content, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word", height=17)
+            relief="flat", font=(FONT, 11), wrap="word", height=17)
         self.lock_service_output.pack(fill="both", expand=True)
         self.lock_service_output.insert("1.0", "Výstup analýzy se zobrazí zde.\n\nPodporované operace: oficiální OEM odemknutí bootloaderu, ověření SIM odblokování operátorem, kontrola stavu FRP/Activation Lock/MDM a servisní evidence. Obcházení těchto zámků není součástí aplikace.")
         self.lock_service_output.configure(state="disabled")
@@ -16690,7 +17100,7 @@ class AcidFlashApp(WorkflowPagesMixin):
         self._button(row, "Skenovat USB / PnP", self._usb_lab_scan, True).pack(side="left")
         self._button(row, "ADB transfer test (1 MiB)", self._usb_lab_transfer).pack(side="left", padx=8)
         self.usb_lab_output = tk.Text(self.content, bg=PANEL, fg=TEXT, insertbackground=TEXT,
-            relief="flat", font=("Consolas", 9), wrap="word", height=24)
+            relief="flat", font=(FONT, 11), wrap="word", height=24)
         self.usb_lab_output.pack(fill="both", expand=True)
         self.usb_lab_output.insert("1.0", "USB PnP scan funguje ve Windows. ADB transfer test vyžaduje autorizované ADB zařízení.")
         self.usb_lab_output.configure(state="disabled")
@@ -16787,9 +17197,11 @@ class AcidFlashApp(WorkflowPagesMixin):
         self.active_section = name
         for section, button in self.nav_buttons.items():
             active = section == name
-            button.configure(bg=SELECTED if active else PANEL,
-                             fg=ACCENT if active else TEXT,
-                             font=("Segoe UI", 9, "bold" if active else "normal"))
+            group = next((g for g, items in NAV_GROUPS if section in items), "")
+            color = section_color(group, self.hue_offset)
+            button.configure(bg=color if active else PANEL,
+                             fg="#04120a" if active else TEXT,
+                             font=(FONT, 12, "bold" if active else "normal"))
         if name == "Přehled":
             self._overview()
         elif name == "Device Intelligence":
@@ -16856,6 +17268,8 @@ class AcidFlashApp(WorkflowPagesMixin):
             self._android_diagnostics_page()
         elif name == "Správa zařízení":
             self._device_management_page()
+        elif name == "Firemní správa":
+            self._enterprise_page()
         elif name == "Skrytá nastavení":
             self._android_settings_shortcuts_page()
         elif name == "Ovladače USB":
@@ -16905,7 +17319,7 @@ class AcidFlashApp(WorkflowPagesMixin):
             card = self._card(self.content, "Modul ve vývoji", "Základní rozhraní je připravené.")
             card.pack(fill="x")
             tk.Label(card, text="Tento modul zatím neprovádí žádné operace. Další vývoj doplní kontroly kompatibility, protokolování a potvrzovací kroky.",
-                     bg=PANEL, fg=MUTED, font=("Segoe UI", 9), wraplength=800, justify="left").pack(anchor="w", padx=16, pady=14)
+                     bg=PANEL, fg=MUTED, font=(FONT, 11), wraplength=800, justify="left").pack(anchor="w", padx=16, pady=14)
 
 
 def run():

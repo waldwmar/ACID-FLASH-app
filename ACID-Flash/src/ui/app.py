@@ -151,8 +151,9 @@ from src.core.phone_backup import PhoneBackup
 from src.core.tool_center import ToolCenter
 from src.ui import theme as ui_theme
 from src.ui.theme import (
-    BACKGROUND_LABELS, BACKGROUND_MODES, MatrixRain, SECTION_COLORS,
-    assets_dir, darken, register_bundled_fonts, section_color, shift_hue,
+    BACKGROUND_LABELS, BACKGROUND_MODES, AcidNotebook, AcidScrollbar,
+    MatrixRain, SECTION_COLORS,
+    assets_dir, darken, register_bundled_fonts, section_color,
 )
 
 FONT = ui_theme.FONT_FAMILY
@@ -464,15 +465,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             self.background_mode = "animated"
         self.background_choice = tk.StringVar(
             value=BACKGROUND_LABELS[self.background_mode])
-        # Plynulý posun odstínů sekcí (výchozí zapnuto, pomalu).
-        self.auto_theme_var = tk.BooleanVar(
-            value=self.saved_settings.get("hue_shift", "1") == "1")
-        try:
-            self.hue_speed = float(self.saved_settings.get("hue_speed", "1.0"))
-        except (TypeError, ValueError):
-            self.hue_speed = 1.0
-        self.hue_speed = min(5.0, max(0.1, self.hue_speed))
-        self.hue_offset = 0.0
+        # Barvy sekcí jsou pevné (střídání odstínů odstraněno).
         try:
             self.font_scale = float(self.saved_settings.get("font_scale", "1.0"))
         except (TypeError, ValueError):
@@ -484,7 +477,6 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
                               self._base_tk_scaling * self.font_scale)
         except tk.TclError:
             self._base_tk_scaling = 1.0
-        self._theme_cycle_after = None
         self.matrix_rain = None
         self._logo_image = None
         # Bundled tools (tools/ next to the exe or in the repository) are
@@ -681,8 +673,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self._layout()
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         self.refresh_devices()
-        if self.auto_theme_var.get():
-            self._schedule_hue_shift()
+        self.root.after(700, self._maybe_first_run_downloads)
         self.root.after(250, self._poll_sideload_result)
         self.root.after(250, self._poll_background_task)
 
@@ -712,7 +703,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
     def _active_color(self) -> str:
         group = next((g for g, items in NAV_GROUPS
                       if getattr(self, "active_section", "") in items), "ANDROID")
-        return section_color(group, getattr(self, "hue_offset", 0.0))
+        return section_color(group)
 
     def _style(self) -> None:
         style = ttk.Style()
@@ -729,16 +720,22 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         style.configure("TCombobox", fieldbackground=PANEL2, background=PANEL2, foreground=TEXT,
                         arrowcolor=ACCENT, bordercolor=BORDER)
         style.map("TCombobox", fieldbackground=[("readonly", PANEL2)], foreground=[("readonly", TEXT)])
+        for orient in ("Vertical", "Horizontal"):
+            style.configure(f"{orient}.TScrollbar", width=26, arrowsize=20,
+                            background=ACCENT, troughcolor=PANEL2,
+                            bordercolor=BORDER, arrowcolor=BG)
+            style.map(f"{orient}.TScrollbar",
+                      background=[("active", ACCENT), ("pressed", ACCENT)])
         style.configure("TNotebook", background=BG, borderwidth=0)
-        style.configure("TNotebook.Tab", background=PANEL2, foreground=MUTED, padding=(14, 8),
-                        font=(FONT, 11, "bold"))
+        style.configure("TNotebook.Tab", background=PANEL2, foreground=TEXT, padding=(18, 11),
+                        font=(FONT, 12, "bold"))
         style.map("TNotebook.Tab", background=[("selected", SELECTED)], foreground=[("selected", ACCENT)])
 
     def _button(self, parent, text, command, primary=False):
         color = self._active_color()
         return tk.Button(parent, text=text, command=command, bg=color if primary else PANEL2,
                          fg="#04120a" if primary else TEXT,
-                         activebackground=shift_hue(color, 18) if primary else darken(color, 0.35),
+                         activebackground=darken(color, 0.75) if primary else darken(color, 0.35),
                          activeforeground=BG if primary else TEXT, relief="flat", bd=0,
                          padx=15, pady=9, font=(FONT, 11, "bold"), cursor="hand2",
                          highlightthickness=0)
@@ -763,8 +760,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.root.configure(bg=BG)
         # Matrix rain pozadí za celým oknem; panely nad ním jsou
         # neprůhledné a barevně odlišené, déšť je vidět kolem nich.
-        self.matrix_rain = MatrixRain(self.root, mode=self.background_mode,
-                                      hue_offset=self.hue_offset)
+        self.matrix_rain = MatrixRain(self.root, mode=self.background_mode)
         self.matrix_rain.place(x=0, y=0, relwidth=1, relheight=1)
         header = tk.Frame(self.root, bg=PANEL, highlightthickness=2,
                           highlightbackground=self._active_color())
@@ -806,13 +802,6 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             width=24, values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
         self.background_combo.pack(side="left", padx=(0, 6), pady=10)
         self.background_combo.bind("<<ComboboxSelected>>", self._on_background_selected)
-        self.auto_theme_check = tk.Checkbutton(
-            controls, text="Měnit odstíny", variable=self.auto_theme_var,
-            command=self._toggle_auto_theme,
-            bg=PANEL, fg=MUTED, selectcolor=PANEL2, activebackground=PANEL,
-            activeforeground=ACCENT, font=(FONT, 10, "bold"), relief="flat", bd=0,
-        )
-        self.auto_theme_check.pack(side="left", padx=(0, 8))
         self._button(controls, "↻ Obnovit", self.refresh_devices, True).pack(side="left", pady=8)
 
         body = tk.Frame(self.root, bg=BG)
@@ -834,7 +823,8 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         nav_body = tk.Frame(nav, bg=PANEL)
         nav_body.pack(fill="both", expand=True, padx=(8, 3), pady=(0, 8))
         nav_canvas = tk.Canvas(nav_body, bg=PANEL, highlightthickness=0, bd=0)
-        nav_scroll = ttk.Scrollbar(nav_body, orient="vertical", command=nav_canvas.yview)
+        nav_scroll = AcidScrollbar(nav_body, orient="vertical", command=nav_canvas.yview,
+                                   color=self._active_color())
         nav_canvas.configure(yscrollcommand=nav_scroll.set)
         nav_scroll.pack(side="right", fill="y")
         nav_canvas.pack(side="left", fill="both", expand=True)
@@ -842,15 +832,42 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.nav_window = nav_canvas.create_window((0, 0), window=self.nav_inner, anchor="nw")
         self.nav_inner.bind("<Configure>", lambda _e: nav_canvas.configure(scrollregion=nav_canvas.bbox("all")))
         nav_canvas.bind("<Configure>", lambda e: nav_canvas.itemconfigure(self.nav_window, width=e.width))
-        nav_canvas.bind("<MouseWheel>", lambda e: nav_canvas.yview_scroll(int(-1 * (e.delta / 120)), "units"))
+        self.nav_scroll = nav_scroll
         self.nav_canvas = nav_canvas
         self.nav_buttons: dict[str, tk.Button] = {}
         self._draw_nav_items()
         tk.Label(nav, text=f"ACID FLASH  •  {len(NAV_ITEMS)} MODULŮ", bg=PANEL, fg=MUTED,
                  font=(FONT, 9, "bold")).pack(side="bottom", anchor="w", padx=14, pady=12)
 
-        self.content = tk.Frame(body, bg=BG)
-        self.content.pack(side="left", fill="both", expand=True)
+        # Obsah stránky v posuvném plátně: výrazný svislý i vodorovný
+        # posuvník, kolečko myši kdekoli v obsahu (mimo stromy/texty,
+        # které si kolečko obsluhují samy).
+        content_outer = tk.Frame(body, bg=BG)
+        content_outer.pack(side="left", fill="both", expand=True)
+        self.content_canvas = tk.Canvas(content_outer, bg=BG,
+                                        highlightthickness=0, bd=0)
+        self.content_vscroll = AcidScrollbar(
+            content_outer, orient="vertical",
+            command=self.content_canvas.yview, color=self._active_color())
+        self.content_hscroll = AcidScrollbar(
+            content_outer, orient="horizontal",
+            command=self.content_canvas.xview, color=self._active_color())
+        self.content_canvas.configure(
+            yscrollcommand=self.content_vscroll.set,
+            xscrollcommand=self.content_hscroll.set)
+        self.content_vscroll.pack(side="right", fill="y")
+        self.content_hscroll.pack(side="bottom", fill="x")
+        self.content_canvas.pack(side="left", fill="both", expand=True)
+        self.content = tk.Frame(self.content_canvas, bg=BG)
+        self._content_window = self.content_canvas.create_window(
+            (0, 0), window=self.content, anchor="nw")
+        self.content.bind("<Configure>", lambda _e: self._sync_content_scroll())
+        self.content_canvas.bind(
+            "<Configure>", lambda _e: self._sync_content_scroll())
+        self.root.bind_all("<MouseWheel>", self._on_global_wheel, add="+")
+        self.root.bind_all("<Shift-MouseWheel>", self._on_global_wheel, add="+")
+        self.root.bind_all("<Button-4>", self._on_global_wheel, add="+")
+        self.root.bind_all("<Button-5>", self._on_global_wheel, add="+")
         footer = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
         footer.pack(fill="x", side="bottom", padx=18, pady=(0, 14))
         tk.Label(footer, textvariable=self.status, bg=PANEL, fg=MUTED,
@@ -868,7 +885,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             matches = [item for item in items if not query or query in item.casefold()]
             if not matches:
                 continue
-            color = section_color(group, self.hue_offset)
+            color = section_color(group)
             header = tk.Frame(self.nav_inner, bg=color)
             header.pack(fill="x", padx=3, pady=(14, 4))
             tk.Label(header, text=group, bg=color, fg="#04120a",
@@ -900,9 +917,6 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             self.matrix_rain.set_mode(mode)
         self.status.set(f"Pozadí: {label}.")
 
-    def _on_hue_speed(self, value) -> None:
-        self.hue_speed = min(5.0, max(0.1, float(value)))
-        self.settings_store.save({"hue_speed": str(self.hue_speed)})
 
     def _apply_font_scale(self) -> None:
         self.font_scale = min(1.6, max(0.8, float(self.font_scale_var.get())))
@@ -925,35 +939,8 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.select_section(self.active_section)
         self.refresh_devices()
 
-    def _toggle_auto_theme(self) -> None:
-        enabled = bool(self.auto_theme_var.get())
-        self.settings_store.save({"hue_shift": "1" if enabled else "0"})
-        if self._theme_cycle_after:
-            try:
-                self.root.after_cancel(self._theme_cycle_after)
-            except tk.TclError:
-                pass
-            self._theme_cycle_after = None
-        if enabled:
-            self._schedule_hue_shift()
-        self.status.set("Plynulá změna odstínů zapnuta."
-                        if enabled else "Plynulá změna odstínů vypnuta.")
 
-    def _schedule_hue_shift(self) -> None:
-        if self.auto_theme_var.get():
-            self._theme_cycle_after = self.root.after(400, self._shift_hues)
 
-    def _shift_hues(self) -> None:
-        """Posuň odstíny všech sekcí o kousek; každá si drží svou barvu."""
-        self._theme_cycle_after = None
-        if not self.auto_theme_var.get():
-            return
-        self.hue_offset = (self.hue_offset + 0.6 * self.hue_speed) % 360
-        # Překresli jen navigaci a pozadí – obsah stránky se neruší.
-        self._draw_nav_items()
-        if self.matrix_rain is not None and self.matrix_rain.winfo_exists():
-            self.matrix_rain.set_hue_offset(self.hue_offset)
-        self._schedule_hue_shift()
 
     def _on_header_device_selected(self, _event=None) -> None:
         label = self.header_device_var.get()
@@ -987,6 +974,173 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
     def clear_content(self):
         for child in self.content.winfo_children():
             child.destroy()
+        canvas = getattr(self, "content_canvas", None)
+        if canvas is not None and canvas.winfo_exists():
+            canvas.xview_moveto(0)
+            canvas.yview_moveto(0)
+        color = self._active_color()
+        for bar in (getattr(self, "content_vscroll", None),
+                    getattr(self, "content_hscroll", None),
+                    getattr(self, "nav_scroll", None)):
+            if bar is not None and bar.winfo_exists():
+                bar.set_color(color)
+
+
+    def _notebook(self, parent):
+        """Výrazné záložky v barvě sekce, celé názvy, zalomení do řad."""
+        return AcidNotebook(parent, color=self._active_color())
+
+    def _sync_content_scroll(self):
+        canvas = getattr(self, "content_canvas", None)
+        if canvas is None or not canvas.winfo_exists():
+            return
+        canvas.update_idletasks()
+        width = max(canvas.winfo_width(), self.content.winfo_reqwidth())
+        height = max(canvas.winfo_height(), self.content.winfo_reqheight())
+        canvas.itemconfigure(self._content_window, width=width, height=height)
+        canvas.configure(scrollregion=(0, 0, width, height))
+
+    def _on_global_wheel(self, event):
+        """Kolečko myši: navigace modulů, nebo obsah stránky.
+
+        Stromy, texty a seznamy si kolečko obsluhují samy – těm ho
+        necháváme. Shift+kolečko posouvá obsah vodorovně.
+        """
+        widget = event.widget
+        try:
+            klass = widget.winfo_class()
+        except tk.TclError:
+            return
+        if klass in ("Treeview", "Text", "Listbox", "TCombobox", "Combobox"):
+            return
+        if getattr(event, "num", None) in (4, 5):
+            delta = 3 if event.num == 5 else -3
+        else:
+            delta = -3 if getattr(event, "delta", 0) > 0 else 3
+        # Je kurzor nad navigací modulů?
+        node = widget
+        while node is not None:
+            if node is getattr(self, "nav_inner", None) or \
+                    node is getattr(self, "nav_canvas", None):
+                self.nav_canvas.yview_scroll(delta, "units")
+                return "break"
+            node = getattr(node, "master", None)
+        canvas = getattr(self, "content_canvas", None)
+        if canvas is not None and canvas.winfo_exists():
+            if event.state & 0x0001:  # Shift
+                canvas.xview_scroll(delta, "units")
+            else:
+                canvas.yview_scroll(delta, "units")
+            return "break"
+
+    # --- první spuštění: stažení všech dodatečných souborů ---
+    def _maybe_first_run_downloads(self):
+        if self.saved_settings.get("first_run_downloads") in ("done", "skipped"):
+            return
+        from src.core import first_run_downloads as frd
+        missing = frd.missing_items()
+        if not missing:
+            self.settings_store.save({"first_run_downloads": "done"})
+            return
+        self._first_run_dialog(missing)
+
+    def _first_run_dialog(self, missing=None, forced=False):
+        from src.core import first_run_downloads as frd
+        if missing is None:
+            missing = frd.missing_items()
+        dialog = tk.Toplevel(self.root)
+        dialog.title("ACID FLASH – dodatečné soubory a databáze")
+        dialog.configure(bg=PANEL)
+        dialog.geometry("760x640")
+        dialog.minsize(640, 520)
+        dialog.transient(self.root)
+        color = self._active_color()
+        tk.Label(dialog, text="Stáhnout všechny dodatečné soubory?",
+                 bg=PANEL, fg=color, font=(FONT, 16, "bold")).pack(
+                     anchor="w", padx=18, pady=(16, 4))
+        if missing:
+            total = sum(i.size_mb for i in missing)
+            intro = (f"Chybí {len(missing)} položek (přibližně {total:.0f} MB). "
+                     "Aplikace je stáhne sama z oficiálních zdrojů a ověří "
+                     "kontrolní součty, nemusíš nic stahovat ručně. "
+                     "Ovladače se jen stáhnou, instalují se zvlášť "
+                     "v záložce ovladačů.")
+        else:
+            intro = "Všechny dodatečné soubory a databáze už jsou v počítači."
+        tk.Label(dialog, text=intro, bg=PANEL, fg=TEXT, font=(FONT, 11),
+                 wraplength=700, justify="left").pack(
+                     anchor="w", padx=18, pady=(0, 10))
+        listing = tk.Text(dialog, bg=PANEL2, fg=TEXT, relief="flat",
+                          font=(FONT, 11), wrap="word", height=14)
+        scroll = AcidScrollbar(dialog, orient="vertical",
+                               command=listing.yview, color=color)
+        listing.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y", padx=(0, 12), pady=4)
+        listing.pack(fill="both", expand=True, padx=(18, 6), pady=4)
+        category = None
+        for item in missing:
+            if item.category != category:
+                category = item.category
+                listing.insert("end", f"\n{category.upper()}\n")
+            listing.insert(
+                "end", f"  • {item.name}  (~{item.size_mb:.0f} MB)"
+                + (f" – {item.note}" if item.note else "") + "\n")
+        listing.configure(state="disabled")
+        progress_var = tk.DoubleVar(value=0)
+        progress = ttk.Progressbar(dialog, variable=progress_var, maximum=100)
+        progress.pack(fill="x", padx=18, pady=(10, 4))
+        status_var = tk.StringVar(value="")
+        tk.Label(dialog, textvariable=status_var, bg=PANEL, fg=MUTED,
+                 font=(FONT, 10), wraplength=700, justify="left").pack(
+                     anchor="w", padx=18)
+        buttons = tk.Frame(dialog, bg=PANEL)
+        buttons.pack(fill="x", padx=18, pady=14)
+        cancel_event = threading.Event()
+
+        def finish(message):
+            status_var.set(message)
+            self.status.set(message.splitlines()[0] if message else "")
+
+        def run_download():
+            download_btn.configure(state="disabled")
+            skip_btn.configure(state="disabled")
+            cancel_btn.configure(state="normal")
+
+            def on_progress(index, total, name, frac, message):
+                overall = ((index - 1) + frac) / max(total, 1) * 100
+                self.root.after(0, lambda: (
+                    progress_var.set(overall), status_var.set(message)))
+
+            def worker():
+                report = frd.download_all(
+                    missing, progress=on_progress, cancel_event=cancel_event)
+                if not report.cancelled and not report.failed:
+                    self.settings_store.save({"first_run_downloads": "done"})
+                self.root.after(0, lambda: (
+                    finish(report.summary()),
+                    cancel_btn.configure(state="disabled"),
+                    skip_btn.configure(state="normal", text="Zavřít"),
+                    self.refresh_devices()))
+            threading.Thread(target=worker, daemon=True).start()
+
+        download_btn = self._button(buttons, "Stáhnout vše", run_download, True)
+        download_btn.pack(side="left")
+        if not missing:
+            download_btn.configure(state="disabled")
+        cancel_btn = self._button(buttons, "Přerušit stahování",
+                                  cancel_event.set)
+        cancel_btn.configure(state="disabled")
+        cancel_btn.pack(side="left", padx=8)
+
+        def skip():
+            if not forced:
+                self.settings_store.save({"first_run_downloads": "skipped"})
+            dialog.destroy()
+        skip_btn = self._button(
+            buttons, "Přeskočit (nabídnout v Nastavení)" if not forced
+            else "Zavřít", skip)
+        skip_btn.pack(side="right")
+        dialog.grab_set()
 
     def _section_heading(self, title: str, subtitle: str):
         group = next((g for g, items in NAV_GROUPS
@@ -1192,7 +1346,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         grid_box.pack(side="left", fill="both", expand=True)
         grid_canvas = tk.Canvas(grid_box, bg=PANEL, highlightthickness=0, bd=0,
                                 height=330)
-        grid_scroll = ttk.Scrollbar(grid_box, orient="vertical",
+        grid_scroll = AcidScrollbar(grid_box, orient="vertical",
                                     command=grid_canvas.yview)
         grid_canvas.configure(yscrollcommand=grid_scroll.set)
         grid_scroll.pack(side="right", fill="y")
@@ -1789,7 +1943,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         for key, label, width in columns:
             tree.heading(key, text=label)
             tree.column(key, width=width, anchor="w")
-        scroll = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        scroll = AcidScrollbar(frame, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         tree.pack(side="left", fill="both", expand=True)
@@ -1950,7 +2104,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             subtitle += " " + note
         self._section_heading("Retro telefony", subtitle)
 
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
         models_tab = tk.Frame(notebook, bg=BG)
         codes_tab = tk.Frame(notebook, bg=BG)
@@ -5518,7 +5672,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         )
         body = tk.Frame(window, bg=PANEL)
         body.pack(fill="both", expand=True, padx=16, pady=(0, 16))
-        scrollbar = ttk.Scrollbar(body, orient="vertical")
+        scrollbar = AcidScrollbar(body, orient="vertical")
         output = tk.Text(
             body, bg=PANEL, fg=TEXT, insertbackground=TEXT, relief="flat",
             font=(FONT, 11), wrap="word", yscrollcommand=scrollbar.set,
@@ -5819,7 +5973,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             "Správa zařízení",
             "Pokročilý servisní přístup: ADB / root, příkazy shellu, oprávnění aplikací, AppOps, správa všech balíčků, procesy, hardware a restartovací režimy.",
         )
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
 
         wireless_tab = tk.Frame(notebook, bg=BG)
@@ -6004,7 +6158,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
 
     def _build_adb_connection_tab(self, parent):
         """Build the ADB server, live watch, port mapping and performance workspace."""
-        workspace = ttk.Notebook(parent)
+        workspace = self._notebook(parent)
         workspace.pack(fill="both", expand=True)
         server_tab = tk.Frame(workspace, bg=BG)
         ports_tab = tk.Frame(workspace, bg=BG)
@@ -8826,7 +8980,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         warning.pack(fill="x", pady=(0, 10))
         tk.Label(warning, text="Tyto akce nelze vrátit zpět. ACID FLASH vyžaduje přesnou potvrzovací frázi a znovu ověří cílové zařízení těsně před provedením.",
                  bg=PANEL, fg=ACCENT, font=(FONT, 11, "bold"), wraplength=950, justify="left").pack(anchor="w", padx=14, pady=(0, 12))
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
         app_tab = tk.Frame(notebook, bg=BG)
         wipe_tab = tk.Frame(notebook, bg=BG)
@@ -10392,7 +10546,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             bg=PANEL2, fg=TEXT, selectbackground=ACCENT, selectforeground="white",
             relief="flat", exportselection=False, font=(FONT, 11),
         )
-        batch_scroll = ttk.Scrollbar(batch_list_frame, orient="vertical", command=self.apk_batch_target_list.yview)
+        batch_scroll = AcidScrollbar(batch_list_frame, orient="vertical", command=self.apk_batch_target_list.yview)
         self.apk_batch_target_list.configure(yscrollcommand=batch_scroll.set)
         self.apk_batch_target_list.pack(side="left", fill="both", expand=True)
         batch_scroll.pack(side="right", fill="y")
@@ -10993,7 +11147,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             self.debloater_tree.heading(col, text=title,
                                         command=lambda c=col: self._debloater_sort_by(c))
             self.debloater_tree.column(col, width=width, anchor="w")
-        tree_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.debloater_tree.yview)
+        tree_scroll = AcidScrollbar(table_frame, orient="vertical", command=self.debloater_tree.yview)
         self.debloater_tree.configure(yscrollcommand=tree_scroll.set)
         self.debloater_tree.pack(side="left", fill="both", expand=True)
         tree_scroll.pack(side="right", fill="y")
@@ -13729,7 +13883,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             self.remote_ops_tree.heading(col, text=title)
             self.remote_ops_tree.column(col, width=width, anchor="w")
         self.remote_ops_tree.pack(side="left", fill="both", expand=True)
-        scroll = ttk.Scrollbar(table_wrap, orient="vertical", command=self.remote_ops_tree.yview)
+        scroll = AcidScrollbar(table_wrap, orient="vertical", command=self.remote_ops_tree.yview)
         scroll.pack(side="right", fill="y")
         self.remote_ops_tree.configure(yscrollcommand=scroll.set)
 
@@ -14029,7 +14183,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         matrix_card = self._card(self.content, "OEM Unlock Support Matrix", matrix_text)
         matrix_card.pack(fill="x", pady=(0, 10))
 
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
         self.bootloader_root_notebook = notebook
         unlock_tab = tk.Frame(notebook, bg=BG)
@@ -15102,8 +15256,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
 
         appearance = self._card(
             self.content, "Vzhled aplikace",
-            "Matrix rain pozadí, JetBrains Mono a barevné sekce, jejichž "
-            "odstíny se postupně plynule posouvají.")
+            "Matrix rain pozadí, JetBrains Mono a pevné výrazné barvy sekcí.")
         appearance.pack(fill="x", pady=(0, 12))
         arow = tk.Frame(appearance, bg=PANEL)
         arow.pack(fill="x", padx=14, pady=12)
@@ -15114,28 +15267,28 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             width=24, values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
         bg_combo.pack(side="left", padx=(8, 16))
         bg_combo.bind("<<ComboboxSelected>>", self._on_background_selected)
-        tk.Checkbutton(
-            arow, text="Plynule měnit odstíny sekcí",
-            variable=self.auto_theme_var, command=self._toggle_auto_theme,
-            bg=PANEL, fg=TEXT, selectcolor=PANEL2, activebackground=PANEL,
-            font=(FONT, 12), relief="flat", bd=0).pack(side="left")
         srow = tk.Frame(appearance, bg=PANEL)
         srow.pack(fill="x", padx=14, pady=(0, 12))
-        tk.Label(srow, text="Rychlost změny odstínů:", bg=PANEL, fg=TEXT,
-                 font=(FONT, 12, "bold")).pack(side="left")
-        self.hue_speed_var = tk.DoubleVar(value=self.hue_speed)
-        tk.Scale(srow, from_=0.1, to=5.0, resolution=0.1, orient="horizontal",
-                 variable=self.hue_speed_var, length=160, bg=PANEL, fg=TEXT,
-                 troughcolor=PANEL2, highlightthickness=0,
-                 command=self._on_hue_speed).pack(side="left", padx=10)
         tk.Label(srow, text="Velikost písma:", bg=PANEL, fg=TEXT,
-                 font=(FONT, 12, "bold")).pack(side="left", padx=(16, 0))
+                 font=(FONT, 12, "bold")).pack(side="left")
         self.font_scale_var = tk.DoubleVar(value=self.font_scale)
         tk.Scale(srow, from_=0.8, to=1.6, resolution=0.05, orient="horizontal",
                  variable=self.font_scale_var, length=160, bg=PANEL, fg=TEXT,
                  troughcolor=PANEL2, highlightthickness=0).pack(side="left", padx=10)
         self._button(srow, "Použít písmo",
                      self._apply_font_scale, True).pack(side="left", padx=8)
+
+        downloads = self._card(
+            self.content, "Dodatečné soubory a databáze",
+            "Externí nástroje, ffmpeg, databáze telefonů, katalogy, "
+            "balíčky ovladačů a Android cmdline-tools. Aplikace je "
+            "stáhne sama z oficiálních zdrojů a ověří kontrolní součty.")
+        downloads.pack(fill="x", pady=(0, 12))
+        drow = tk.Frame(downloads, bg=PANEL)
+        drow.pack(fill="x", padx=14, pady=12)
+        self._button(drow, "Zkontrolovat a stáhnout vše",
+                     lambda: self._first_run_dialog(forced=True),
+                     True).pack(side="left")
 
         managed = self.platform_manager.status()
         manager = self._card(self.content, "Android SDK Platform-Tools", "ADB a Fastboot jsou součástí jedné oficiální sady od Googlu.")
@@ -15385,7 +15538,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self._stat(stats, "ČEKÁ NA DÍLY", str(summary.get("WAITING_PARTS", 0)), "Blokované zakázky")
         self._stat(stats, "PŘIPRAVENO", str(summary.get("READY", 0)), "Čeká na předání")
 
-        self.service_tabs = ttk.Notebook(self.content)
+        self.service_tabs = self._notebook(self.content)
         self.service_tabs.pack(fill="both", expand=True)
         intake_tab = tk.Frame(self.service_tabs, bg=BG)
         jobs_tab = tk.Frame(self.service_tabs, bg=BG)
@@ -17230,7 +17383,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         for section, button in self.nav_buttons.items():
             active = section == name
             group = next((g for g, items in NAV_GROUPS if section in items), "")
-            color = section_color(group, self.hue_offset)
+            color = section_color(group)
             button.configure(bg=color if active else PANEL,
                              fg="#04120a" if active else TEXT,
                              font=(FONT, 12, "bold" if active else "normal"))

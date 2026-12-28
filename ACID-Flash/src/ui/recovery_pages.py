@@ -32,7 +32,7 @@ class RecoveryPagesMixin:
 
     def _rc_notebook(self, tool, extra_tabs=()):
         info = rc.tool_info(self.recovery_center.catalog, tool)
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
         tabs = {}
         for key, label in (("versions", "Verze a stažení"),

@@ -42,7 +42,7 @@ class BackupPagesMixin:
         catalog = pb.load_catalog()
         self.clear_content()
         self._section_heading("Zálohování telefonu", catalog["description"])
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
         tabs = {}
         for key, label in (("noroot", "Bez rootu"),

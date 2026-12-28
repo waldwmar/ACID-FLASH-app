@@ -2,13 +2,13 @@
 
 Schválený vzhled: Matrix rain pozadí (animované / nehybná tapeta /
 vypnuto), písmo JetBrains Mono přibalené offline, glitch logo a každá
-sekce ve vlastní výrazné barvě jasně odlišené od pozadí. Odstíny
-všech sekcí se postupně plynule posouvají společně (nastavitelná
-rychlost, lze vypnout), každá sekce si ale drží vlastní barvu.
+sekce ve vlastní výrazné pevné barvě jasně odlišené od pozadí
+(střídání/posouvání odstínů bylo na přání odstraněno).
+Výrazné vlastní posuvníky a záložky (AcidScrollbar, AcidNotebook),
+aby šly na Windows dobře vidět i ovládat.
 """
 from __future__ import annotations
 
-import colorsys
 import random
 import sys
 import tkinter as tk
@@ -48,16 +48,6 @@ BACKGROUND_LABELS = {
 }
 
 
-def shift_hue(hex_color: str, degrees: float) -> str:
-    """Posuň odstín barvy o daný počet stupňů (0–360)."""
-    value = hex_color.lstrip("#")
-    r, g, b = (int(value[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    h, s, v = colorsys.rgb_to_hsv(r, g, b)
-    h = (h + degrees / 360.0) % 1.0
-    r, g, b = colorsys.hsv_to_rgb(h, s, v)
-    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
-
-
 def darken(hex_color: str, factor: float = 0.28) -> str:
     value = hex_color.lstrip("#")
     r, g, b = (int(value[i:i + 2], 16) for i in (0, 2, 4))
@@ -65,9 +55,9 @@ def darken(hex_color: str, factor: float = 0.28) -> str:
                               round(b * factor))
 
 
-def section_color(group: str, hue_offset: float = 0.0) -> str:
-    base = SECTION_COLORS.get(group, "#39ff6a")
-    return shift_hue(base, hue_offset) if hue_offset else base
+def section_color(group: str) -> str:
+    """Pevná barva sekce (střídání odstínů bylo odstraněno)."""
+    return SECTION_COLORS.get(group, "#39ff6a")
 
 
 def assets_dir() -> Path:
@@ -121,10 +111,9 @@ class MatrixRain(tk.Canvas):
     GLYPHS = "アィウェオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF<>/\\|=+*"
     FPS_MS = 84  # ~12 FPS stačí a šetří CPU
 
-    def __init__(self, parent, mode: str = "animated", hue_offset: float = 0.0):
+    def __init__(self, parent, mode: str = "animated"):
         super().__init__(parent, bg=BG, highlightthickness=0, bd=0)
         self.mode = mode if mode in BACKGROUND_MODES else "animated"
-        self.hue_offset = hue_offset
         self._after = None
         self._columns: list[dict] = []
         self._rng = random.Random(20261228)
@@ -136,10 +125,6 @@ class MatrixRain(tk.Canvas):
         self.mode = mode if mode in BACKGROUND_MODES else "animated"
         self._reset()
 
-    def set_hue_offset(self, degrees: float) -> None:
-        self.hue_offset = degrees
-        if self.mode == "static":
-            self._draw_static()
 
     def stop(self) -> None:
         if self._after:
@@ -151,7 +136,7 @@ class MatrixRain(tk.Canvas):
 
     # -- kreslení ----------------------------------------------------
     def _color(self, bright: bool = False) -> str:
-        return shift_hue("#d8ffe2" if bright else "#1fae4e", self.hue_offset)
+        return "#d8ffe2" if bright else "#1fae4e"
 
     def _reset(self) -> None:
         self.stop()
@@ -209,3 +194,221 @@ class MatrixRain(tk.Canvas):
                         fill=self._color(bright=(i == 0)),
                         font=(FONT_FAMILY, 13, "bold" if i == 0 else "normal")))
         self._after = self.after(self.FPS_MS, self._tick)
+
+
+class AcidScrollbar(tk.Canvas):
+    """Široký, kontrastní posuvník (ttk na Windows byl téměř neviditelný).
+
+    Kompatibilní s ttk.Scrollbar: orient, command, set(first, last),
+    configure(command=...). Úchyt v barvě sekce, ovládání tažením,
+    kliknutím do dráhy (stránkování) i kolečkem myši nad posuvníkem.
+    """
+
+    THICKNESS = 26
+    MIN_THUMB = 44
+
+    def __init__(self, parent, orient="vertical", command=None,
+                 color="#39ff6a", **kwargs):
+        self.orient = orient
+        self._command = command
+        self.color = color
+        size = {("width" if orient == "vertical" else "height"): self.THICKNESS}
+        super().__init__(parent, bg=PANEL2, highlightthickness=1,
+                         highlightbackground=BORDER, bd=0, cursor="hand2",
+                         **size, **kwargs)
+        self._first, self._last = 0.0, 1.0
+        self._drag_offset = None
+        self.bind("<Configure>", lambda _e: self._draw())
+        self.bind("<Button-1>", self._on_press)
+        self.bind("<B1-Motion>", self._on_drag)
+        self.bind("<ButtonRelease-1>", lambda _e: setattr(self, "_drag_offset", None))
+        self.bind("<MouseWheel>", self._on_wheel)
+        self.bind("<Button-4>", lambda _e: self._scroll_units(-3))
+        self.bind("<Button-5>", lambda _e: self._scroll_units(3))
+
+    # ttk kompatibilita
+    def configure(self, cnf=None, **kwargs):
+        if "command" in kwargs:
+            self._command = kwargs.pop("command")
+        if cnf and isinstance(cnf, dict) and "command" in cnf:
+            cnf = dict(cnf); self._command = cnf.pop("command")
+        return super().configure(cnf, **kwargs)
+    config = configure
+
+    def set(self, first, last):
+        try:
+            self._first, self._last = float(first), float(last)
+        except (TypeError, ValueError):
+            return
+        self._draw()
+
+    def set_color(self, color):
+        self.color = color
+        self._draw()
+
+    def _length(self):
+        return max(1, self.winfo_height() if self.orient == "vertical"
+                   else self.winfo_width())
+
+    def _thumb(self):
+        length = self._length()
+        span = max(0.0, min(1.0, self._last - self._first))
+        size = max(self.MIN_THUMB, int(length * span)) if span < 1 else length
+        start = int((length - size) * (self._first / (1 - span))
+                    ) if span < 1 else 0
+        return start, min(length, start + size)
+
+    def _draw(self):
+        self.delete("all")
+        length, thick = self._length(), self.THICKNESS
+        start, end = self._thumb()
+        if self.orient == "vertical":
+            self.create_rectangle(3, 3, thick - 3, length - 3,
+                                  fill=PANEL, outline=BORDER)
+            self.create_rectangle(4, start + 3, thick - 4, end - 3,
+                                  fill=self.color, outline=TEXT, width=1)
+            mid = (start + end) // 2
+            for dy in (-7, 0, 7):
+                self.create_line(8, mid + dy, thick - 8, mid + dy,
+                                 fill="#04120a", width=2)
+        else:
+            self.create_rectangle(3, 3, length - 3, thick - 3,
+                                  fill=PANEL, outline=BORDER)
+            self.create_rectangle(start + 3, 4, end - 3, thick - 4,
+                                  fill=self.color, outline=TEXT, width=1)
+            mid = (start + end) // 2
+            for dx in (-7, 0, 7):
+                self.create_line(mid + dx, 8, mid + dx, thick - 8,
+                                 fill="#04120a", width=2)
+
+    def _fraction_at(self, pos):
+        length = self._length()
+        start, end = self._thumb()
+        size = end - start
+        if length <= size:
+            return 0.0
+        return max(0.0, min(1.0, (pos - size / 2) / (length - size)))
+
+    def _on_press(self, event):
+        pos = event.y if self.orient == "vertical" else event.x
+        start, end = self._thumb()
+        if start <= pos <= end:
+            self._drag_offset = pos - start
+        else:
+            self._drag_offset = (end - start) // 2
+            self._move_to(pos)
+        return "break"
+
+    def _on_drag(self, event):
+        if self._drag_offset is None:
+            return
+        pos = event.y if self.orient == "vertical" else event.x
+        length = self._length()
+        start, end = self._thumb()
+        size = end - start
+        if length > size and self._command:
+            fraction = max(0.0, min(1.0, (pos - self._drag_offset) / (length - size)))
+            self._command("moveto", fraction)
+        return "break"
+
+    def _move_to(self, pos):
+        if self._command:
+            self._command("moveto", self._fraction_at(pos))
+
+    def _scroll_units(self, units):
+        if self._command:
+            self._command("scroll", units, "units")
+
+    def _on_wheel(self, event):
+        self._scroll_units(-3 if event.delta > 0 else 3)
+        return "break"
+
+
+class AcidNotebook(tk.Frame):
+    """Záložky s celými názvy, výraznou aktivní záložkou a zalomením
+    do více řad místo ořezávání (ttk.Notebook názvy na Windows ořezával).
+
+    API jako ttk.Notebook: add(child, text=...), select(index|child).
+    """
+
+    def __init__(self, parent, color="#39ff6a", **kwargs):
+        super().__init__(parent, bg=BG, **kwargs)
+        self.color = color
+        self._tabs = []          # (child, button)
+        self._selected = -1
+        self._bar = tk.Frame(self, bg=BG)
+        self._bar.pack(fill="x", pady=(0, 8))
+        self._page = tk.Frame(self, bg=BG, highlightthickness=2,
+                              highlightbackground=color)
+        self._page.pack(fill="both", expand=True)
+        self._bar.bind("<Configure>", lambda _e: self._relayout())
+
+    def add(self, child, text=""):
+        index = len(self._tabs)
+        button = tk.Button(
+            self._bar, text=text.strip(), relief="flat", bd=0,
+            bg=PANEL2, fg=TEXT, activebackground=darken(self.color, 0.45),
+            activeforeground=TEXT, padx=18, pady=11,
+            font=(FONT_FAMILY, 12, "bold"), cursor="hand2",
+            highlightthickness=2, highlightbackground=BORDER,
+            command=lambda i=index: self.select(i))
+        self._tabs.append((child, button))
+        if self._selected < 0:
+            self._selected = 0
+        self._relayout()
+        self._show()
+
+    def select(self, tab=None):
+        if tab is None:
+            return self._selected
+        if isinstance(tab, int):
+            index = tab
+        else:
+            index = next((i for i, (c, _b) in enumerate(self._tabs)
+                          if c is tab), self._selected)
+        if 0 <= index < len(self._tabs):
+            self._selected = index
+            self._show()
+        return self._selected
+
+    def index(self, tab):
+        if isinstance(tab, int):
+            return tab
+        return next((i for i, (c, _b) in enumerate(self._tabs) if c is tab), -1)
+
+    def tabs(self):
+        return tuple(str(c) for c, _b in self._tabs)
+
+    def set_color(self, color):
+        self.color = color
+        self._page.configure(highlightbackground=color)
+        self._show()
+
+    def _show(self):
+        for i, (child, button) in enumerate(self._tabs):
+            active = i == self._selected
+            button.configure(
+                bg=self.color if active else PANEL2,
+                fg="#04120a" if active else TEXT,
+                highlightbackground=self.color if active else BORDER)
+            if active:
+                child.pack(in_=self._page, fill="both", expand=True,
+                           padx=4, pady=4)
+            else:
+                child.pack_forget()
+
+    def _relayout(self):
+        width = self._bar.winfo_width()
+        if width < 50:
+            width = max(800, self.winfo_width())
+        x = y = 0
+        row_height = 0
+        for _child, button in self._tabs:
+            button.update_idletasks()
+            bw, bh = button.winfo_reqwidth() + 6, button.winfo_reqheight() + 6
+            if x and x + bw > width:
+                x, y, row_height = 0, y + row_height, 0
+            button.place(x=x, y=y)
+            x += bw
+            row_height = max(row_height, bh)
+        self._bar.configure(height=y + row_height)

@@ -52,7 +52,7 @@ class ToolPagesMixin:
         info = tc.tool_info(self.tool_center.catalog, tool)
         self.clear_content()
         self._section_heading(section, info["description"])
-        notebook = ttk.Notebook(self.content)
+        notebook = self._notebook(self.content)
         notebook.pack(fill="both", expand=True)
         tabs = {}
         for key, label in (("versions", "Verze a stažení"),

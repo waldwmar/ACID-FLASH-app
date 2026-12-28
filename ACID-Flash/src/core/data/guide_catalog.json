@@ -1449,6 +1449,31 @@
    "catalog": "Offline katalog v záložce.",
    "settings": "Nastavení v podzáložce Nastavení.",
    "automation": "Automatizovaná instalace s pojistkami v záložce."
+  },
+  "Zálohování telefonu": {
+   "description": "Kompletní záloha telefonu: kontakty, zprávy, nastavení, aplikace se všemi daty, soubory, Wi-Fi hesla, účty, správce hesel a authenticator; přenosový balíček s manifestem, hashi a šifrováním.",
+   "steps": [
+    "Připoj a odemkni telefon, povol ladění USB.",
+    "V podzáložce Celková záloha vyber části a složku.",
+    "Volitelně zadej heslo pro šifrovaný balíček.",
+    "Pro data aplikací a Wi-Fi hesla je potřeba root; bez něj použij návody (Neo Backup, QR sdílení Wi-Fi).",
+    "Obnovu do jiného telefonu ověř integritou a kompatibilitou, potvrď opsaným OBNOVIT."
+   ],
+   "concepts": "Sandbox Androidu: bez rootu soukromá data aplikací číst nelze. Tokeny účtů jsou vázané na zařízení. Balíček má manifest.json a SHA-256 hashe; šifrování scrypt + AES-256-GCM.",
+   "troubleshooting": "Čtení SMS/kontaktů zamítnuto: použij SMS Backup & Restore nebo export v aplikaci. Aplikace po obnově chce nové přihlášení: Keystore klíče se nepřenášejí, je to očekávané u bank a authenticatorů.",
+   "links": [
+    {
+     "label": "Neo Backup (F-Droid)",
+     "url": "https://f-droid.org/packages/com.machiav3lli.backup/"
+    },
+    {
+     "label": "Seedvault",
+     "url": "https://github.com/seedvault-app/seedvault"
+    }
+   ],
+   "catalog": "Offline katalog nástrojů a návodů v záložce (Neo Backup, Swift Backup, Seedvault, SMS Backup & Restore, Aegis).",
+   "settings": "Výběr částí zálohy, složky, šifrování balíčku a volba šifrovaného/nešifrovaného exportu Wi-Fi hesel.",
+   "automation": "Celková záloha jedním kliknutím, přírůstková záloha souborů, pokračování po přerušení, historie a plán pravidelné zálohy."
   }
  }
 }

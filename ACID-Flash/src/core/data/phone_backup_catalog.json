@@ -1,0 +1,112 @@
+{
+ "description": "Kompletní záloha telefonu: kontakty, zprávy, nastavení, aplikace se všemi daty, soubory, Wi-Fi hesla, účty, správce hesel a authenticator. Přenosový balíček s manifestem a hashi; šifrování volitelné, výchozí vypnuté.",
+ "guides": {
+  "prehled": {
+   "title": "Jak zálohování funguje a limity Androidu",
+   "text": "Záloha má části: kontakty a zprávy, nastavení a účty, aplikace s daty, soubory (fotky/hudba/videa), Wi-Fi hesla a hesla/authenticator. Celkovou zálohu spustíš jedním kliknutím a vybereš části.\n\nLimity poctivě: Android chrání soukromá data aplikací sandboxem. Bez rootu je z počítače přečíst nejde. Staré adb backup je od Androidu 12 prakticky mrtvé a většina aplikací má allowBackup=false. S rootem aplikace zálohuje APK vč. splitů a data z /data/data a /data/user_de, takže jdou přenést do jiného telefonu. Bez rootu pomůže Neo Backup/Swift Backup se Shizuku (jen u aplikací, které to dovolí), Seedvault nebo vlastní záloha aplikace.\n\nBalíček obsahuje manifest.json s hashi SHA-256. Šifrování heslem je volitelné a výchozí vypnuté; nešifrovaná záloha je plnohodnotná, jen ji ulož na bezpečné místo. Když šifrování zapneš (scrypt + AES-256-GCM), heslo si dobře ulož – bez něj balíček nikdo neotevře, ani my."
+  },
+  "kontakty_zpravy": {
+   "title": "Kontakty, SMS a hovory",
+   "text": "Kontakty se exportují do vCard (.vcf) a CSV, SMS a historie hovorů do CSV/JSON přes content provider. Na některých telefonech Android shellu čtení SMS/kontaktů nepovolí – pak použij aplikaci SMS Backup & Restore (odkaz v katalogu) nebo export přímo v aplikaci Kontakty (Sdílet/Exportovat).\n\nWhatsApp: Nastavení > Chaty > Záloha chatů (Google Disk nebo místní soubor v Android/media/com.whatsapp). Přenos na jiný telefon přes stejné číslo a zálohu; šifrovaná záloha vyžaduje heslo/klíč, který si musíš uložit. Telegram: chaty jsou v cloudu, stačí přihlásit stejné číslo; tajné chaty se nepřenášejí. Signal: Nastavení > Chaty > Záloha chatu, soubor + 30místná fráze; nebo přenos zařízení přes QR v aplikaci."
+  },
+  "nastaveni_ucty": {
+   "title": "Nastavení telefonu a účty",
+   "text": "Zálohují se systémová nastavení (system/secure/global), seznam aplikací, přehled účtů a s rootem Wi-Fi sítě a tapeta. Zvonění a zvuky najdeš v záloze souborů (Ringtones/Notifications).\n\nÚčty: přehled ukazuje jen název a typ účtu. Přihlašovací tokeny jsou vázané na zařízení (Android Keystore) a přenést je nelze – na novém telefonu se přihlásíš znovu. Google: záloha přes Google One / přenos při prvním nastavení. Samsung: Smart Switch. Xiaomi: Mi Mover / Mi Cloud. Dvoufázové ověření si připrav předem (authenticator, záložní kódy), jinak se do účtu na novém telefonu nemusíš dostat."
+  },
+  "aplikace_data": {
+   "title": "Aplikace se všemi daty – přenos do jiného telefonu",
+   "text": "Postup: 1) Na starém telefonu (ideálně s rootem) vyber aplikace a spusť zálohu – uloží se APK vč. splitů, verze, podpis a data. 2) Balíček ověř (hash) a případně zašifruj heslem. 3) Na novém telefonu zkontroluj kompatibilitu (ABI, verze Androidu, root pro data). 4) Obnov: aplikace se nainstalují přes install-multiple a data se vrátí s vlastníkem a SELinux kontextem. 5) Aplikace spusť a zkontroluj přihlášení – některé si vynutí nové přihlášení (banky, authenticatory) kvůli Keystore.\n\nNeo Backup (open source, root) a Swift Backup umí totéž a jejich zálohy lze používat vedle ACID FLASH. Seedvault (GrapheneOS/LineageOS) zálohuje aplikace a soubory šifrovaně bez rootu, ale jen aplikace, které zálohu dovolí."
+  },
+  "soubory": {
+   "title": "Fotky, hudba, videa a dokumenty",
+   "text": "Záloha souborů je přírůstková: podruhé se stahují jen nové a změněné soubory (podle velikosti a času), index obsahuje SHA-256. Vyber složky DCIM, Pictures, Movies, Music, Documents, Download a média WhatsApp/Telegramu.\n\nPozor na scoped storage: soubory uvnitř soukromých složek aplikací bez rootu vidět nejsou. Fotky z Google Fotek si případně stáhni přes Google Takeout."
+  },
+  "wifi": {
+   "title": "Wi-Fi hesla – záloha a obnova",
+   "text": "Všechna uložená Wi-Fi hesla lze přečíst jen s rootem ze souboru WifiConfigStore.xml (/data/misc/apexdata/com.android.wifi/ nebo /data/misc/wifi/). Záložka je vyexportuje do přehledu sítí a uloží do balíčku. Export může být šifrovaný heslem, nebo nešifrovaný čitelný JSON/CSV (výchozí) – nešifrovaný soubor obsahuje hesla v čitelné podobě, ulož ho bezpečně a nesdílej ho.\n\nBez rootu: Android 10+ umí u uložené sítě zobrazit QR kód (Nastavení > Síť > Wi-Fi > uložená síť > Sdílet) – nový telefon QR naskenuje a připojí se; heslo pod QR kódem jde opsat ručně. Další cesta je Google záloha / Seedvault, které Wi-Fi sítě přenášejí při nastavení nového telefonu.\n\nObnova do jiného telefonu: s rootem zápisem do WifiConfigStore.xml (rizikové, vyžaduje restart a stejný formát), bezpečněji ručním přidáním sítí z exportu nebo naskenováním QR kódů. Jen vlastní zařízení a vlastní sítě."
+  },
+  "hesla": {
+   "title": "Správce hesel a authenticator",
+   "text": "Hesla ani TOTP semena aplikace nedoluje z cizích aplikací. Správná cesta je export přímo ve správci a uložení exportu do balíčku ACID FLASH (šifrování volitelné, výchozí vypnuté).\n\nGoogle Password Manager: passwords.google.com > Export (CSV) – po importu soubor smaž. Bitwarden: Nastavení > Export trezoru (šifrovaný JSON). 1Password: export z desktopové aplikace. KeePass: stačí zálohovat .kdbx soubor. Authenticator: Google Authenticator umí přenos účtů přes QR (export více účtů), Microsoft Authenticator zálohu do cloudu, Authy zálohu s heslem, Aegis šifrovaný vault export. Vždy si ulož i 2FA záložní kódy služeb. Nešifrovaný export obsahuje hesla čitelně – ulož ho bezpečně, nesdílej ho a po přenosu ho smaž; šifrování si můžeš zapnout v záložce."
+  },
+  "obnova": {
+   "title": "Obnova do jiného telefonu krok za krokem",
+   "text": "1) Nový telefon nastav bez přenosu dat, zapni ladění USB a autorizuj počítač. 2) Pokud chceš i data aplikací, potřebuješ na novém telefonu root (Magisk/KernelSU/APatch záložky). 3) V záložce Zálohování telefonu otevři balíček (u šifrovaného zadej heslo), ověř integritu a kompatibilitu. 4) Obnov aplikace, pak soubory, kontakty a nastavení. 5) Přihlas účty, obnov authenticator a správce hesel z exportů. 6) Zkontroluj bankovní a 2FA aplikace – ty často vyžadují nové ověření."
+  },
+  "bezrootu": {
+   "title": "Bez rootu – maximum možného a přenos do jiného telefonu",
+   "text": "Bez rootu jde zálohovat: kontakty, SMS, hovory, soubory (fotky/hudba/videa/dokumenty), APK balíčky aplikací vč. splitů, nastavení telefonu (settings list), přehled účtů, exporty správce hesel/authenticatoru a Wi-Fi sítě přes QR sdílení (Android 10+) nebo Google zálohu/Seedvault.\n\nBez rootu nejde: soukromá data aplikací (sandbox Androidu). Staré adb backup je od Androidu 12 prakticky mrtvé a většina aplikací má allowBackup=false. Nejlepší alternativy: 1) Seedvault (GrapheneOS/LineageOS) nebo Google Auto Backup – zálohuje jen aplikace, které zálohu dovolí, stav zjistíš tlačítkem v podzáložce Bez rootu; 2) vlastní záloha aplikace (WhatsApp, Signal, banky…); 3) Shizuku – spusť ho přes ADB jedním kliknutím, oprávněné aplikace (Swift Backup, App Ops, Canta) pak umí víc, ale soukromá data cizích aplikací ani Shizuku obecně nepřečte; 4) companion ACID FLASH v telefonu – kontakty/SMS/hovory/seznam aplikací exportuje přímo v telefonu a PC si export stáhne přes USB nebo Wi-Fi.\n\nPřenos do jiného telefonu bez rootu: 1) Na novém telefonu se přihlas účty a nech proběhnout Google/Samsung/Xiaomi přenos, pokud ho nabízí. 2) Z balíčku nainstaluj APK aplikací (install-multiple), obnov kontakty, soubory a nastavení. 3) Wi-Fi přidej QR kódy ze starého telefonu nebo z Google zálohy. 4) Správce hesel a authenticator obnov z exportů (šifrování volitelné, výchozí vypnuté). 5) Aplikace, které zálohu dovolily, si data stáhnou ze Seedvault/Auto Backup; ostatní se přihlásí znovu."
+  }
+ },
+ "links": [
+  {
+   "label": "Neo Backup (F-Droid)",
+   "url": "https://f-droid.org/packages/com.machiav3lli.backup/"
+  },
+  {
+   "label": "Swift Backup (Google Play)",
+   "url": "https://play.google.com/store/apps/details?id=org.swiftapps.swiftbackup"
+  },
+  {
+   "label": "SMS Backup & Restore",
+   "url": "https://play.google.com/store/apps/details?id=com.riteshsahu.SMSBackupRestore"
+  },
+  {
+   "label": "Seedvault",
+   "url": "https://github.com/seedvault-app/seedvault"
+  },
+  {
+   "label": "Aegis Authenticator",
+   "url": "https://getaegis.app/"
+  },
+  {
+   "label": "Bitwarden export",
+   "url": "https://bitwarden.com/help/export-your-data/"
+  },
+  {
+   "label": "Google Password Manager",
+   "url": "https://passwords.google.com/"
+  },
+  {
+   "label": "Google Takeout",
+   "url": "https://takeout.google.com/"
+  },
+  {
+   "label": "Shizuku",
+   "url": "https://shizuku.rikka.app/",
+   "note": "Spuštění přes ADB bez rootu, oprávněné aplikace umí víc."
+  },
+  {
+   "label": "Google záloha",
+   "url": "https://support.google.com/android/answer/2819582",
+   "note": "Auto Backup a přenos do nového telefonu."
+  }
+ ],
+ "tools": [
+  {
+   "name": "Neo Backup",
+   "note": "Open source záloha aplikací s daty (root), formát použitelný vedle ACID FLASH.",
+   "url": "https://f-droid.org/packages/com.machiav3lli.backup/"
+  },
+  {
+   "name": "Swift Backup",
+   "note": "Záloha aplikací a dat, umí i bez rootu přes Shizuku (omezeně).",
+   "url": "https://play.google.com/store/apps/details?id=org.swiftapps.swiftbackup"
+  },
+  {
+   "name": "Seedvault",
+   "note": "Šifrovaná záloha aplikací a souborů bez rootu (GrapheneOS/LineageOS).",
+   "url": "https://github.com/seedvault-app/seedvault"
+  },
+  {
+   "name": "SMS Backup & Restore",
+   "note": "Záloha SMS/MMS a hovorů do XML, když shell čtení nepovolí.",
+   "url": "https://play.google.com/store/apps/details?id=com.riteshsahu.SMSBackupRestore"
+  },
+  {
+   "name": "Aegis Authenticator",
+   "note": "TOTP authenticator se šifrovaným vault exportem.",
+   "url": "https://getaegis.app/"
+  }
+ ]
+}

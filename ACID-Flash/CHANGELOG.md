@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Propojení PC↔telefon rozšířeno na plnou kompatibilitu s mobilní aplikací (protokol 2 v `src/core/mobile_pairing.py`): obousměrný přenos souborů (nabídka z PC / příjem z telefonu), APK fronta z PC se stažením do telefonu a hlášením výsledku instalace, seznam záloh na PC a jejich stažení do telefonu pro obnovu, sdílená historie operací a přenosů, zrušení operace z telefonu, callback pro požadavky z telefonu (záloha/instalace/debloat/reboot) do desktop UI a ochrana před path traversal. Citlivé operace z desktopu dál čekají na potvrzení na telefonu; žádné obcházení zámků účtů/FRP.
 - Párovací server pro Android aplikaci ACID FLASH APK (`src/core/mobile_pairing.py`): QR párování s tokenem v místní síti, registrace telefonu, stav operací, potvrzení citlivých operací na telefonu a příjem zálohovacích balíčků z telefonu. Mobilní aplikace žije v repozitáři waldwmar/ACID-FLASH-apk.
 
 ## 0.67.0

@@ -1,5 +1,10 @@
 # ACID FLASH
 
+## Version 0.66.0 - Recovery/Root Tool Tabs and Guide for Every Tab
+
+- New tabs in the TWRP/Magisk/OrangeFox style (versions and direct official download links, modules, settings, offline Czech guides, automated installation with safeguards): TWRP and Magisk upgraded, new OrangeFox, KernelSU, APatch, LSPosed, Shizuku, GApps, microG and stores, Backups and privacy, SHRP, PitchBlack, LineageOS Recovery, OEM flash tools, Critical partitions and Extras. Navigation now has 67 modules.
+- Every one of the 67 tabs now has a unified guide in its page header: Czech step-by-step guide with concepts and troubleshooting (offline), direct links to official sources, module/catalog description, settings and automation notes. Guide can be exported as text.
+
 ## Version 0.65.0 - Matrix Redesign, APK Install Center and Enterprise Management
 
 - Complete visual redesign approved by the user: Matrix rain background (animated / static wallpaper / off), bundled JetBrains Mono font (OFL, larger and scalable), glitch logo and icon, and every section in its own vivid color clearly separated from the background, with hues gradually shifting together (adjustable speed, can be disabled).

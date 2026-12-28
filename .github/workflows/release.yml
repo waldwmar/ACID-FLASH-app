@@ -6,7 +6,7 @@ on:
       version:
         description: "Release version (without leading v)"
         required: true
-        default: "0.66.0"
+        default: "0.67.0"
 
 permissions:
   contents: write

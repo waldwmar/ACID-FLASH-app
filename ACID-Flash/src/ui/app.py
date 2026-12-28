@@ -167,6 +167,7 @@ NAV_GROUPS = [
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
     ("NÁSTROJE", ["Servisní centrum", "USB Lab", "Lock Service Center", "Service Token Center", "Příručka ADB / Fastboot", "Nástroje", "Kontrola souborů", "Pokročilé mazání", "Ovladače USB", "Šifrovaná data", "Záloha APK", "Záloha a obnova dat"]),
+    ("RETRO", ["Retro telefony"]),
     ("PŘEDVOLBY", ["Nastavení"]),
 ]
 NAV_ITEMS = [item for _, items in NAV_GROUPS for item in items]
@@ -178,8 +179,247 @@ NAV_ICONS = {
     "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
     "iOS Diagnostika": "●", "iOS Backup Inspector": "◫", "Příručka ADB / Fastboot": "?",
     "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Šifrovaná data": "◇",
-    "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙",
+    "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙", "Retro telefony": "☎",
 }
+
+
+# ----------------------------------------------------------------------
+# Retro telefony: defenzivní importy core modulů a generické helpery.
+# Moduly vytváří jiná část projektu; UI musí naběhnout i bez nich a
+# musí snést drobné rozdíly v API (dict vs. dataclass záznamy apod.).
+# ----------------------------------------------------------------------
+try:
+    from src.core import retro_catalog as _retro_catalog_module
+except Exception:  # modul zatím neexistuje / chyba importu
+    _retro_catalog_module = None
+try:
+    from src.core import retro_device as _retro_device_module
+except Exception:
+    _retro_device_module = None
+try:
+    from src.core import retro_content as _retro_content_module
+except Exception:
+    _retro_content_module = None
+try:
+    from src.core import retro_graphics as _retro_graphics_module
+except Exception:
+    _retro_graphics_module = None
+
+
+def _retro_field(record, *names, default=""):
+    """First non-empty field of a dict/object record under any of names."""
+    for name in names:
+        value = record.get(name) if isinstance(record, dict) else getattr(record, name, None)
+        if value not in (None, "", [], {}):
+            return value
+    return default
+
+
+def _retro_records(value):
+    """Normalize catalog return values to a list of records."""
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        for key in ("records", "items", "results", "models", "codes", "data"):
+            if isinstance(value.get(key), (list, tuple)):
+                return list(value[key])
+        if value and all(isinstance(item, (dict, object)) and
+                         not isinstance(item, (str, int, float, bool))
+                         for item in value.values()):
+            records = []
+            for key, item in value.items():
+                if isinstance(item, dict):
+                    records.append({"name": key, **item})
+                else:
+                    records.append(item)
+            return records
+        return [value] if value else []
+    if isinstance(value, (list, tuple, set)):
+        return list(value)
+    return [value]
+
+
+def _retro_text_value(value):
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "ano" if value else "ne"
+    if isinstance(value, (list, tuple, set)):
+        return ", ".join(_retro_text_value(item) for item in value
+                         if _retro_text_value(item))
+    if isinstance(value, dict):
+        return "; ".join(f"{key}: {_retro_text_value(item)}"
+                         for key, item in value.items()
+                         if _retro_text_value(item))
+    return str(value)
+
+
+def _retro_format_record(record):
+    """Human-readable detail text for a dict/dataclass/plain record."""
+    if record is None:
+        return ""
+    if isinstance(record, str):
+        return record
+    if isinstance(record, dict):
+        items = list(record.items())
+    elif hasattr(record, "__dict__"):
+        items = [(key, value) for key, value in vars(record).items()
+                 if not key.startswith("_")]
+    else:
+        return _retro_text_value(record)
+    labels = {
+        "brand": "Značka", "manufacturer": "Výrobce", "model": "Model",
+        "name": "Název", "title": "Název", "platform": "Platforma",
+        "os": "Systém", "series": "Řada", "years": "Roky", "year": "Rok",
+        "code": "Kód", "risk": "Riziko", "risk_level": "Riziko",
+        "policy": "Policy", "policy_note": "Policy", "category": "Kategorie",
+        "type": "Typ", "description": "Popis", "note": "Poznámka",
+        "notes": "Poznámky", "cable": "Kabel", "driver": "Ovladač",
+        "connector": "Konektor", "display": "Displej", "memory": "Paměť",
+        "storage": "Úložiště", "camera": "Fotoaparát", "battery": "Baterie",
+        "network": "Síť", "connectivity": "Konektivita", "status": "Stav",
+        "difficulty": "Obtížnost", "warning": "Varování",
+        "requirements": "Požadavky", "steps": "Postup", "tool": "Nástroj",
+        "source": "Zdroj", "license": "Licence", "region": "Region",
+        "language": "Jazyk", "languages": "Jazyky",
+        "lock_effect": "Efekt na zámek", "data_loss": "Ztráta dat",
+        "confidence": "Spolehlivost", "sources": "Zdroje",
+        "platforms": "Platformy", "function": "Funkce", "java": "Java",
+        "bands": "Pásma", "links": "Odkazy", "connector": "Konektor",
+        "firmware_latest": "Poslední firmware",
+        "firmware_format": "Formát firmware",
+        "firmware_tool": "Firmware nástroj", "risks": "Rizika",
+        "recommendation": "Doporučení", "mode": "Režim",
+        "known": "Známé zařízení", "is_cable": "USB-serial kabel",
+    }
+    lines = []
+    for key, value in items:
+        text = _retro_text_value(value)
+        if not text:
+            continue
+        label = labels.get(str(key), str(key).replace("_", " ").capitalize())
+        if isinstance(value, (list, tuple)) and len(value) > 1:
+            lines.append(f"{label}:")
+            lines.extend(f"  - {_retro_text_value(item)}" for item in value)
+        else:
+            lines.append(f"{label}: {text}")
+    return "\n".join(lines) if lines else _retro_text_value(record)
+
+
+def _retro_format_result(result):
+    if result is None:
+        return "Hotovo (bez dalšího výstupu)."
+    if isinstance(result, str):
+        return result
+    if isinstance(result, (list, tuple)):
+        if not result:
+            return "Žádné záznamy."
+        return "\n---\n".join(_retro_format_record(item) for item in result)
+    return _retro_format_record(result)
+
+
+def _retro_urls(record):
+    urls = []
+
+    def collect(value):
+        if isinstance(value, str):
+            for match in re.findall(r"https?://[^\s\"'<>]+", value):
+                if match not in urls:
+                    urls.append(match.rstrip(".,)"))
+        elif isinstance(value, dict):
+            for item in value.values():
+                collect(item)
+        elif isinstance(value, (list, tuple, set)):
+            for item in value:
+                collect(item)
+
+    if isinstance(record, dict):
+        for key, value in record.items():
+            if any(word in str(key).lower()
+                   for word in ("url", "link", "href", "source", "download")):
+                collect(value)
+    elif hasattr(record, "__dict__"):
+        for key, value in vars(record).items():
+            if any(word in str(key).lower()
+                   for word in ("url", "link", "href", "source", "download")):
+                collect(value)
+    if not urls:
+        collect(_retro_format_record(record))
+    return urls
+
+
+def _retro_risk(record):
+    value = _retro_field(record, "risk", "risk_level", "severity", default=None)
+    if value is None:
+        return None
+    match = re.search(r"\d+", str(value))
+    if match:
+        return int(match.group())
+    if True:
+        text = str(value).casefold()
+        for word, level in (("critical", 4), ("extreme", 4), ("kritick", 4),
+                            ("high", 3), ("vysok", 3), ("medium", 2),
+                            ("moderate", 2), ("střed", 2), ("stred", 2),
+                            ("low", 1), ("nízk", 1), ("nizk", 1),
+                            ("none", 0), ("info", 0)):
+            if word in text:
+                return level
+        return None
+
+
+def _retro_method(obj, names):
+    if obj is None:
+        return None
+    for name in names:
+        func = getattr(obj, name, None)
+        if callable(func):
+            return func
+    return None
+
+
+def _retro_param_names(func):
+    try:
+        import inspect
+        return set(inspect.signature(func).parameters)
+    except (TypeError, ValueError):
+        return set()
+
+
+def _retro_accepts(func, name):
+    try:
+        import inspect
+        params = inspect.signature(func).parameters
+    except (TypeError, ValueError):
+        return True
+    return name in params or any(
+        param.kind == inspect.Parameter.VAR_KEYWORD for param in params.values())
+
+
+def _retro_call(func, *args, **kwargs):
+    """Call func once, adapting kwargs to its signature beforehand.
+
+    The adaptation happens before the call (never by catching TypeError
+    from the call itself), so side-effecting operations such as sending
+    an SMS are never executed twice.
+    """
+    if not kwargs:
+        return func(*args)
+    try:
+        import inspect
+        params = inspect.signature(func).parameters
+    except (TypeError, ValueError):
+        return func(*args, **kwargs)
+    if any(param.kind == inspect.Parameter.VAR_KEYWORD for param in params.values()):
+        return func(*args, **kwargs)
+    accepted = {key: value for key, value in kwargs.items() if key in params}
+    if accepted:
+        return func(*args, **accepted)
+    positional = [param for param in params.values()
+                  if param.kind in (inspect.Parameter.POSITIONAL_ONLY,
+                                    inspect.Parameter.POSITIONAL_OR_KEYWORD)]
+    if len(positional) > len(args):
+        return func(*args, *list(kwargs.values())[:len(positional) - len(args)])
+    return func(*args)
 
 
 class AcidFlashApp:
@@ -1287,6 +1527,1509 @@ class AcidFlashApp:
             messagebox.showerror("Boot animace", error)
             return
         messagebox.showinfo("Boot animace", result.message)
+
+
+    # ------------------------------------------------------------------
+    # Retro telefony
+    # ------------------------------------------------------------------
+    # Offline katalogy (modely, tajné kódy, nástroje, firmware zdroje,
+    # obsah, kabely/ovladače, custom úpravy, průvodci, jiný OS) žijí
+    # v src.core.retro_catalog, správa přes AT/COM v retro_device a
+    # kontroly/generátory souborů v retro_content. Importy jsou
+    # defenzivní: když moduly chybí, stránka se vykreslí a jen ohlásí,
+    # že katalog není dostupný. Odkazy se otevírají až po kliknutí,
+    # kódy se nikdy automaticky nevytočí a destruktivní akce
+    # (odeslání SMS, přidání kontaktu) vyžadují potvrzení.
+    def _retro_catalog_obj(self):
+        cached = getattr(self, "retro_catalog_cache", None)
+        if cached is not None:
+            return cached
+        catalog = None
+        module = _retro_catalog_module
+        if module is not None:
+            cls = getattr(module, "RetroCatalog", None)
+            if cls is not None:
+                try:
+                    catalog = cls()
+                except Exception as exc:  # katalog nesmí shodit UI
+                    self.retro_catalog_error = str(exc)
+            if catalog is None and any(
+                    callable(getattr(module, name, None))
+                    for name in ("models", "search_models", "codes")):
+                catalog = module
+        self.retro_catalog_cache = catalog
+        return catalog
+
+    def _retro_catalog_records(self, method_names, *args, **kwargs):
+        catalog = self._retro_catalog_obj()
+        if catalog is None:
+            return []
+        func = _retro_method(catalog, method_names)
+        if func is None:
+            return []
+        return _retro_records(_retro_call(func, *args, **kwargs))
+
+    def _retro_tree(self, parent, columns, height=8):
+        frame = tk.Frame(parent, bg=PANEL)
+        frame.pack(fill="both", expand=True, padx=14, pady=(10, 6))
+        tree = ttk.Treeview(frame, columns=[c[0] for c in columns],
+                            show="headings", height=height)
+        for key, label, width in columns:
+            tree.heading(key, text=label)
+            tree.column(key, width=width, anchor="w")
+        scroll = ttk.Scrollbar(frame, orient="vertical", command=tree.yview)
+        tree.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        tree.pack(side="left", fill="both", expand=True)
+        return tree
+
+    def _retro_detail_text(self, parent, height=6, initial=""):
+        text = tk.Text(parent, height=height, bg=PANEL, fg=TEXT,
+                       insertbackground=TEXT, relief="flat",
+                       font=("Consolas", 9), wrap="word")
+        text.pack(fill="x", padx=14, pady=(4, 6))
+        if initial:
+            self._set_text(text, initial)
+        return text
+
+    @staticmethod
+    def _retro_entry(parent, variable, width=None):
+        entry = tk.Entry(parent, textvariable=variable, bg=PANEL2, fg=TEXT,
+                         insertbackground=TEXT, relief="flat",
+                         font=("Segoe UI", 10), width=width or 0)
+        return entry
+
+    def _retro_fill_tree(self, tree, records, field_specs):
+        if not hasattr(self, "retro_tree_records"):
+            self.retro_tree_records = {}
+        self.retro_tree_records[id(tree)] = list(records)
+        tree.delete(*tree.get_children())
+        for index, record in enumerate(records):
+            values = tuple(
+                _retro_text_value(_retro_field(record, *spec)) or "—"
+                for spec in field_specs)
+            tree.insert("", "end", iid=str(index), values=values)
+
+    def _retro_selected_record(self, tree):
+        selection = tree.selection() if tree is not None else ()
+        if not selection:
+            return None
+        records = getattr(self, "retro_tree_records", {}).get(id(tree), [])
+        try:
+            return records[int(selection[0])]
+        except (ValueError, IndexError):
+            return None
+
+    def _retro_show_record(self, tree, detail, prefix=""):
+        record = self._retro_selected_record(tree)
+        if record is None:
+            return None
+        text = _retro_format_record(record)
+        urls = _retro_urls(record)
+        if urls:
+            text += "\n\nOdkazy (otevřít tlačítkem nebo dvojklikem):\n" + "\n".join(urls)
+        self._set_text(detail, (prefix + text) if prefix else text)
+        return record
+
+    def _retro_open_record_link(self, tree):
+        record = self._retro_selected_record(tree)
+        if record is None:
+            messagebox.showinfo("Retro telefony", "Nejdřív vyber záznam v tabulce.")
+            return
+        urls = [url for url in _retro_urls(record)
+                if url.lower().startswith(("http://", "https://"))]
+        if not urls:
+            messagebox.showinfo("Retro telefony", "Vybraný záznam nemá webový odkaz.")
+            return
+        webbrowser.open(urls[0])
+        self.status.set(f"Otevírám odkaz: {urls[0]}")
+
+    def _retro_copy_text(self, value, label="Text"):
+        if not value:
+            messagebox.showinfo("Retro telefony", "Není co kopírovat – vyber záznam.")
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(value)
+        self.status.set(f"{label} zkopírován do schránky.")
+
+    def _retro_async(self, label, work, done):
+        """Run work() in a thread; done(result, error) runs on the UI thread.
+
+        Results travel through a queue polled with root.after from the UI
+        thread (calling Tk from a worker thread is not safe).
+        """
+        self.status.set(label)
+        if not hasattr(self, "retro_async_queue"):
+            self.retro_async_queue = queue.Queue()
+            self.retro_async_pending = 0
+            self.retro_async_polling = False
+        self.retro_async_pending += 1
+
+        def runner():
+            try:
+                result, error = work(), None
+            except Exception as exc:  # hlásí se v UI, vlákno nesmí spadnout potichu
+                result, error = None, exc
+            self.retro_async_queue.put((done, result, error))
+
+        threading.Thread(target=runner, daemon=True).start()
+        if not self.retro_async_polling:
+            self.retro_async_polling = True
+            self.root.after(100, self._retro_poll_async)
+
+    def _retro_poll_async(self):
+        try:
+            while True:
+                done, result, error = self.retro_async_queue.get_nowait()
+                self.retro_async_pending = max(0, self.retro_async_pending - 1)
+                try:
+                    done(result, error)
+                except tk.TclError:
+                    pass  # stránka mezitím zanikla
+        except queue.Empty:
+            pass
+        if getattr(self, "retro_async_pending", 0) > 0:
+            try:
+                self.root.after(100, self._retro_poll_async)
+                return
+            except tk.TclError:
+                pass
+        self.retro_async_polling = False
+
+    def _retro_missing_note(self):
+        missing = []
+        if _retro_catalog_module is None:
+            missing.append("retro_catalog")
+        if _retro_device_module is None:
+            missing.append("retro_device")
+        if _retro_content_module is None:
+            missing.append("retro_content")
+        if _retro_graphics_module is None:
+            missing.append("retro_graphics")
+        if not missing:
+            return ""
+        return ("Poznámka: core moduly " + ", ".join(missing) +
+                " zatím nejsou v této kopii dostupné, příslušné funkce "
+                "se aktivují po jejich přidání.")
+
+    def _retro_phones_page(self):
+        self.clear_content()
+        self.retro_tree_records = {}
+        subtitle = (
+            "Nokia / Sony Ericsson / Motorola / Samsung / Siemens a další "
+            "klasické telefony: offline databáze modelů, tajné kódy, "
+            "detekce a správa přes COM/AT, obsah, firmware a servis.")
+        catalog = self._retro_catalog_obj()
+        if catalog is not None:
+            stats_func = _retro_method(catalog, ("stats", "statistics", "counts"))
+            if stats_func is not None:
+                try:
+                    stats = _retro_call(stats_func)
+                except Exception:
+                    stats = None
+                if isinstance(stats, dict) and stats:
+                    counts = {key: value for key, value in stats.items()
+                              if isinstance(value, int)}
+                    if counts:
+                        subtitle += " Katalog: " + ", ".join(
+                            f"{key} {value}" for key, value in counts.items()) + "."
+        note = self._retro_missing_note()
+        if note:
+            subtitle += " " + note
+        self._section_heading("Retro telefony", subtitle)
+
+        notebook = ttk.Notebook(self.content)
+        notebook.pack(fill="both", expand=True)
+        models_tab = tk.Frame(notebook, bg=BG)
+        codes_tab = tk.Frame(notebook, bg=BG)
+        device_tab = tk.Frame(notebook, bg=BG)
+        content_tab = tk.Frame(notebook, bg=BG)
+        firmware_tab = tk.Frame(notebook, bg=BG)
+        notebook.add(models_tab, text="Modely")
+        notebook.add(codes_tab, text="Tajné kódy")
+        notebook.add(device_tab, text="Detekce a správa")
+        notebook.add(content_tab, text="Obsah")
+        notebook.add(firmware_tab, text="Firmware a servis")
+
+        self._retro_models_tab(models_tab)
+        self._retro_codes_tab(codes_tab)
+        self._retro_device_tab(device_tab)
+        self._retro_content_tab(content_tab)
+        self._retro_firmware_tab(firmware_tab)
+
+
+    # --- Retro grafika (vlastní kresba, offline) ----------------------
+    def _retro_photo(self, path, max_w, max_h):
+        """Load an image scaled to fit, or None (PIL, else Tk subsample)."""
+        if not path:
+            return None
+        try:
+            from PIL import Image, ImageTk
+            with Image.open(path) as img:
+                frame = img.convert("RGB")
+                frame.thumbnail((max_w, max_h))
+                return ImageTk.PhotoImage(frame)
+        except Exception:
+            pass
+        try:
+            photo = tk.PhotoImage(file=str(path))
+            factor = max(1, -(-photo.width() // max_w),
+                         -(-photo.height() // max_h))
+            return photo.subsample(factor, factor) if factor > 1 else photo
+        except Exception:
+            return None
+
+    def _retro_update_model_image(self, record=None):
+        label = getattr(self, "retro_model_image_label", None)
+        if label is None or not label.winfo_exists():
+            return
+        entry = None
+        module = _retro_graphics_module
+        if module is not None:
+            try:
+                entry = module.phone_image(
+                    brand=_retro_text_value(_retro_field(
+                        record, "brand", "manufacturer", "make")) if record else "",
+                    platform=_retro_text_value(_retro_field(
+                        record, "platform", "os", "system", "series")) if record else "",
+                    form=_retro_text_value(_retro_field(
+                        record, "type", "form", "form_factor", "design")) if record else "",
+                    model=_retro_text_value(_retro_field(
+                        record, "model", "name", "title")) if record else "")
+            except Exception:
+                entry = None
+        photo = self._retro_photo(entry.get("path") if entry else None,
+                                  144, 192)
+        self.retro_model_photo = photo
+        if photo is not None:
+            label.configure(image=photo, text="")
+        else:
+            label.configure(image="", text="Obrázek telefonu\nnení přibalený")
+        caption = getattr(self, "retro_model_image_caption", None)
+        if caption is not None and caption.winfo_exists():
+            caption.configure(text=(entry.get("title", "") if entry else ""))
+
+    def _retro_on_model_selected(self, _event=None):
+        record = self._retro_show_record(self.retro_models_tree,
+                                         self.retro_model_detail)
+        self._retro_update_model_image(record)
+
+    def _retro_graphics_viewer(self, parent, key, mode, title):
+        """Compact viewer for button sequences (GIF) or diagrams/icons."""
+        frame = tk.Frame(parent, bg=PANEL)
+        frame.pack(fill="x", padx=14, pady=(0, 12))
+        image_label = tk.Label(frame, bg=PANEL, fg=MUTED,
+                               text="Grafika není přibalená",
+                               font=("Segoe UI", 9))
+        image_label.pack(side="left", padx=(0, 14))
+        side = tk.Frame(frame, bg=PANEL)
+        side.pack(side="left", fill="both", expand=True)
+        tk.Label(side, text=title, bg=PANEL, fg=TEXT,
+                 font=("Segoe UI", 11, "bold")).pack(anchor="w")
+        viewer = {"mode": mode, "entries": [], "index": 0, "frames": [],
+                  "descriptions": [], "frame_index": 0, "playing": False,
+                  "after": None, "image_label": image_label}
+        if not hasattr(self, "retro_viewers"):
+            self.retro_viewers = {}
+        self.retro_viewers[key] = viewer
+        module = _retro_graphics_module
+        entries = []
+        if module is not None:
+            try:
+                if mode == "sequence":
+                    entries = module.list_sequences()
+                else:
+                    entries = (module.list_graphics("diagram")
+                               + module.list_graphics("icon"))
+            except Exception:
+                entries = []
+        viewer["entries"] = entries
+        var = tk.StringVar()
+        viewer["var"] = var
+        combo = ttk.Combobox(
+            side, textvariable=var, state="readonly", width=52,
+            values=[e.get("title", "") for e in entries])
+        combo.pack(anchor="w", pady=(6, 6))
+        combo.bind("<<ComboboxSelected>>",
+                   lambda _e, k=key: self._retro_viewer_select(k))
+        viewer["desc"] = tk.Label(side, bg=PANEL, fg=MUTED, wraplength=560,
+                                  justify="left", font=("Segoe UI", 9))
+        viewer["desc"].pack(anchor="w", fill="x")
+        viewer["warning"] = tk.Label(side, bg=PANEL, fg="#e85454",
+                                     wraplength=560, justify="left",
+                                     font=("Segoe UI", 9, "bold"))
+        viewer["warning"].pack(anchor="w", fill="x")
+        buttons = tk.Frame(side, bg=PANEL)
+        buttons.pack(anchor="w", pady=(6, 0))
+        if mode == "sequence":
+            self._button(buttons, "◀ Krok zpět",
+                         lambda k=key: self._retro_viewer_step(k, -1)
+                         ).pack(side="left")
+            viewer["play_button"] = self._button(
+                buttons, "▶ Přehrát",
+                lambda k=key: self._retro_viewer_toggle_play(k))
+            viewer["play_button"].pack(side="left", padx=8)
+            self._button(buttons, "Krok dál ▶",
+                         lambda k=key: self._retro_viewer_step(k, 1)
+                         ).pack(side="left")
+        else:
+            self._button(buttons, "◀ Předchozí",
+                         lambda k=key: self._retro_viewer_step(k, -1)
+                         ).pack(side="left")
+            self._button(buttons, "Další ▶",
+                         lambda k=key: self._retro_viewer_step(k, 1)
+                         ).pack(side="left", padx=8)
+        if entries:
+            var.set(entries[0].get("title", ""))
+            self._retro_viewer_select(key)
+        else:
+            viewer["desc"].configure(
+                text="Offline grafika (src/core/data/retro_graphics) "
+                     "v této kopii chybí; vygeneruje ji "
+                     "scripts/build_retro_graphics.py.")
+        return viewer
+
+    def _retro_viewer_entry(self, key):
+        viewer = getattr(self, "retro_viewers", {}).get(key)
+        if not viewer or not viewer["entries"]:
+            return None, None
+        title = viewer["var"].get()
+        for index, entry in enumerate(viewer["entries"]):
+            if entry.get("title", "") == title:
+                viewer["index"] = index
+                return viewer, entry
+        return viewer, viewer["entries"][viewer["index"]]
+
+    def _retro_viewer_select(self, key, entry_id=None):
+        viewer, entry = self._retro_viewer_entry(key)
+        if viewer is None:
+            return
+        if entry_id:
+            for index, candidate in enumerate(viewer["entries"]):
+                if candidate.get("id") == entry_id:
+                    viewer["index"] = index
+                    entry = candidate
+                    viewer["var"].set(entry.get("title", ""))
+                    break
+        self._retro_viewer_stop(viewer)
+        viewer["frame_index"] = 0
+        if entry is None:
+            return
+        if viewer["mode"] == "sequence":
+            frames = []
+            try:
+                from PIL import Image, ImageTk
+                with Image.open(entry["gif_path"]) as img:
+                    while True:
+                        frame = img.convert("RGB")
+                        frame.thumbnail((169, 225))
+                        frames.append(ImageTk.PhotoImage(frame))
+                        try:
+                            img.seek(img.tell() + 1)
+                        except EOFError:
+                            break
+            except Exception:
+                frames = []
+            if not frames:  # fallback: step PNGs
+                for step in entry.get("steps") or []:
+                    photo = self._retro_photo(step.get("path"), 169, 225)
+                    if photo is not None:
+                        frames.append(photo)
+            viewer["frames"] = frames
+            viewer["descriptions"] = (
+                [entry.get("intro", "")]
+                + [step.get("label", "") for step in entry.get("steps") or []]
+                + [entry.get("result", "")])
+            risk = entry.get("risk")
+            viewer["desc"].configure(text=(
+                f"{entry.get('code', '')} • riziko {risk}/4 • "
+                f"{entry.get('intro', '')}"))
+            warning = entry.get("warning") or ""
+            viewer["warning"].configure(
+                text=(f"⚠ {warning}" if warning else ""))
+        else:
+            photo = self._retro_photo(entry.get("path"), 380, 225)
+            viewer["frames"] = [photo] if photo is not None else []
+            viewer["descriptions"] = [entry.get("description", "")]
+            viewer["desc"].configure(text=entry.get("description", ""))
+            viewer["warning"].configure(text="")
+        self._retro_viewer_show(viewer)
+
+    def _retro_viewer_show(self, viewer):
+        label = viewer["image_label"]
+        if not label.winfo_exists():
+            return
+        frames = viewer["frames"]
+        if frames:
+            index = viewer["frame_index"] % len(frames)
+            label.configure(image=frames[index], text="")
+        else:
+            label.configure(image="", text="Grafika není přibalená")
+
+    def _retro_viewer_step(self, key, delta):
+        viewer, entry = self._retro_viewer_entry(key)
+        if viewer is None or entry is None:
+            return
+        self._retro_viewer_stop(viewer)
+        if viewer["mode"] != "sequence":
+            index = (viewer["index"] + delta) % len(viewer["entries"])
+            viewer["index"] = index
+            viewer["var"].set(viewer["entries"][index].get("title", ""))
+            self._retro_viewer_select(key)
+            return
+        descriptions = viewer["descriptions"]
+        frames = viewer["frames"]
+        if not descriptions or not frames:
+            return
+        # Map current GIF frame to a description, then step descriptions.
+        current = viewer["frame_index"]
+        if current == 0:
+            desc_index = 0
+        elif current >= len(frames) - 1:
+            desc_index = len(descriptions) - 1
+        else:
+            desc_index = 1 + (current - 1) // 2
+        desc_index = max(0, min(len(descriptions) - 1, desc_index + delta))
+        if desc_index == 0:
+            viewer["frame_index"] = 0
+        elif desc_index >= len(descriptions) - 1:
+            viewer["frame_index"] = len(frames) - 1
+        else:
+            viewer["frame_index"] = min(len(frames) - 2,
+                                         1 + (desc_index - 1) * 2)
+        step_label = ("Úvod" if desc_index == 0 else
+                      "Hotovo" if desc_index == len(descriptions) - 1 else
+                      f"Krok {desc_index}/{len(descriptions) - 2}")
+        viewer["desc"].configure(
+            text=f"{step_label}: {descriptions[desc_index]}")
+        self._retro_viewer_show(viewer)
+
+    def _retro_viewer_stop(self, viewer):
+        viewer["playing"] = False
+        if viewer.get("after"):
+            try:
+                self.root.after_cancel(viewer["after"])
+            except Exception:
+                pass
+            viewer["after"] = None
+        button = viewer.get("play_button")
+        if button is not None and button.winfo_exists():
+            button.configure(text="▶ Přehrát")
+
+    def _retro_viewer_toggle_play(self, key):
+        viewer, entry = self._retro_viewer_entry(key)
+        if viewer is None or not viewer["frames"]:
+            return
+        if viewer["playing"]:
+            self._retro_viewer_stop(viewer)
+            return
+        viewer["playing"] = True
+        button = viewer.get("play_button")
+        if button is not None and button.winfo_exists():
+            button.configure(text="⏸ Pauza")
+        self._retro_viewer_tick(key)
+
+    def _retro_viewer_tick(self, key):
+        viewer = getattr(self, "retro_viewers", {}).get(key)
+        if (viewer is None or not viewer["playing"]
+                or not viewer["image_label"].winfo_exists()):
+            if viewer is not None:
+                viewer["playing"] = False
+            return
+        viewer["frame_index"] = ((viewer["frame_index"] + 1)
+                                  % len(viewer["frames"]))
+        self._retro_viewer_show(viewer)
+        viewer["after"] = self.root.after(
+            500, lambda k=key: self._retro_viewer_tick(k))
+
+    # --- Modely ------------------------------------------------------
+    def _retro_models_tab(self, tab):
+        card = self._card(tab, "Databáze retro modelů",
+                          "Vyhledávání v přibalené offline databázi. Odkazy se otevírají až po kliknutí.")
+        card.pack(fill="both", expand=True, pady=(0, 12))
+        row = tk.Frame(card, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(12, 4))
+        self.retro_model_query = tk.StringVar()
+        entry = self._retro_entry(row, self.retro_model_query)
+        entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+        entry.bind("<Return>", lambda _e: self._retro_search_models())
+        self.retro_model_brand = tk.StringVar(value="Všechny značky")
+        self.retro_model_brand_combo = ttk.Combobox(
+            row, textvariable=self.retro_model_brand, state="readonly", width=18,
+            values=["Všechny značky"])
+        self.retro_model_brand_combo.pack(side="left", padx=(0, 8))
+        self.retro_model_platform = tk.StringVar(value="Všechny platformy")
+        self.retro_model_platform_combo = ttk.Combobox(
+            row, textvariable=self.retro_model_platform, state="readonly", width=20,
+            values=["Všechny platformy"])
+        self.retro_model_platform_combo.pack(side="left", padx=(0, 8))
+        self._button(row, "Vyhledat", self._retro_search_models, True).pack(side="left")
+        self._button(row, "Zobrazit vše", self._retro_show_all_models).pack(side="left", padx=8)
+
+        self.retro_models_tree = self._retro_tree(card, (
+            ("brand", "ZNAČKA", 140), ("model", "MODEL", 240),
+            ("platform", "PLATFORMA", 220), ("years", "ROKY", 110)), height=7)
+        self.retro_models_tree.bind(
+            "<<TreeviewSelect>>", self._retro_on_model_selected)
+        self.retro_models_tree.bind(
+            "<Double-1>", lambda _e: self._retro_open_record_link(self.retro_models_tree))
+        detail_row = tk.Frame(card, bg=PANEL)
+        detail_row.pack(fill="x", padx=14, pady=(4, 6))
+        image_column = tk.Frame(detail_row, bg=PANEL)
+        image_column.pack(side="left", padx=(0, 14))
+        self.retro_model_image_label = tk.Label(
+            image_column, bg=PANEL, fg=MUTED, font=("Segoe UI", 9),
+            text="Obrázek telefonu")
+        self.retro_model_image_label.pack()
+        self.retro_model_image_caption = tk.Label(
+            image_column, bg=PANEL, fg=MUTED, font=("Segoe UI", 8),
+            wraplength=150, justify="center")
+        self.retro_model_image_caption.pack(pady=(4, 0))
+        self.retro_model_detail = tk.Text(
+            detail_row, height=11, bg=PANEL, fg=TEXT,
+            insertbackground=TEXT, relief="flat",
+            font=("Consolas", 9), wrap="word")
+        self.retro_model_detail.pack(side="left", fill="both", expand=True)
+        self._set_text(self.retro_model_detail,
+                       "Vyber model pro zobrazení detailu, kabelu a odkazů. "
+                       "Obrázek vlevo je vlastní kresba podle značky, "
+                       "platformy a tvaru modelu.")
+        self._retro_update_model_image()
+        buttons = tk.Frame(card, bg=PANEL)
+        buttons.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(buttons, "Otevřít odkaz",
+                     lambda: self._retro_open_record_link(self.retro_models_tree)).pack(side="left")
+        self._button(buttons, "Kopírovat detail",
+                     lambda: self._retro_copy_text(
+                         self.retro_model_detail.get("1.0", "end").strip(), "Detail")).pack(side="left", padx=8)
+        self._retro_load_model_facets()
+        self._retro_search_models()
+
+    def _retro_all_models(self):
+        try:
+            records = self._retro_catalog_records(("models", "all_models"))
+        except Exception:
+            records = []
+        if not records:
+            try:
+                records = self._retro_catalog_records(
+                    ("search_models", "search"), "")
+            except Exception:
+                records = []
+        return records
+
+    def _retro_load_model_facets(self):
+        records = self._retro_all_models()
+        brands = sorted({_retro_text_value(_retro_field(r, "brand", "manufacturer", "make"))
+                         for r in records} - {""})
+        platforms = sorted({_retro_text_value(_retro_field(
+            r, "platform", "os", "system", "series")) for r in records} - {""})
+        if brands:
+            self.retro_model_brand_combo.configure(values=["Všechny značky"] + brands)
+        if platforms:
+            self.retro_model_platform_combo.configure(
+                values=["Všechny platformy"] + platforms)
+        self.retro_all_model_records = records
+
+    def _retro_show_all_models(self):
+        self.retro_model_query.set("")
+        self.retro_model_brand.set("Všechny značky")
+        self.retro_model_platform.set("Všechny platformy")
+        self._retro_search_models()
+
+    def _retro_search_models(self):
+        if not hasattr(self, "retro_models_tree") or not self.retro_models_tree.winfo_exists():
+            return
+        query = self.retro_model_query.get().strip()
+        brand = self.retro_model_brand.get()
+        brand = "" if brand == "Všechny značky" else brand
+        platform = self.retro_model_platform.get()
+        platform = "" if platform == "Všechny platformy" else platform
+        try:
+            records = self._retro_catalog_records(
+                ("search_models", "search"), query, brand=brand, platform=platform)
+        except Exception as exc:
+            self._set_text(self.retro_model_detail, f"Vyhledávání selhalo: {exc}")
+            records = []
+        if not records and not query and not brand and not platform:
+            records = getattr(self, "retro_all_model_records", [])
+        # Pojistka, kdyby katalog filtr ignoroval.
+        if brand:
+            records = [r for r in records if brand.casefold() in
+                       _retro_text_value(_retro_field(r, "brand", "manufacturer", "make")).casefold()]
+        if platform:
+            records = [r for r in records if platform.casefold() in
+                       _retro_text_value(_retro_field(r, "platform", "os", "system", "series")).casefold()]
+        self._retro_fill_tree(self.retro_models_tree, records, (
+            ("brand", "manufacturer", "make"),
+            ("model", "name", "title"),
+            ("platform", "os", "system", "series"),
+            ("years", "year", "released", "release_years")))
+        self.status.set(f"Retro telefony: zobrazeno {len(records)} modelů"
+                        + ("." if records else " – katalog je prázdný nebo modul chybí."))
+
+    # --- Tajné kódy --------------------------------------------------
+    def _retro_codes_tab(self, tab):
+        card = self._card(
+            tab, "Tajné a servisní kódy",
+            "Kódy se pouze zobrazují a kopírují – nikdy se automaticky nevytočí. "
+            "U rizika 3 a vyššího a u factory resetu si nejdřív přečti varování; "
+            "obcházení zámků (SIM lock, FRP apod.) aplikace nenabízí.")
+        card.pack(fill="both", expand=True, pady=(0, 12))
+        row = tk.Frame(card, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(12, 4))
+        self.retro_code_brand = tk.StringVar(value="Všechny značky")
+        self.retro_code_brand_combo = ttk.Combobox(
+            row, textvariable=self.retro_code_brand, state="readonly", width=18,
+            values=["Všechny značky"])
+        self.retro_code_brand_combo.pack(side="left", padx=(0, 8))
+        self.retro_code_query = tk.StringVar()
+        entry = self._retro_entry(row, self.retro_code_query)
+        entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+        entry.bind("<Return>", lambda _e: self._retro_search_codes())
+        tk.Label(row, text="Max. riziko:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_code_max_risk = tk.StringVar(value="bez omezení")
+        ttk.Combobox(row, textvariable=self.retro_code_max_risk, state="readonly",
+                     width=13, values=["bez omezení", "0", "1", "2", "3", "4", "5"]
+                     ).pack(side="left", padx=(4, 8))
+        self._button(row, "Filtrovat", self._retro_search_codes, True).pack(side="left")
+
+        self.retro_codes_tree = self._retro_tree(card, (
+            ("brand", "ZNAČKA", 130), ("code", "KÓD", 200),
+            ("title", "FUNKCE", 300), ("risk", "RIZIKO", 80),
+            ("policy", "POLICY / KATEGORIE", 200)), height=4)
+        self.retro_codes_tree.bind("<<TreeviewSelect>>", self._retro_on_code_selected)
+        self.retro_code_detail = self._retro_detail_text(
+            card, height=3,
+            initial="Vyber kód. Riziko a policy hranice jsou uvedené u každého záznamu.")
+        buttons = tk.Frame(card, bg=PANEL)
+        buttons.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(buttons, "Kopírovat kód", self._retro_copy_code, True).pack(side="left")
+        self._button(buttons, "Otevřít odkaz",
+                     lambda: self._retro_open_record_link(self.retro_codes_tree)).pack(side="left", padx=8)
+        self._retro_graphics_viewer(
+            card, "codes_sequences", "sequence",
+            "Grafické postupy tlačítek (vlastní kresba, offline)")
+        try:
+            all_codes = self._retro_catalog_records(("codes", "secret_codes"))
+        except Exception:
+            all_codes = []
+        brands = sorted({_retro_text_value(_retro_field(r, "brand", "manufacturer"))
+                         for r in all_codes} - {""})
+        if brands:
+            self.retro_code_brand_combo.configure(values=["Všechny značky"] + brands)
+        self._retro_search_codes()
+
+    def _retro_search_codes(self):
+        if not hasattr(self, "retro_codes_tree") or not self.retro_codes_tree.winfo_exists():
+            return
+        brand = self.retro_code_brand.get()
+        brand = "" if brand == "Všechny značky" else brand
+        query = self.retro_code_query.get().strip()
+        risk_value = self.retro_code_max_risk.get()
+        max_risk = None if risk_value == "bez omezení" else int(risk_value)
+        catalog = self._retro_catalog_obj()
+        func = _retro_method(catalog, ("codes", "secret_codes")) if catalog else None
+        try:
+            records = (_retro_records(_retro_call(
+                func, brand=brand, query=query, max_risk=max_risk))
+                if func is not None else [])
+        except Exception as exc:
+            self._set_text(self.retro_code_detail, f"Načtení kódů selhalo: {exc}")
+            records = []
+        if brand:
+            records = [r for r in records if brand.casefold() in
+                       _retro_text_value(_retro_field(r, "brand", "manufacturer")).casefold()]
+        if query and func is not None and not _retro_accepts(func, "query"):
+            records = [r for r in records
+                       if query.casefold() in _retro_format_record(r).casefold()]
+        if max_risk is not None:
+            records = [r for r in records
+                       if (_retro_risk(r) is None or _retro_risk(r) <= max_risk)]
+        self._retro_fill_tree(self.retro_codes_tree, records, (
+            ("brand", "manufacturer"),
+            ("code", "sequence", "dial_code"),
+            ("title", "name", "function", "description"),
+            ("risk", "risk_level", "severity"),
+            ("policy", "policy_note", "category", "allowed")))
+        self.status.set(f"Retro telefony: zobrazeno {len(records)} kódů.")
+
+    @staticmethod
+    def _retro_code_warning(record):
+        risk = _retro_risk(record)
+        haystack = _retro_format_record(record).casefold()
+        factory = any(word in haystack for word in (
+            "factory reset", "factory_reset", "factory data reset",
+            "tovární", "tovarni", "hard reset", "wipe",
+            "formátování", "formatovani")) or bool(
+            _retro_field(record, "data_loss", default=False))
+        warnings = []
+        if risk is not None and risk >= 3:
+            warnings.append(
+                f"⚠ VAROVÁNÍ: riziko {risk} – kód může změnit servisní nastavení "
+                "nebo smazat data. Použij jen na vlastním telefonu a po záloze.")
+        if factory:
+            warnings.append(
+                "⚠ VAROVÁNÍ: factory reset smaže uživatelská data telefonu "
+                "(kontakty, SMS, nastavení). Nejdřív zálohuj a ověř, že jde "
+                "o správný model a kód.")
+        return "\n".join(warnings)
+
+    def _retro_on_code_selected(self, _event=None):
+        record = self._retro_selected_record(self.retro_codes_tree)
+        if record is None:
+            return
+        warning = self._retro_code_warning(record)
+        prefix = (warning + "\n\n") if warning else ""
+        self._retro_show_record(self.retro_codes_tree, self.retro_code_detail, prefix)
+        code_text = _retro_text_value(
+            _retro_field(record, "code", "sequence", "dial_code")).strip()
+        viewer = getattr(self, "retro_viewers", {}).get("codes_sequences")
+        if viewer and code_text and len(code_text) >= 4:
+            for entry in viewer["entries"]:
+                seq_code = str(entry.get("code") or "")
+                if seq_code and (seq_code == code_text
+                                 or code_text in seq_code):
+                    self._retro_viewer_select("codes_sequences",
+                                              entry.get("id"))
+                    break
+        if warning:
+            self.status.set("Retro telefony: vybraný kód je rizikový – přečti si varování.")
+
+    def _retro_copy_code(self):
+        record = self._retro_selected_record(self.retro_codes_tree)
+        if record is None:
+            messagebox.showinfo("Retro telefony", "Nejdřív vyber kód v tabulce.")
+            return
+        warning = self._retro_code_warning(record)
+        if warning and not messagebox.askyesno(
+                "Rizikový kód",
+                warning + "\n\nOpravdu zkopírovat kód? Aplikace ho sama nevytočí."):
+            return
+        code = _retro_text_value(_retro_field(record, "code", "sequence", "dial_code"))
+        self._retro_copy_text(code, "Kód")
+
+    # --- Detekce a správa --------------------------------------------
+    def _retro_device_tab(self, tab):
+        card = self._card(
+            tab, "Detekce a správa přes COM / AT",
+            "Identifikace USB VID:PID a COM portů, AT příkazy (identifikace, baterie, "
+            "signál, kontakty, SMS), doporučení kabelu/ovladače a detekce Gammu. "
+            "Odeslání SMS a přidání kontaktu vyžadují potvrzení.")
+        card.pack(fill="both", expand=True, pady=(0, 12))
+
+        row = tk.Frame(card, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(12, 6))
+        tk.Label(row, text="COM port:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_port_var = tk.StringVar()
+        self.retro_port_combo = ttk.Combobox(
+            row, textvariable=self.retro_port_var, width=34, values=[])
+        self.retro_port_combo.pack(side="left", padx=(4, 8))
+        tk.Label(row, text="Baud:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_baud_var = tk.StringVar(value="115200")
+        ttk.Combobox(row, textvariable=self.retro_baud_var, state="readonly", width=10,
+                     values=["9600", "19200", "38400", "57600", "115200"]
+                     ).pack(side="left", padx=(4, 8))
+        self._button(row, "Obnovit porty", self._retro_refresh_ports, True).pack(side="left")
+        self._button(row, "Zjistit Gammu", self._retro_detect_gammu).pack(side="left", padx=8)
+
+        row2 = tk.Frame(card, bg=PANEL)
+        row2.pack(fill="x", padx=14, pady=(0, 6))
+        for label, action in (("Identifikovat (AT)", "identify"),
+                              ("Baterie", "battery"), ("Signál", "signal"),
+                              ("Kontakty", "contacts"), ("SMS seznam", "sms_list")):
+            self._button(row2, label,
+                         lambda a=action: self._retro_at_action(a)).pack(side="left", padx=(0, 8))
+        tk.Label(row2, text="USB VID:PID:", bg=PANEL, fg=MUTED).pack(side="left", padx=(8, 0))
+        self.retro_usb_var = tk.StringVar()
+        usb_entry = self._retro_entry(row2, self.retro_usb_var, width=13)
+        usb_entry.pack(side="left", ipady=7, padx=(4, 8))
+        usb_entry.bind("<Return>", lambda _e: self._retro_identify_usb())
+        self._button(row2, "Identifikovat USB", self._retro_identify_usb).pack(side="left")
+
+        row3 = tk.Frame(card, bg=PANEL)
+        row3.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(row3, text="Platforma:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_device_platform = tk.StringVar()
+        self._retro_entry(row3, self.retro_device_platform, width=26).pack(
+            side="left", ipady=7, padx=(4, 8))
+        self._button(row3, "Doporučit kabel / ovladač",
+                     self._retro_recommend_cable, True).pack(side="left")
+
+        sms_row = tk.Frame(card, bg=PANEL)
+        sms_row.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(sms_row, text="SMS číslo:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_sms_number = tk.StringVar()
+        self._retro_entry(sms_row, self.retro_sms_number, width=18).pack(
+            side="left", ipady=7, padx=(4, 8))
+        tk.Label(sms_row, text="Text:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_sms_text = tk.StringVar()
+        self._retro_entry(sms_row, self.retro_sms_text).pack(
+            side="left", fill="x", expand=True, ipady=7, padx=(4, 8))
+        self._button(sms_row, "Odeslat SMS", self._retro_send_sms).pack(side="left")
+
+        contact_row = tk.Frame(card, bg=PANEL)
+        contact_row.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(contact_row, text="Kontakt jméno:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_contact_name = tk.StringVar()
+        self._retro_entry(contact_row, self.retro_contact_name, width=24).pack(
+            side="left", ipady=7, padx=(4, 8))
+        tk.Label(contact_row, text="Číslo:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_contact_number = tk.StringVar()
+        self._retro_entry(contact_row, self.retro_contact_number, width=18).pack(
+            side="left", ipady=7, padx=(4, 8))
+        self._button(contact_row, "Přidat kontakt", self._retro_add_contact).pack(side="left")
+
+        self.retro_device_output = self._retro_detail_text(
+            card, height=5,
+            initial="Obnov COM porty, vyber port telefonu a zvol akci. "
+                    "Bez připojeného telefonu funguje identifikace USB VID:PID "
+                    "a doporučení kabelu/ovladače z offline katalogu.")
+        self._retro_graphics_viewer(
+            card, "device_diagrams", "diagram",
+            "Schémata kabelů a konektorů (vlastní kresba, offline)")
+        self.retro_port_map = {}
+        self._retro_refresh_ports()
+
+    def _retro_device_output_set(self, text):
+        if hasattr(self, "retro_device_output") and self.retro_device_output.winfo_exists():
+            self._set_text(self.retro_device_output, text)
+
+    def _retro_refresh_ports(self):
+        module = _retro_device_module
+        func = _retro_method(module, ("list_com_ports", "com_ports", "list_ports")) if module else None
+        if func is None:
+            self._retro_device_output_set(
+                "Modul retro_device není dostupný, COM porty nelze vypsat. "
+                "Port můžeš zadat ručně (např. COM3 nebo /dev/ttyUSB0).")
+            return
+
+        def work():
+            return _retro_records(_retro_call(func))
+
+        def done(records, error):
+            if error is not None:
+                self._retro_device_output_set(f"Výpis COM portů selhal: {error}")
+                return
+            self.retro_port_map = {}
+            labels = []
+            for record in records or []:
+                if isinstance(record, str):
+                    port, label = record, record
+                else:
+                    port = _retro_text_value(_retro_field(
+                        record, "device", "port", "name", "path"))
+                    description = _retro_text_value(_retro_field(
+                        record, "description", "desc", "manufacturer", "product"))
+                    vid = _retro_text_value(_retro_field(record, "vid", "vendor_id"))
+                    pid = _retro_text_value(_retro_field(record, "pid", "product_id"))
+                    label = port + (f" – {description}" if description else "")
+                    if vid or pid:
+                        label += f" [{vid}:{pid}]"
+                if port:
+                    labels.append(label)
+                    self.retro_port_map[label] = port
+            if hasattr(self, "retro_port_combo") and self.retro_port_combo.winfo_exists():
+                self.retro_port_combo.configure(values=labels)
+                if labels and not self.retro_port_var.get():
+                    self.retro_port_var.set(labels[0])
+            lines = [_retro_format_record(r) if not isinstance(r, str) else r
+                     for r in (records or [])]
+            self._retro_device_output_set(
+                "Nalezené COM porty:\n\n" + ("\n---\n".join(lines) if lines else
+                "Žádný COM port nebyl nalezen. Připoj telefon kabelem, "
+                "nainstaluj ovladač a obnov výpis."))
+            self.status.set(f"Retro telefony: nalezeno {len(labels)} COM portů.")
+
+        self._retro_async("Hledám COM porty…", work, done)
+
+    def _retro_selected_port(self):
+        value = self.retro_port_var.get().strip()
+        return self.retro_port_map.get(value, value.split(" – ")[0].strip())
+
+    def _retro_identify_usb(self):
+        value = self.retro_usb_var.get().strip().replace(" ", "")
+        match = re.fullmatch(r"(?:VID_)?([0-9A-Fa-f]{4})(?:[:&](?:PID_)?([0-9A-Fa-f]{4}))?", value)
+        if not match:
+            messagebox.showinfo("Retro telefony", "Zadej VID:PID, například 0421:0001.")
+            return
+        vid_text, pid_text = match.group(1), match.group(2) or "0000"
+        module = _retro_device_module
+        func = _retro_method(module, ("identify_usb", "usb_identity")) if module else None
+        if func is None:
+            self._retro_device_output_set(
+                "Modul retro_device není dostupný, USB identifikace nelze provést.")
+            return
+
+        def work():
+            last_error = None
+            for vid, pid in ((int(vid_text, 16), int(pid_text, 16)),
+                             (vid_text.lower(), pid_text.lower())):
+                try:
+                    return _retro_call(func, vid, pid)
+                except Exception as exc:  # jiný očekávaný typ VID/PID
+                    last_error = exc
+            raise last_error
+
+        def done(result, error):
+            if error is not None:
+                self._retro_device_output_set(f"USB identifikace selhala: {error}")
+            elif result in (None, "", [], {}):
+                self._retro_device_output_set(
+                    f"USB {vid_text}:{pid_text} není v offline databázi retro zařízení.")
+            else:
+                self._retro_device_output_set(
+                    f"USB {vid_text}:{pid_text}\n\n" + _retro_format_result(result))
+
+        self._retro_async("Identifikuji USB zařízení…", work, done)
+
+    def _retro_recommend_cable(self):
+        platform = self.retro_device_platform.get().strip()
+        if not platform:
+            messagebox.showinfo("Retro telefony",
+                                "Zadej platformu nebo model (např. Nokia S40, Sony Ericsson A200).")
+            return
+        module = _retro_device_module
+        func = _retro_method(module, ("recommend", "recommend_cable",
+                                      "recommend_connection")) if module else None
+
+        def work():
+            parts = []
+            if func is not None:
+                parts.append(_retro_format_result(_retro_call(func, platform)))
+            try:
+                cables = self._retro_catalog_records(
+                    ("cables_drivers", "cables", "drivers"))
+            except Exception:
+                cables = []
+            matching = [r for r in cables
+                        if platform.casefold() in _retro_format_record(r).casefold()]
+            if matching:
+                parts.append("Kabely a ovladače z katalogu:\n\n" +
+                             "\n---\n".join(_retro_format_record(r) for r in matching))
+            return "\n\n".join(p for p in parts if p)
+
+        def done(result, error):
+            if error is not None:
+                self._retro_device_output_set(f"Doporučení selhalo: {error}")
+            else:
+                self._retro_device_output_set(
+                    result or f"Pro „{platform}“ katalog nemá doporučení kabelu/ovladače.")
+
+        self._retro_async("Hledám doporučení kabelu a ovladače…", work, done)
+
+    def _retro_detect_gammu(self):
+        module = _retro_device_module
+        func = _retro_method(module, ("detect_gammu", "gammu_status")) if module else None
+        if func is None:
+            self._retro_device_output_set(
+                "Modul retro_device není dostupný, Gammu nelze zjistit. "
+                "Gammu je volitelný externí nástroj pro správu kontaktů/SMS; "
+                "aplikace ho nepřibaluje.")
+            return
+
+        def done(result, error):
+            if error is not None:
+                self._retro_device_output_set(f"Detekce Gammu selhala: {error}")
+            elif result:
+                self._retro_device_output_set(
+                    "Gammu nalezeno:\n\n" + _retro_format_result(result))
+            else:
+                self._retro_device_output_set(
+                    "Gammu není nainstalované (nenalezeno v PATH). Je to "
+                    "volitelný externí nástroj pro správu kontaktů/SMS; "
+                    "aplikace ho nepřibaluje. AT správa funguje i bez něj.")
+
+        self._retro_async("Zjišťuji Gammu…", lambda: _retro_call(func), done)
+
+    def _retro_at_client(self, port, baud):
+        """Build an ATClient for port, tolerating API variants of retro_device."""
+        module = _retro_device_module
+        if module is None:
+            raise RuntimeError("Modul retro_device není dostupný.")
+        for factory_name in ("open_at_client", "make_at_client", "create_client",
+                             "connect_at", "open_client"):
+            factory = getattr(module, factory_name, None)
+            if callable(factory):
+                return _retro_call(factory, port, baud=baud)
+        cls = getattr(module, "ATClient", None)
+        if cls is None:
+            raise RuntimeError("retro_device neposkytuje ATClient.")
+        open_serial = getattr(module, "open_serial", None)
+        if callable(open_serial):
+            transport = _retro_call(open_serial, port, baudrate=baud, baud=baud)
+            return cls(transport)
+        from_port = _retro_method(cls, ("from_port", "open", "connect"))
+        if from_port is not None:
+            return _retro_call(from_port, port, baud=baud)
+        params = _retro_param_names(cls)
+        if params & {"port", "device", "path", "com_port"}:
+            return _retro_call(cls, port, baud=baud, baudrate=baud)
+        # ATClient(transport): hledej transportní třídu v modulu,
+        # jinak použij pyserial, je-li nainstalovaný.
+        transport = None
+        for name in dir(module):
+            if name.endswith("Transport") and not name.startswith("_"):
+                candidate = getattr(module, name)
+                if callable(candidate):
+                    try:
+                        transport = _retro_call(candidate, port, baud=baud, baudrate=baud)
+                        break
+                    except Exception:
+                        continue
+        if transport is None:
+            try:
+                import serial  # pyserial, volitelná závislost
+            except ImportError as exc:
+                raise RuntimeError(
+                    "Není dostupný sériový transport (chybí pyserial i "
+                    "transport v retro_device). Nainstaluj pyserial nebo "
+                    "použij Gammu.") from exc
+            transport = serial.Serial(port, baud, timeout=5)
+        return cls(transport)
+
+    def _retro_at_run(self, label, action):
+        port = self._retro_selected_port()
+        if not port:
+            messagebox.showinfo("Retro telefony",
+                                "Vyber nebo zadej COM port připojeného telefonu.")
+            return
+        try:
+            baud = int(self.retro_baud_var.get())
+        except ValueError:
+            baud = 115200
+
+        def work():
+            client = self._retro_at_client(port, baud)
+            try:
+                return action(client)
+            finally:
+                close = _retro_method(client, ("close", "disconnect"))
+                if close is None:
+                    close = _retro_method(getattr(client, "transport", None),
+                                          ("close", "disconnect"))
+                if close is not None:
+                    try:
+                        close()
+                    except Exception:
+                        pass
+
+        def done(result, error):
+            if error is not None:
+                self._retro_device_output_set(f"{label} selhalo: {error}")
+                self.status.set(f"Retro telefony: {label} selhalo.")
+            else:
+                self._retro_device_output_set(
+                    label + ":\n\n" + _retro_format_result(result))
+                self.status.set(f"Retro telefony: {label} hotovo.")
+
+        self._retro_async(f"{label} přes {port}…", work, done)
+
+    def _retro_at_action(self, action):
+        labels = {"identify": "AT identifikace", "battery": "Baterie",
+                  "signal": "Signál", "contacts": "Kontakty",
+                  "sms_list": "Seznam SMS"}
+        method_names = {
+            "identify": ("identify", "identity", "device_info"),
+            "battery": ("battery", "battery_level", "charge"),
+            "signal": ("signal", "signal_strength", "network"),
+            "contacts": ("contacts", "list_contacts", "phonebook"),
+            "sms_list": ("sms_list", "list_sms", "messages"),
+        }[action]
+
+        def run(client):
+            func = _retro_method(client, method_names)
+            if func is None:
+                raise RuntimeError(f"ATClient nepodporuje akci {action}.")
+            return _retro_call(func)
+
+        self._retro_at_run(labels[action], run)
+
+    def _retro_send_sms(self):
+        number = self.retro_sms_number.get().strip()
+        text = self.retro_sms_text.get().strip()
+        if not number or not text:
+            messagebox.showinfo("Retro telefony", "Vyplň číslo i text SMS.")
+            return
+        if not messagebox.askyesno(
+                "Odeslat SMS?",
+                f"Opravdu odeslat SMS z připojeného telefonu?\n\n"
+                f"Číslo: {number}\nText: {text}\n\n"
+                "Odeslání může být zpoplatněno operátorem."):
+            return
+
+        def run(client):
+            func = _retro_method(client, ("sms_send", "send_sms", "send_message"))
+            if func is None:
+                raise RuntimeError("ATClient nepodporuje odeslání SMS.")
+            return _retro_call(func, number, text)
+
+        self._retro_at_run("Odeslání SMS", run)
+
+    def _retro_add_contact(self):
+        name = self.retro_contact_name.get().strip()
+        number = self.retro_contact_number.get().strip()
+        if not name or not number:
+            messagebox.showinfo("Retro telefony", "Vyplň jméno i číslo kontaktu.")
+            return
+        if not messagebox.askyesno(
+                "Přidat kontakt?",
+                f"Opravdu přidat kontakt do telefonu/SIM?\n\n"
+                f"Jméno: {name}\nČíslo: {number}"):
+            return
+
+        def run(client):
+            func = _retro_method(client, ("add_contact", "contact_add",
+                                          "create_contact", "write_contact",
+                                          "phonebook_add"))
+            if func is None:
+                raise RuntimeError(
+                    "ATClient v této verzi nepřidává kontakty; použij Gammu "
+                    "nebo přidej kontakt přímo v telefonu.")
+            params = _retro_param_names(func)
+            if params & {"name", "number", "phone"}:
+                return _retro_call(func, name=name, number=number, phone=number)
+            return _retro_call(func, name, number)
+
+        self._retro_at_run("Přidání kontaktu", run)
+
+    # --- Obsah -------------------------------------------------------
+    def _retro_content_tab(self, tab):
+        card = self._card(
+            tab, "Obsah: hry, aplikace, témata",
+            "Katalog zdrojů obsahu (odkazy se otevírají až po kliknutí), kontrola "
+            "JAR a firmware souborů a generátory témat a JAD. Soubory se jen "
+            "kontrolují/generují lokálně, nic se automaticky neodesílá do telefonu.")
+        card.pack(fill="both", expand=True, pady=(0, 12))
+
+        self.retro_content_tree = self._retro_tree(card, (
+            ("name", "ZDROJ", 280), ("type", "TYP", 160),
+            ("platform", "PLATFORMA / ZNAČKA", 220),
+            ("note", "POZNÁMKA", 260)), height=6)
+        self.retro_content_tree.bind(
+            "<<TreeviewSelect>>",
+            lambda _e: self._retro_show_record(self.retro_content_tree,
+                                               self.retro_content_output))
+        self.retro_content_tree.bind(
+            "<Double-1>",
+            lambda _e: self._retro_open_record_link(self.retro_content_tree))
+        link_row = tk.Frame(card, bg=PANEL)
+        link_row.pack(fill="x", padx=14, pady=(0, 8))
+        self._button(link_row, "Otevřít zdroj",
+                     lambda: self._retro_open_record_link(self.retro_content_tree),
+                     True).pack(side="left")
+
+        jar_row = tk.Frame(card, bg=PANEL)
+        jar_row.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(jar_row, text="JAR soubor:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_jar_path = tk.StringVar()
+        self._retro_entry(jar_row, self.retro_jar_path).pack(
+            side="left", fill="x", expand=True, ipady=7, padx=(4, 8))
+        self._button(jar_row, "Vybrat", lambda: self._retro_pick_file(
+            self.retro_jar_path, "Vybrat JAR",
+            [("Java aplikace", "*.jar"), ("Všechny soubory", "*.*")])).pack(side="left")
+        self._button(jar_row, "Zkontrolovat JAR", self._retro_check_jar,
+                     True).pack(side="left", padx=8)
+        self._button(jar_row, "Vygenerovat JAD", self._retro_make_jad).pack(side="left")
+
+        fw_row = tk.Frame(card, bg=PANEL)
+        fw_row.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(fw_row, text="Firmware soubory:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_firmware_files = tk.StringVar()
+        self._retro_entry(fw_row, self.retro_firmware_files).pack(
+            side="left", fill="x", expand=True, ipady=7, padx=(4, 8))
+        self._button(fw_row, "Vybrat", self._retro_pick_firmware_files).pack(side="left")
+        tk.Label(fw_row, text="Očekávané RM:", bg=PANEL, fg=MUTED).pack(side="left", padx=(8, 0))
+        self.retro_expected_rm = tk.StringVar()
+        self._retro_entry(fw_row, self.retro_expected_rm, width=10).pack(
+            side="left", ipady=7, padx=(4, 8))
+        self._button(fw_row, "Kontrola SE", lambda: self._retro_check_firmware("se"),
+                     True).pack(side="left")
+        self._button(fw_row, "Kontrola Nokia",
+                     lambda: self._retro_check_firmware("nokia")).pack(side="left", padx=8)
+
+        theme_row = tk.Frame(card, bg=PANEL)
+        theme_row.pack(fill="x", padx=14, pady=(0, 6))
+        tk.Label(theme_row, text="Obrázek pro téma:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_theme_image = tk.StringVar()
+        self._retro_entry(theme_row, self.retro_theme_image).pack(
+            side="left", fill="x", expand=True, ipady=7, padx=(4, 8))
+        self._button(theme_row, "Vybrat", lambda: self._retro_pick_file(
+            self.retro_theme_image, "Vybrat obrázek",
+            [("Obrázky", "*.png *.jpg *.jpeg *.bmp *.gif"),
+             ("Všechny soubory", "*.*")])).pack(side="left")
+        self._button(theme_row, "Nokia téma (.nth)",
+                     lambda: self._retro_make_theme("nokia"), True).pack(side="left", padx=8)
+        self._button(theme_row, "SE téma (.thm)",
+                     lambda: self._retro_make_theme("se")).pack(side="left")
+
+        self.retro_content_output = self._retro_detail_text(
+            card, height=7,
+            initial="Vyber zdroj obsahu, nebo zkontroluj JAR/firmware soubor, "
+                    "případně vygeneruj téma či JAD.")
+        try:
+            sources = self._retro_catalog_records(
+                ("content_sources", "content", "sources"))
+        except Exception:
+            sources = []
+        self._retro_fill_tree(self.retro_content_tree, sources, (
+            ("name", "title", "source"),
+            ("type", "category", "kind"),
+            ("platform", "brand", "platforms"),
+            ("note", "description", "notes")))
+
+    def _retro_content_output_set(self, text):
+        if hasattr(self, "retro_content_output") and self.retro_content_output.winfo_exists():
+            self._set_text(self.retro_content_output, text)
+
+    def _retro_pick_file(self, variable, title, filetypes):
+        path = filedialog.askopenfilename(title=title, filetypes=filetypes)
+        if path:
+            variable.set(path)
+
+    def _retro_pick_firmware_files(self):
+        paths = filedialog.askopenfilenames(
+            title="Vybrat firmware soubory",
+            filetypes=[("Firmware", "*.mbn *.fbn *.bin *.fls *.image *.ppm "
+                        "*.cnt *.uda *.vpl *.dcp *.sin *.ta"),
+                       ("Všechny soubory", "*.*")])
+        if paths:
+            self.retro_firmware_files.set(";".join(paths))
+
+    def _retro_content_func(self, names):
+        module = _retro_content_module
+        func = _retro_method(module, names) if module else None
+        if func is None:
+            self._retro_content_output_set(
+                "Modul retro_content není dostupný, tato funkce zatím nejde použít.")
+        return func
+
+    def _retro_check_jar(self):
+        path = self.retro_jar_path.get().strip()
+        if not path:
+            messagebox.showinfo("Retro telefony", "Vyber JAR soubor.")
+            return
+        func = self._retro_content_func(("check_jar", "inspect_jar", "jar_info"))
+        if func is None:
+            return
+
+        def done(result, error):
+            self._retro_content_output_set(
+                f"Kontrola JAR selhala: {error}" if error is not None
+                else "Kontrola JAR:\n\n" + _retro_format_result(result))
+
+        self._retro_async("Kontroluji JAR…", lambda: _retro_call(func, path), done)
+
+    def _retro_check_firmware(self, kind):
+        files = [p.strip() for p in self.retro_firmware_files.get().split(";")
+                 if p.strip()]
+        if not files:
+            messagebox.showinfo("Retro telefony", "Vyber firmware soubory.")
+            return
+        if kind == "se":
+            func = self._retro_content_func(
+                ("check_se_firmware", "check_sony_ericsson_firmware"))
+            label = "Kontrola Sony Ericsson firmware"
+            work = lambda: _retro_call(func, files)  # noqa: E731
+        else:
+            func = self._retro_content_func(("check_nokia_firmware",))
+            label = "Kontrola Nokia firmware"
+            expected_rm = self.retro_expected_rm.get().strip()
+            work = lambda: _retro_call(func, files, expected_rm=expected_rm)  # noqa: E731
+        if func is None:
+            return
+
+        def done(result, error):
+            self._retro_content_output_set(
+                f"{label} selhala: {error}" if error is not None
+                else label + ":\n\n" + _retro_format_result(result))
+
+        self._retro_async(label + "…", work, done)
+
+    def _retro_confirm_overwrite(self, path):
+        if Path(path).exists():
+            return messagebox.askyesno(
+                "Přepsat soubor?", f"Soubor už existuje:\n{path}\n\nPřepsat ho?")
+        return True
+
+    def _retro_make_jad(self):
+        jar = self.retro_jar_path.get().strip()
+        if not jar:
+            messagebox.showinfo("Retro telefony", "Vyber JAR soubor pro JAD.")
+            return
+        func = self._retro_content_func(("make_jad", "create_jad", "generate_jad"))
+        if func is None:
+            return
+        default_out = str(Path(jar).with_suffix(".jad"))
+        out = filedialog.asksaveasfilename(
+            title="Uložit JAD", defaultextension=".jad",
+            initialfile=Path(default_out).name,
+            initialdir=str(Path(jar).parent),
+            filetypes=[("JAD deskriptor", "*.jad"), ("Všechny soubory", "*.*")])
+        if not out or not self._retro_confirm_overwrite(out):
+            return
+
+        def work():
+            params = _retro_param_names(func)
+            if params:
+                return _retro_call(
+                    func, jar=jar, jar_path=jar, path=jar, input=jar,
+                    out=out, output=out, out_path=out, jad=out,
+                    jad_path=out, destination=out)
+            return _retro_call(func, jar, out)
+
+        def done(result, error):
+            self._retro_content_output_set(
+                f"Generování JAD selhalo: {error}" if error is not None
+                else "JAD vygenerován:\n\n" + _retro_format_result(result or out))
+
+        self._retro_async("Generuji JAD…", work, done)
+
+    def _retro_make_theme(self, kind):
+        image = self.retro_theme_image.get().strip()
+        if not image:
+            messagebox.showinfo("Retro telefony", "Vyber obrázek pro téma.")
+            return
+        if kind == "nokia":
+            func = self._retro_content_func(("make_nokia_theme", "nokia_theme"))
+            extension, label = ".nth", "Nokia téma"
+        else:
+            func = self._retro_content_func(
+                ("make_se_theme", "make_sony_ericsson_theme", "se_theme"))
+            extension, label = ".thm", "Sony Ericsson téma"
+        if func is None:
+            return
+        out = filedialog.asksaveasfilename(
+            title=f"Uložit {label}", defaultextension=extension,
+            initialfile=Path(image).stem + extension,
+            initialdir=str(Path(image).parent),
+            filetypes=[(label, "*" + extension), ("Všechny soubory", "*.*")])
+        if not out or not self._retro_confirm_overwrite(out):
+            return
+
+        def done(result, error):
+            self._retro_content_output_set(
+                f"Generování tématu selhalo: {error}" if error is not None
+                else f"{label} vygenerováno:\n\n" + _retro_format_result(result or out))
+
+        self._retro_async(f"Generuji {label}…",
+                          lambda: _retro_call(func, image, out), done)
+
+    # --- Firmware a servis -------------------------------------------
+    def _retro_firmware_tab(self, tab):
+        card = self._card(
+            tab, "Firmware a servis",
+            "Průvodci podle platformy, katalog servisních nástrojů, zdroje firmware, "
+            "custom úpravy a vysvětlení jiného OS. Firmware se z aplikace "
+            "automaticky neflashuje – průvodce vede ověřeným postupem nástroje "
+            "pro danou platformu a odkazy se otevírají až po kliknutí.")
+        card.pack(fill="both", expand=True, pady=(0, 12))
+        row = tk.Frame(card, bg=PANEL)
+        row.pack(fill="x", padx=14, pady=(12, 4))
+        tk.Label(row, text="Kategorie:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_fw_category = tk.StringVar(value="Průvodci")
+        category_combo = ttk.Combobox(
+            row, textvariable=self.retro_fw_category, state="readonly", width=20,
+            values=["Průvodci", "Nástroje", "Firmware zdroje", "Custom úpravy",
+                    "Jiný OS", "Kabely a ovladače"])
+        category_combo.pack(side="left", padx=(4, 8))
+        category_combo.bind("<<ComboboxSelected>>",
+                            lambda _e: self._retro_load_firmware_catalog())
+        tk.Label(row, text="Platforma:", bg=PANEL, fg=MUTED).pack(side="left")
+        self.retro_fw_platform = tk.StringVar(value="Všechny platformy")
+        self.retro_fw_platform_combo = ttk.Combobox(
+            row, textvariable=self.retro_fw_platform, state="readonly", width=22,
+            values=["Všechny platformy"])
+        self.retro_fw_platform_combo.pack(side="left", padx=(4, 8))
+        self.retro_fw_query = tk.StringVar()
+        entry = self._retro_entry(row, self.retro_fw_query)
+        entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+        entry.bind("<Return>", lambda _e: self._retro_load_firmware_catalog())
+        self._button(row, "Zobrazit", self._retro_load_firmware_catalog,
+                     True).pack(side="left")
+
+        self.retro_fw_tree = self._retro_tree(card, (
+            ("name", "NÁZEV", 300), ("platform", "PLATFORMA / ZNAČKA", 220),
+            ("type", "TYP / KATEGORIE", 200), ("risk", "RIZIKO / STAV", 160)),
+            height=4)
+        self.retro_fw_tree.bind(
+            "<<TreeviewSelect>>",
+            lambda _e: self._retro_show_record(self.retro_fw_tree,
+                                               self.retro_fw_detail))
+        self.retro_fw_tree.bind(
+            "<Double-1>", lambda _e: self._retro_open_record_link(self.retro_fw_tree))
+        self.retro_fw_detail = self._retro_detail_text(
+            card, height=3,
+            initial="Vyber průvodce nebo záznam katalogu. U firmware vždy ověř "
+                    "přesný model, region a verzi a zálohuj data před zásahem.")
+        buttons = tk.Frame(card, bg=PANEL)
+        buttons.pack(fill="x", padx=14, pady=(0, 12))
+        self._button(buttons, "Otevřít odkaz",
+                     lambda: self._retro_open_record_link(self.retro_fw_tree),
+                     True).pack(side="left")
+        self._button(buttons, "Kopírovat detail",
+                     lambda: self._retro_copy_text(
+                         self.retro_fw_detail.get("1.0", "end").strip(),
+                         "Detail")).pack(side="left", padx=8)
+        self._retro_graphics_viewer(
+            card, "firmware_diagrams", "diagram",
+            "Schémata, ikony platforem a časová osa (offline)")
+
+        platforms = set()
+        for record in getattr(self, "retro_all_model_records", []):
+            value = _retro_text_value(_retro_field(
+                record, "platform", "os", "system", "series"))
+            if value:
+                platforms.add(value)
+        try:
+            for record in self._retro_catalog_records(("guides", "firmware_guides")):
+                value = _retro_text_value(_retro_field(
+                    record, "platform", "brand", "series"))
+                if value:
+                    platforms.add(value)
+        except Exception:
+            pass
+        if platforms:
+            self.retro_fw_platform_combo.configure(
+                values=["Všechny platformy"] + sorted(platforms))
+        self._retro_load_firmware_catalog()
+
+    def _retro_load_firmware_catalog(self):
+        if not hasattr(self, "retro_fw_tree") or not self.retro_fw_tree.winfo_exists():
+            return
+        category = self.retro_fw_category.get()
+        platform = self.retro_fw_platform.get()
+        platform = "" if platform == "Všechny platformy" else platform
+        query = self.retro_fw_query.get().strip()
+        method_map = {
+            "Průvodci": ("guides", "firmware_guides", "service_guides"),
+            "Nástroje": ("tools", "service_tools"),
+            "Firmware zdroje": ("firmware_sources", "firmware"),
+            "Custom úpravy": ("custom_mods", "mods", "customizations"),
+            "Jiný OS": ("other_os", "alternative_os"),
+            "Kabely a ovladače": ("cables_drivers", "cables", "drivers"),
+        }
+        try:
+            if category == "Průvodci":
+                records = self._retro_catalog_records(
+                    method_map[category], platform=platform)
+            else:
+                records = self._retro_catalog_records(method_map[category])
+        except Exception as exc:
+            self._set_text(self.retro_fw_detail, f"Načtení katalogu selhalo: {exc}")
+            records = []
+        if platform and category != "Průvodci":
+            records = [r for r in records
+                       if platform.casefold() in _retro_format_record(r).casefold()]
+        if query:
+            records = [r for r in records
+                       if query.casefold() in _retro_format_record(r).casefold()]
+        self._retro_fill_tree(self.retro_fw_tree, records, (
+            ("name", "title", "tool", "source"),
+            ("platform", "brand", "platforms"),
+            ("type", "category", "kind"),
+            ("risk", "risk_level", "status", "difficulty")))
+        self.status.set(f"Retro telefony – {category}: zobrazeno {len(records)} záznamů.")
 
 
     def _rom_page(self):
@@ -15139,6 +16882,8 @@ class AcidFlashApp:
             self._dial_codes_page()
         elif name == "Příručka ADB / Fastboot":
             self._command_reference_page()
+        elif name == "Retro telefony":
+            self._retro_phones_page()
         elif name == "Nastavení":
             self._settings_page()
         else:

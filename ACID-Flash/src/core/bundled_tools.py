@@ -92,6 +92,10 @@ def _candidate_roots() -> list[Path]:
     roots.append(here.parents[3] / "tools")
     roots.append(here.parents[2] / "tools")
     roots.append(Path.cwd() / "tools")
+    # Nástroje stažené při prvním spuštění (first_run_downloads).
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA")
+    roots.append((Path(base) / "ACIDFlash" / "tools") if base
+                 else Path.home() / ".cache" / "acidflash" / "tools")
     return roots
 
 

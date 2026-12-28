@@ -22,9 +22,10 @@ class SettingsStore:
             allowed = (
                 "adb_path", "fastboot_path", "platform_tools_dir", "ios_tools_dir",
                 "bundletool_jar", "java_path", "lpdump_path", "lpunpack_path", "simg2img_path", "lpmake_path", "lpadd_path",
-                "python_path", "unpack_bootimg_path", "avbtool_path", "theme_name", "auto_theme",
+                "python_path", "unpack_bootimg_path", "avbtool_path", "theme_name",
                 "android_enterprise_id", "android_service_account_file", "scrcpy_path",
                 "provider_octoplus_path", "provider_chimera_path", "provider_unlocktool_path",
+                "background_mode", "font_scale", "first_run_downloads",
                 "miunlock_path", "miforge_cli_path", "payload_dumper_go_path",
             )
             return {key: str(data[key]) for key in allowed if isinstance(data.get(key), str)}
@@ -36,9 +37,10 @@ class SettingsStore:
         allowed = {
             "adb_path", "fastboot_path", "platform_tools_dir", "ios_tools_dir",
             "bundletool_jar", "java_path", "lpdump_path", "lpunpack_path", "simg2img_path", "lpmake_path", "lpadd_path",
-                "python_path", "unpack_bootimg_path", "avbtool_path", "theme_name", "auto_theme",
+                "python_path", "unpack_bootimg_path", "avbtool_path", "theme_name",
                 "android_enterprise_id", "android_service_account_file", "scrcpy_path",
                 "provider_octoplus_path", "provider_chimera_path", "provider_unlocktool_path",
+            "background_mode", "font_scale", "first_run_downloads",
                 "miunlock_path", "miforge_cli_path", "payload_dumper_go_path",
         }
         existing = self.load()

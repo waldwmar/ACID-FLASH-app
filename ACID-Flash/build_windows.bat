@@ -28,7 +28,7 @@ if errorlevel 1 exit /b 1
 python -m unittest discover -s tests -v
 if errorlevel 1 exit /b 1
 
-python -m PyInstaller --noconfirm --clean --windowed --onedir --name "ACID-Flash" --hidden-import PIL --collect-all PIL --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import keyring --collect-all keyring --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 --add-data "src/core/data;src/core/data" main.py
+python -m PyInstaller --noconfirm --clean --windowed --onedir --name "ACID-Flash" --hidden-import PIL --collect-all PIL --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import keyring --collect-all keyring --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 --hidden-import keyring --collect-all keyring --hidden-import serial --collect-all serial --hidden-import usb --collect-all usb --collect-all usb.backend --hidden-import segno --collect-all segno --collect-all cryptography --icon assets/acid-flash.ico --version-file assets/version_info.txt --add-data "src/core/data;src/core/data" --add-data "assets;assets" main.py
 if errorlevel 1 exit /b 1
 
 if exist "installer\ACIDFlash.iss" (

@@ -1,23 +1,27 @@
+# Závislosti jsou pinované horní hranicí, aby build byl reprodukovatelný.
 # Core encrypted backup functionality (ACID VAULT).
-cryptography>=44.0.0
+cryptography>=44.0.0,<52
 
 # Optional but installed by the Windows build for WinZip AES archives.
-pyzipper>=0.4.0
+pyzipper>=0.4.0,<0.5
 
 # 7z AES archive inspection and safe extraction.
-py7zr>=1.0.0
+py7zr>=1.0.0,<2
 # Optional iOS encrypted-backup integration: pyiosbackup (GPL-3.0; install separately).
 
 # Google Android Management API authentication for authorized enterprise devices.
-google-auth[requests]>=2.0.0
+google-auth[requests]>=2.0.0,<3
 
 # Secure OS credential store for authorized service-token persistence.
-keyring>=25.7.0
+keyring>=25.7.0,<26
 
 # Boot animation rendering/conversion (templates, GIF/WebP/APNG, PNG frames).
-Pillow>=10.0
+Pillow>=10.0,<14
 
 # Retro / feature-phone branch: AT commands over COM ports and USB
 # VID/PID detection of legacy phones and USB-serial cables.
-pyserial>=3.5
-pyusb>=1.2
+pyserial>=3.5,<4
+pyusb>=1.2,<2
+
+# QR štítky zakázek (čistý Python, BSD).
+segno>=1.6,<2

@@ -148,7 +148,6 @@ from src.core.recovery_center import RecoveryCenter
 from src.ui.tool_pages import TOOL_PAGES, ToolPagesMixin
 from src.ui.backup_pages import BackupPagesMixin
 from src.core.phone_backup import PhoneBackup
-from src.ui.guide_pages import GuidePagesMixin
 from src.core.tool_center import ToolCenter
 from src.ui import theme as ui_theme
 from src.ui.theme import (
@@ -439,7 +438,7 @@ def _retro_call(func, *args, **kwargs):
     return func(*args)
 
 
-class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, GuidePagesMixin, BackupPagesMixin):
+class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, BackupPagesMixin):
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.logger, self.log_path = configure_logging()
@@ -1003,9 +1002,6 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Guide
         tk.Label(bar, text=subtitle, bg=PANEL, fg=MUTED, font=(FONT, 12),
                  wraplength=880, justify="left").pack(
                      anchor="w", padx=16, pady=(0, 8))
-        # Jednotný průvodce každé záložky: český návod, verze a odkazy,
-        # moduly/katalog, nastavení a automatizace (styl TWRP/Magisk).
-        self._guide_buttons(bar, self.active_section)
 
     def _stat(self, parent, title, value, hint):
         frame = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground="#222b3b")

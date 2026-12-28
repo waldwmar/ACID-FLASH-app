@@ -29,3 +29,24 @@ The **Správa zařízení** workspace provides runtime permission `grant` / `rev
 - Installation changes device state and requires an explicit confirmation in the GUI. Android may display additional prompts.
 - The installer does not independently certify the APK publisher. Android Package Manager checks APK signatures and compatibility during installation.
 - XAPK OBB transfer can fail on Android builds that restrict writes to the app-specific OBB path; the app displays the device's exact error.
+
+## Fronta instalací bez potvrzení (Unreleased)
+
+Po autorizaci počítače (RSA otisk) běží `adb install` na většině telefonů bez
+potvrzení na zařízení. Nová fronta v APK Manageru umí více APK/XAPK/APEX
+najednou (výběr souborů, vložení cest ze schránky, drag&drop při dostupném
+tkinterdnd2, stažení z http(s) URL s SHA-256), průběh a výsledek pro každý
+soubor, opakování neúspěšných a historii instalací. Volby `-r/-d/-g/-t`,
+cílový Android user a volitelná session instalace
+(`pm install-create/install-write/install-commit`, při chybě `install-abandon`)
+platí i pro split sady. Chyby `INSTALL_FAILED_*`/`INSTALL_PARSE_FAILED_*` se
+překládají lidsky s návrhem řešení.
+
+Tlačítko „Proč vyskakuje potvrzení?“ rozpozná značku/prostředí (Xiaomi
+MIUI/HyperOS „Instalace přes USB“, ColorOS/OxygenOS, Samsung Auto Blocker,
+Huawei/Honor, vivo/iQOO, Play Protect, Device Owner) a ukáže jednorázové
+nastavení. „Cesty bez potvrzení“ shrnuje legitimní možnosti: ADB po
+autorizaci, Wireless ADB po párování, Device Owner/work profil (jen správcovská
+aplikace vlastníka), Shizuku s oprávněním od uživatele a root na vlastním
+zařízení. ACID FLASH Play Protect ani dialogy výrobce neobchází. Kontrola APK
+před instalací (podpis, verze, SDK, ABI, oprávnění) je v APK Compatibility.

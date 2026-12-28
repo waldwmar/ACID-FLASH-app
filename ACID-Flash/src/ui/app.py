@@ -146,6 +146,8 @@ from src.ui.workflow_pages import WorkflowPagesMixin
 from src.ui.recovery_pages import RecoveryPagesMixin
 from src.core.recovery_center import RecoveryCenter
 from src.ui.tool_pages import TOOL_PAGES, ToolPagesMixin
+from src.ui.backup_pages import BackupPagesMixin
+from src.core.phone_backup import PhoneBackup
 from src.ui.guide_pages import GuidePagesMixin
 from src.core.tool_center import ToolCenter
 from src.ui import theme as ui_theme
@@ -176,7 +178,7 @@ SELECTED = "#123524"
 NAV_GROUPS = [
     ("DOMŮ", ["Přehled"]),
     ("VZDÁLENÉ OPERACE", ["Vzdálené operace", "Servisní poskytovatelé"]),
-    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Firemní správa", "Shizuku", "GApps", "microG a obchody", "Zálohy a soukromí", "Doplňky a mody", "Skrytá nastavení", "Dial Codes"]),
+    ("ANDROID", ["Device Intelligence", "ROM", "Flash ROM", "Flash Engine", "APK Manager", "APK Komponenty", "Debloater", "Android SDK & Emulátor", "Zrcadlení a ovládání", "Správce souborů", "Logcat & Bugreport", "Správa zařízení", "Firemní správa", "Shizuku", "GApps", "microG a obchody", "Zálohy a soukromí", "Zálohování telefonu", "Doplňky a mody", "Skrytá nastavení", "Dial Codes"]),
     ("FIRMWARE & BOOT", ["Firmware Lab", "Payload Dumper", "Oddíly IMG", "Boot Image / AVB", "Dynamické oddíly", "Firmware Manager", "Fastboot Diagnostika", "Bootloader & Root", "Magisk & Zygisk", "KernelSU", "APatch", "LSPosed", "Boot animace", "Root Platform Manager", "TWRP & Recovery", "OrangeFox", "SHRP", "PitchBlack", "LineageOS Recovery", "OEM flash nástroje", "Kritické oddíly", "ADB Sideload", "Databáze zařízení"]),
     ("TERMINÁL & PLATFORM", ["Termux & CLI", "Android Platform AIDL / GBL"]),
     ("APPLE", ["iOS Diagnostika", "iOS Backup Inspector"]),
@@ -191,7 +193,7 @@ NAV_ICONS = {
     "Správce souborů": "▤", "Logcat & Bugreport": "≋", "Správa zařízení": "⌘", "Firemní správa": "▣", "Skrytá nastavení": "⚙",
     "Zrcadlení a ovládání": "▣", "Dial Codes": "⌗", "Payload Dumper": "⇩", "Oddíly IMG": "▧", "Boot Image / AVB": "◉",
     "Dynamické oddíly": "▱", "Firmware Manager": "▥", "Fastboot Diagnostika": "⌁",
-    "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "OrangeFox": "🦊", "KernelSU": "⬢", "APatch": "⬣", "LSPosed": "⌘", "SHRP": "▧", "PitchBlack": "●", "LineageOS Recovery": "▧", "OEM flash nástroje": "⚡", "Kritické oddíly": "⚠", "Shizuku": "◇", "GApps": "G", "microG a obchody": "◎", "Zálohy a soukromí": "↻", "Doplňky a mody": "✦", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
+    "Bootloader & Root": "⬡", "Magisk & Zygisk": "◉", "Boot animace": "▶", "Root Platform Manager": "⚙", "TWRP & Recovery": "▧", "OrangeFox": "🦊", "KernelSU": "⬢", "APatch": "⬣", "LSPosed": "⌘", "SHRP": "▧", "PitchBlack": "●", "LineageOS Recovery": "▧", "OEM flash nástroje": "⚡", "Kritické oddíly": "⚠", "Shizuku": "◇", "GApps": "G", "microG a obchody": "◎", "Zálohy a soukromí": "↻", "Zálohování telefonu": "⛁", "Doplňky a mody": "✦", "Termux & CLI": ">_", "Android Platform AIDL / GBL": "⌘", "ADB Sideload": "⇧", "Databáze zařízení": "▤",
     "iOS Diagnostika": "●", "iOS Backup Inspector": "◫", "Příručka ADB / Fastboot": "?",
     "Nástroje": "⚙", "Kontrola souborů": "⌕", "Pokročilé mazání": "⚠", "Ovladače USB": "▤", "Šifrovaná data": "◇",
     "Záloha APK": "⇧", "Záloha a obnova dat": "↻", "Nastavení": "⚙", "Retro telefony": "☎", "Servisní workflow": "✓", "Diagnostika a zálohy": "✚", "Automatizace a komunita": "⚙",
@@ -437,7 +439,7 @@ def _retro_call(func, *args, **kwargs):
     return func(*args)
 
 
-class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, GuidePagesMixin):
+class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, GuidePagesMixin, BackupPagesMixin):
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.logger, self.log_path = configure_logging()
@@ -547,6 +549,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Guide
         self.twrp_workspace = TWRPWorkspace(self.service.fastboot)
         self.recovery_center = RecoveryCenter(self.service.adb, self.service.fastboot)
         self.tool_center = ToolCenter(self.service.adb, self.service.fastboot)
+        self.phone_backup = PhoneBackup(self.service.adb)
         self.termux_workspace = TermuxWorkspace(self.service.adb)
         self.aidl_inspector = AIDLInspector()
         self.gbl_inspector = GBLInspector()
@@ -17351,6 +17354,8 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Guide
             self._tool_page(name)
         elif name == "Doplňky a mody":
             self._tool_page(name)
+        elif name == "Zálohování telefonu":
+            self._phone_backup_page()
         elif name == "Termux & CLI":
             self._termux_workspace_page()
         elif name == "Android Platform AIDL / GBL":

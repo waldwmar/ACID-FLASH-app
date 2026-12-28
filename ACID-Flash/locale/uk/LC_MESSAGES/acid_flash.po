@@ -1,0 +1,23 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Přehled"
+msgstr "Огляд"
+
+msgid "Nastavení"
+msgstr "Налаштування"
+
+msgid "Retro telefony"
+msgstr "Ретро телефони"
+
+msgid "Boot animace"
+msgstr "Анімація завантаження"
+
+msgid "Servisní centrum"
+msgstr "Сервісний центр"
+
+msgid "Ovladače USB"
+msgstr "USB-драйвери"
+
+msgid "Připojeno / Co dál?"
+msgstr "Підключено / Що далі?"

@@ -87,8 +87,10 @@ jobs:
         shell: pwsh
         run: |
           Set-Location ACID-Flash
-          python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import PIL --collect-all PIL --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 --add-data "src/core/data;src/core/data" main.py
+          python -m PyInstaller --noconfirm --clean --windowed --onedir --name ACID-Flash --hidden-import PIL --collect-all PIL --hidden-import pyzipper --collect-all pyzipper --collect-all Cryptodome --hidden-import py7zr --collect-all py7zr --hidden-import google.auth --hidden-import google.auth.transport.requests --hidden-import google.oauth2.service_account --collect-submodules google.auth --collect-submodules google.oauth2 --hidden-import keyring --collect-all keyring --hidden-import serial --collect-all serial --hidden-import usb --collect-all usb --collect-all usb.backend --hidden-import segno --collect-all segno --collect-all cryptography --icon assets/acid-flash.ico --version-file assets/version_info.txt --add-data "src/core/data;src/core/data" --add-data "assets;assets" main.py
           if (-not (Test-Path "dist/ACID-Flash/ACID-Flash.exe")) { throw "PyInstaller did not create ACID-Flash.exe" }
+          & "dist/ACID-Flash/ACID-Flash.exe" --selftest
+          if ($LASTEXITCODE -ne 0) { throw "Frozen build selftest failed" }
           if (-not (Test-Path "dist/ACID-Flash/_internal/src/core/data/uad_lists.json")) { throw "Bundled UAD-NG catalog missing from dist" }
           foreach ($f in @("devices.json.gz","usb_ids.json.gz","tac.json.gz","device_data.meta.json","driver_catalog.json","rom_sources.json","oem_tools.json","boot_animations/manifest.json","boot_animations/acid_flash_logo.zip","boot_animations/acid_flash_logo_preview.gif")) { if (-not (Test-Path "dist/ACID-Flash/_internal/src/core/data/$f")) { throw "Bundled device database file missing from dist: $f" } }
 
@@ -128,7 +130,7 @@ jobs:
       - name: Upload Windows build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ACID-FLASH-Windows-x64-0.63.0
+          name: ACID-FLASH-Windows-x64-0.64.0
           path: ACID-Flash/dist/**
           if-no-files-found: error
           retention-days: 30

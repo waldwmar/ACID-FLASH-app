@@ -1,5 +1,5 @@
 #define MyAppName "ACID FLASH"
-#define MyAppVersion "0.63.0"
+#define MyAppVersion "0.64.0"
 #define MyAppPublisher "ACID"
 #define MyAppExeName "ACID-Flash.exe"
 
@@ -20,6 +20,7 @@ WizardStyle=modern
 Compression=lzma2
 SolidCompression=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
+SetupIconFile=..\assets\acid-flash.ico
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

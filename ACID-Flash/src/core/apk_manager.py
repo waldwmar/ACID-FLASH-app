@@ -342,10 +342,17 @@ class APKManager:
             total_size=total_size,
         )
 
-    def install_apk_set(self, serial: str, sources: list[str] | tuple[str, ...], timeout: int = 1200) -> str:
+    def install_apk_set(self, serial: str, sources: list[str] | tuple[str, ...], timeout: int = 1200,
+                        allow_downgrade: bool = False, grant_permissions: bool = False,
+                        allow_test: bool = False, replace: bool = True) -> str:
         inspection = self.inspect_apk_set(sources)
         self._require_device(serial)
-        args = [self._adb(), "-s", serial, "install-multiple", "-r", *inspection.files]
+        options = []
+        if replace: options.append("-r")
+        if allow_downgrade: options.append("-d")
+        if grant_permissions: options.append("-g")
+        if allow_test: options.append("-t")
+        args = [self._adb(), "-s", serial, "install-multiple", *options, *inspection.files]
         out, err, code = self._run(args, timeout=timeout)
         result = (out + "\n" + err).strip()
         if code != 0 or "success" not in result.casefold():

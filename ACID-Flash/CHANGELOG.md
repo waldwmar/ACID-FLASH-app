@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Opravy UI po testu na Windows: výrazné široké posuvníky v barvě sekce (navigace modulů, obsah stránky svisle i vodorovně, stromy a texty), ovládání tažením i kolečkem myši kdekoli v obsahu (Shift+kolečko vodorovně); záložky uvnitř stránek s celými názvy, jasně odlišenou aktivní záložkou a zalomením do více řad místo ořezávání; odstraněno střídání/posouvání odstínů barev sekcí (barvy pevné, přepínač v hlavičce i nastavení pryč, Matrix rain volba zůstává).
+- Po instalaci/prvním spuštění aplikace sama nabídne stažení všech dodatečných souborů a databází (externí nástroje, ffmpeg, databáze telefonů a katalogy, balíčky ovladačů, Android cmdline-tools) s přehledem chybějících položek a velikostmi, tlačítkem Stáhnout vše, průběhem, přerušením a přeskočením; stahuje se jen z oficiálních zdrojů s ověřením SHA-256, kde je známý, ovladače se jen stáhnou (instalace dál v záložce ovladačů). V Nastavení nové tlačítko Zkontrolovat a stáhnout vše. Opraveno i ukládání nastavení pozadí a velikosti písma.
 - Vrácen jednotný průvodce všemi záložkami z v0.66.0 (tlačítka Návod CZ / Verze a odkazy / Automatizace v hlavičce každé záložky, `guide_center`, `guide_catalog.json`, `guide_pages`, `GUIDE_CENTER.md`) na původní stav před touto změnou. Ostatní funkce zůstávají beze změny.
 
 ## 0.68.0

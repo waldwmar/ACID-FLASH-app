@@ -14,7 +14,7 @@ from src.core import workflow_center as wf
 
 from src.ui.theme import BG, FONT_FAMILY as FONT, MUTED, PANEL, TEXT
 
-ACCENT = "#39ff6a"
+ACCENT = "#7b2ff2"  # fialová sekce Workflow podle návrhu
 
 
 def _data_home() -> Path:

@@ -151,29 +151,32 @@ from src.core.phone_backup import PhoneBackup
 from src.core.tool_center import ToolCenter
 from src.ui import theme as ui_theme
 from src.ui.theme import (
-    BACKGROUND_LABELS, BACKGROUND_MODES, AcidNotebook, AcidScrollbar,
-    MatrixRain, SECTION_COLORS,
-    assets_dir, darken, register_bundled_fonts, section_color,
+    BACKGROUND_LABELS, BACKGROUND_MODES, DEVICE_BLUE, DEVICE_PILL_BG,
+    ON_COLOR, AcidNotebook, AcidScrollbar, MatrixRain, SECTION_COLORS,
+    assets_dir, darken, on_color, register_bundled_fonts, rounded_rect,
+    section_color,
 )
 
 FONT = ui_theme.FONT_FAMILY
 
+# Jedno pevné barevné schéma podle Tomášova návrhu (černé pozadí,
+# barevná záhlaví karet, pevné barvy sekcí) – žádné další palety.
 PALETTES = {
-    "Lime": {"bg": "#0b1014", "panel": "#141f25", "panel2": "#1c2b33", "text": "#edf5f7", "muted": "#9aaeb5", "accent": "#9be564", "accent2": "#41c7b9", "border": "#2c4148", "selected": "#243b3a"},
-    "Aurora": {"bg": "#0b111b", "panel": "#151f31", "panel2": "#1e2c43", "text": "#f1f5ff", "muted": "#9aa9c3", "accent": "#4fd1c5", "accent2": "#66a6ff", "border": "#2c4160", "selected": "#213e55"},
-    "Violet": {"bg": "#100d19", "panel": "#201a30", "panel2": "#2b2340", "text": "#f5f0ff", "muted": "#b3a7cb", "accent": "#c49bff", "accent2": "#7bceff", "border": "#45365f", "selected": "#3a2a57"},
-    "Sunset": {"bg": "#171015", "panel": "#281c24", "panel2": "#38252e", "text": "#fff3ed", "muted": "#c4a8a2", "accent": "#ff9d72", "accent2": "#f6c85f", "border": "#59404a", "selected": "#4b2d35"},
-    "Ocean": {"bg": "#08151b", "panel": "#102630", "panel2": "#173541", "text": "#eafaff", "muted": "#91b5bf", "accent": "#5bd5ed", "accent2": "#67e2b4", "border": "#28505d", "selected": "#1d4650"},
+    "Acid": {"bg": ui_theme.BG, "panel": ui_theme.PANEL,
+             "panel2": ui_theme.PANEL2, "text": ui_theme.TEXT,
+             "muted": ui_theme.MUTED, "accent": DEVICE_BLUE,
+             "accent2": SECTION_COLORS["DOMŮ"], "border": ui_theme.BORDER,
+             "selected": "#1e2a4a"},
 }
 BG = ui_theme.BG
 PANEL = ui_theme.PANEL
 PANEL2 = ui_theme.PANEL2
 TEXT = ui_theme.TEXT
 MUTED = ui_theme.MUTED
-ACCENT = "#39ff6a"
-ACCENT2 = "#00e5cc"
+ACCENT = DEVICE_BLUE
+ACCENT2 = SECTION_COLORS["DOMŮ"]
 BORDER = ui_theme.BORDER
-SELECTED = "#123524"
+SELECTED = "#1e2a4a"
 
 NAV_GROUPS = [
     ("DOMŮ", ["Přehled"]),
@@ -700,7 +703,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
     @staticmethod
     def _apply_palette_values(name: str) -> None:
         global BG, PANEL, PANEL2, TEXT, MUTED, ACCENT, ACCENT2, BORDER, SELECTED
-        palette = PALETTES.get(name, PALETTES["Lime"])
+        palette = PALETTES.get(name, PALETTES["Acid"])
         BG, PANEL, PANEL2 = palette["bg"], palette["panel"], palette["panel2"]
         TEXT, MUTED = palette["text"], palette["muted"]
         ACCENT, ACCENT2 = palette["accent"], palette["accent2"]
@@ -719,7 +722,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             pass
         style.configure("Treeview", background=PANEL, foreground=TEXT, fieldbackground=PANEL,
                         rowheight=36, borderwidth=0, font=(FONT, 11))
-        style.configure("Treeview.Heading", background=PANEL2, foreground=ACCENT,
+        style.configure("Treeview.Heading", background=ACCENT, foreground=ON_COLOR,
                         relief="flat", font=(FONT, 11, "bold"))
         style.map("Treeview", background=[("selected", SELECTED)], foreground=[("selected", TEXT)])
         style.configure("TProgressbar", troughcolor=PANEL2, background=ACCENT, bordercolor=PANEL2)
@@ -735,27 +738,39 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         style.configure("TNotebook", background=BG, borderwidth=0)
         style.configure("TNotebook.Tab", background=PANEL2, foreground=TEXT, padding=(18, 11),
                         font=(FONT, 12, "bold"))
-        style.map("TNotebook.Tab", background=[("selected", SELECTED)], foreground=[("selected", ACCENT)])
+        style.map("TNotebook.Tab", background=[("selected", ACCENT)], foreground=[("selected", ON_COLOR)])
+        # Modrá pilulka připojeného zařízení v hlavičce.
+        style.configure("Device.TCombobox", fieldbackground=DEVICE_PILL_BG,
+                        background=DEVICE_PILL_BG, foreground=TEXT,
+                        arrowcolor=TEXT, bordercolor=DEVICE_BLUE,
+                        font=(FONT, 11, "bold"))
+        style.map("Device.TCombobox",
+                  fieldbackground=[("readonly", DEVICE_PILL_BG)],
+                  foreground=[("readonly", TEXT)])
 
-    def _button(self, parent, text, command, primary=False):
-        color = self._active_color()
-        return tk.Button(parent, text=text, command=command, bg=color if primary else PANEL2,
-                         fg="#04120a" if primary else TEXT,
+    def _button(self, parent, text, command, primary=False, color=None):
+        color = color or self._active_color()
+        return tk.Button(parent, text=text, command=command,
+                         bg=color if primary else PANEL2,
+                         fg=on_color(color) if primary else TEXT,
                          activebackground=darken(color, 0.75) if primary else darken(color, 0.35),
-                         activeforeground=BG if primary else TEXT, relief="flat", bd=0,
+                         activeforeground=on_color(color) if primary else TEXT,
+                         relief="flat", bd=0,
                          padx=15, pady=9, font=(FONT, 11, "bold"), cursor="hand2",
-                         highlightthickness=0)
+                         highlightthickness=1, highlightbackground=color)
 
-    def _card(self, parent, title, subtitle=""):
-        color = self._active_color()
+    def _card(self, parent, title, subtitle="", color=None):
+        """Karta podle návrhu: plné barevné záhlaví s tmavým textem,
+        černé tělo a barevný okraj v barvě sekce."""
+        color = color or self._active_color()
         frame = tk.Frame(parent, bg=PANEL, highlightthickness=2,
                          highlightbackground=color)
-        header = tk.Frame(frame, bg=darken(color, 0.32))
+        header = tk.Frame(frame, bg=color)
         header.pack(fill="x")
-        tk.Label(header, text=title, bg=darken(color, 0.32), fg=TEXT,
+        tk.Label(header, text=title, bg=color, fg=on_color(color),
                  font=(FONT, 14, "bold")).pack(anchor="w", padx=16, pady=(10, 2))
         if subtitle:
-            tk.Label(header, text=subtitle, bg=darken(color, 0.32), fg=MUTED,
+            tk.Label(header, text=subtitle, bg=color, fg=darken(color, 0.22),
                      font=(FONT, 11), wraplength=860, justify="left").pack(
                          anchor="w", padx=16, pady=(0, 10))
         else:
@@ -763,102 +778,136 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         return frame
 
     def _layout(self) -> None:
+        """Rozvržení podle návrhu: vlevo černý panel s glitch logem a
+        navigací (barevné pruhy sekcí, tečky u položek), vpravo horní
+        lišta s drobečky, hledáním a modrou pilulkou zařízení a pod ní
+        obsah. Matrix rain prosvítá kolem panelů i v mezerách."""
         self.root.configure(bg=BG)
-        # Matrix rain pozadí za celým oknem; panely nad ním jsou
-        # neprůhledné a barevně odlišené, déšť je vidět kolem nich.
         self.matrix_rain = MatrixRain(self.root, mode=self.background_mode)
         self.matrix_rain.place(x=0, y=0, relwidth=1, relheight=1)
-        header = tk.Frame(self.root, bg=PANEL, highlightthickness=2,
-                          highlightbackground=self._active_color())
-        header.pack(fill="x", padx=22, pady=(22, 18))
 
-        brand = tk.Frame(header, bg=PANEL)
-        brand.pack(side="left", fill="y", padx=(12, 0), pady=8)
-        try:
-            logo_path = assets_dir() / "acid-flash.png"
-            if logo_path.is_file():
-                self._logo_image = tk.PhotoImage(file=str(logo_path)).subsample(4, 4)
-                tk.Label(brand, image=self._logo_image, bg=PANEL).pack(side="left", padx=(0, 10))
-        except tk.TclError:
-            self._logo_image = None
-        # Glitch logo: RGB posun textu ACID FLASH
-        glitch = tk.Frame(brand, bg=PANEL)
-        glitch.pack(side="left")
-        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg="#ff2e88",
-                 font=(FONT, 26, "bold")).place(x=2, y=1)
-        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg="#00e5ff",
-                 font=(FONT, 26, "bold")).place(x=-2, y=-1)
-        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg=TEXT,
-                 font=(FONT, 26, "bold")).pack()
-        tk.Label(brand, text=f"  v{__version__}", bg=PANEL, fg=MUTED,
-                 font=(FONT, 11, "bold")).pack(side="left", padx=(8, 0), pady=(14, 0))
-
-        device_box = tk.Frame(header, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
-        device_box.pack(side="left", padx=(24, 10), fill="y")
-        tk.Label(device_box, text="ZAŘÍZENÍ", bg=PANEL, fg=MUTED, font=(FONT, 9, "bold")).pack(side="left", padx=(10, 4), pady=8)
-        self.header_device_combo = ttk.Combobox(device_box, textvariable=self.header_device_var,
-                                                state="readonly", width=27, values=["Žádné zařízení"])
-        self.header_device_combo.pack(side="left", padx=(0, 10), pady=6)
-        self.header_device_combo.bind("<<ComboboxSelected>>", self._on_header_device_selected)
-
-        controls = tk.Frame(header, bg=PANEL)
-        controls.pack(side="right", fill="y", padx=(0, 12))
-        self.refresh_button = tk.Button(
-            controls, text="↻  OBNOVIT", command=self.refresh_devices,
-            bg=self._active_color(), fg="#04120a",
-            activebackground=darken(self._active_color(), 0.75),
-            activeforeground="#04120a", relief="flat", bd=0,
-            padx=30, pady=16, font=(FONT, 15, "bold"), cursor="hand2",
-            highlightthickness=2, highlightbackground=TEXT)
-        self.refresh_button.pack(side="right", padx=(14, 0), pady=8)
-        self.background_combo = ttk.Combobox(
-            controls, textvariable=self.background_choice, state="readonly",
-            width=24, values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
-        self.background_combo.pack(side="left", padx=(0, 6), pady=10)
-        self.background_combo.bind("<<ComboboxSelected>>", self._on_background_selected)
-
-        # Bez neprůhledného těla přes celé okno: Matrix rain musí
-        # prosvítat kolem skleněných panelů i v mezerách mezi nimi.
-        body = self.root
-        nav = tk.Frame(body, bg=PANEL, width=312, highlightthickness=2, highlightbackground=self._active_color())
-        nav.pack(side="left", fill="y", padx=(22, 18), pady=(0, 70))
+        # --- levý panel: logo + navigace ---------------------------
+        nav = tk.Frame(self.root, bg=PANEL, width=342,
+                       highlightthickness=2, highlightbackground=DEVICE_BLUE)
+        nav.pack(side="left", fill="y", padx=(18, 14), pady=(18, 70))
         nav.pack_propagate(False)
-        nav_top = tk.Frame(nav, bg=PANEL)
-        nav_top.pack(fill="x", padx=12, pady=(14, 8))
-        tk.Label(nav_top, text="MODULY", bg=PANEL, fg=self._active_color(), font=(FONT, 11, "bold")).pack(anchor="w")
-        search = tk.Entry(nav_top, textvariable=self.nav_filter_var, bg=PANEL2, fg=TEXT,
-                          insertbackground=TEXT, relief="flat", font=(FONT, 11),
-                          highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT)
-        search.pack(fill="x", pady=(8, 2), ipady=7)
-        search.insert(0, "")
-        if not hasattr(self, "_nav_trace_id"):
-            self._nav_trace_id = self.nav_filter_var.trace_add("write", lambda *_: self._draw_nav_items())
+        brand = tk.Frame(nav, bg=PANEL)
+        brand.pack(fill="x", padx=16, pady=(16, 4))
+        glitch = tk.Frame(brand, bg=PANEL)
+        glitch.pack(anchor="w")
+        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg="#f224eb",
+                 font=(FONT, 27, "bold")).place(x=3, y=1)
+        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg="#1f7aff",
+                 font=(FONT, 27, "bold")).place(x=-3, y=-1)
+        tk.Label(glitch, text="ACID FLASH", bg=PANEL, fg=TEXT,
+                 font=(FONT, 27, "bold")).pack()
+        tk.Label(brand, text=f"servisní nástroj • v{__version__}",
+                 bg=PANEL, fg=MUTED, font=(FONT, 9)).pack(anchor="w", pady=(2, 0))
 
         nav_body = tk.Frame(nav, bg=PANEL)
-        nav_body.pack(fill="both", expand=True, padx=(8, 3), pady=(0, 8))
+        nav_body.pack(fill="both", expand=True, padx=(10, 4), pady=(10, 6))
         nav_canvas = tk.Canvas(nav_body, bg=PANEL, highlightthickness=0, bd=0)
-        nav_scroll = AcidScrollbar(nav_body, orient="vertical", command=nav_canvas.yview,
+        nav_scroll = AcidScrollbar(nav_body, orient="vertical",
+                                   command=nav_canvas.yview,
                                    color=self._active_color())
         nav_canvas.configure(yscrollcommand=nav_scroll.set)
         nav_scroll.pack(side="right", fill="y")
         nav_canvas.pack(side="left", fill="both", expand=True)
         self.nav_inner = tk.Frame(nav_canvas, bg=PANEL)
-        self.nav_window = nav_canvas.create_window((0, 0), window=self.nav_inner, anchor="nw")
-        self.nav_inner.bind("<Configure>", lambda _e: nav_canvas.configure(scrollregion=nav_canvas.bbox("all")))
-        nav_canvas.bind("<Configure>", lambda e: nav_canvas.itemconfigure(self.nav_window, width=e.width))
+        self.nav_window = nav_canvas.create_window(
+            (0, 0), window=self.nav_inner, anchor="nw")
+        self.nav_inner.bind(
+            "<Configure>",
+            lambda _e: nav_canvas.configure(scrollregion=nav_canvas.bbox("all")))
+        nav_canvas.bind(
+            "<Configure>",
+            lambda e: nav_canvas.itemconfigure(self.nav_window, width=e.width))
         self.nav_scroll = nav_scroll
         self.nav_canvas = nav_canvas
         self.nav_buttons: dict[str, tk.Button] = {}
+        self._dot_images = {}
         self._draw_nav_items()
-        tk.Label(nav, text=f"ACID FLASH  •  {len(NAV_ITEMS)} MODULŮ", bg=PANEL, fg=MUTED,
-                 font=(FONT, 9, "bold")).pack(side="bottom", anchor="w", padx=14, pady=12)
+
+        nav_footer = tk.Frame(nav, bg=PANEL)
+        nav_footer.pack(side="bottom", fill="x", padx=14, pady=(4, 12))
+        self.background_combo = ttk.Combobox(
+            nav_footer, textvariable=self.background_choice, state="readonly",
+            values=[BACKGROUND_LABELS[m] for m in BACKGROUND_MODES])
+        self.background_combo.pack(fill="x", pady=(0, 8))
+        self.background_combo.bind("<<ComboboxSelected>>",
+                                   self._on_background_selected)
+        tk.Label(nav_footer, text=f"ACID FLASH  •  {len(NAV_ITEMS)} MODULŮ",
+                 bg=PANEL, fg=MUTED, font=(FONT, 9, "bold")).pack(anchor="w")
+
+        # --- pravý sloupec: horní lišta + obsah --------------------
+        right = tk.Frame(self.root, bg=BG)
+        right.pack(side="left", fill="both", expand=True,
+                   padx=(0, 18), pady=(18, 70))
+        header = tk.Frame(right, bg=PANEL, highlightthickness=2,
+                          highlightbackground=section_color("DOMŮ"))
+        header.pack(fill="x", pady=(0, 14))
+        self.header_bar = header
+        self.breadcrumb_var = tk.StringVar(value="Domů  ›  Přehled")
+        tk.Label(header, textvariable=self.breadcrumb_var, bg=PANEL, fg=TEXT,
+                 font=(FONT, 13, "bold")).pack(side="left", padx=(18, 10), pady=14)
+
+        search_box = tk.Frame(header, bg=PANEL2, highlightthickness=1,
+                              highlightbackground=BORDER)
+        search_box.pack(side="left", padx=8, pady=10)
+        tk.Label(search_box, text="⌕", bg=PANEL2, fg=MUTED,
+                 font=(FONT, 13, "bold")).pack(side="left", padx=(10, 2))
+        search = tk.Entry(search_box, textvariable=self.nav_filter_var,
+                          bg=PANEL2, fg=MUTED, insertbackground=TEXT,
+                          relief="flat", font=(FONT, 11), width=16,
+                          highlightthickness=0)
+        search.pack(side="left", padx=(0, 10), ipady=7)
+        if not self.nav_filter_var.get():
+            self.nav_filter_var.set("Hledat funkci…")
+
+        def _search_focus_in(_event=None):
+            if self.nav_filter_var.get() == "Hledat funkci…":
+                self.nav_filter_var.set("")
+            search.configure(fg=TEXT)
+
+        def _search_focus_out(_event=None):
+            if not self.nav_filter_var.get():
+                self.nav_filter_var.set("Hledat funkci…")
+                search.configure(fg=MUTED)
+        search.bind("<FocusIn>", _search_focus_in)
+        search.bind("<FocusOut>", _search_focus_out)
+        if not hasattr(self, "_nav_trace_id"):
+            self._nav_trace_id = self.nav_filter_var.trace_add(
+                "write", lambda *_: self._draw_nav_items())
+
+        controls = tk.Frame(header, bg=PANEL)
+        controls.pack(side="right", fill="y", padx=(0, 12))
+        self.refresh_button = tk.Button(
+            controls, text="↻  OBNOVIT", command=self.refresh_devices,
+            bg=self._active_color(), fg=on_color(self._active_color()),
+            activebackground=darken(self._active_color(), 0.75),
+            activeforeground=on_color(self._active_color()),
+            relief="flat", bd=0, padx=20, pady=14,
+            font=(FONT, 15, "bold"), cursor="hand2",
+            highlightthickness=2, highlightbackground=TEXT)
+        self.refresh_button.pack(side="right", padx=(12, 0), pady=8)
+        # Modrá pilulka připojeného zařízení.
+        pill = tk.Frame(controls, bg=DEVICE_PILL_BG, highlightthickness=2,
+                        highlightbackground=DEVICE_BLUE)
+        pill.pack(side="right", pady=10)
+        tk.Label(pill, text="●", bg=DEVICE_PILL_BG, fg=TEXT,
+                 font=(FONT, 11, "bold")).pack(side="left", padx=(12, 2), pady=6)
+        self.header_device_combo = ttk.Combobox(
+            pill, textvariable=self.header_device_var, state="readonly",
+            width=25, values=["Žádné zařízení"], style="Device.TCombobox")
+        self.header_device_combo.pack(side="left", padx=(0, 8), pady=4)
+        self.header_device_combo.bind("<<ComboboxSelected>>",
+                                      self._on_header_device_selected)
 
         # Obsah stránky v posuvném plátně: výrazný svislý i vodorovný
         # posuvník, kolečko myši kdekoli v obsahu (mimo stromy/texty,
         # které si kolečko obsluhují samy).
-        content_outer = tk.Frame(body, bg=BG)
-        content_outer.pack(side="left", fill="both", expand=True,
-                           padx=(0, 22), pady=(0, 70))
+        content_outer = tk.Frame(right, bg=BG)
+        content_outer.pack(fill="both", expand=True)
         self.content_canvas = tk.Canvas(content_outer, bg=BG,
                                         highlightthickness=0, bd=0)
         self.content_vscroll = AcidScrollbar(
@@ -883,40 +932,108 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.root.bind_all("<Shift-MouseWheel>", self._on_global_wheel, add="+")
         self.root.bind_all("<Button-4>", self._on_global_wheel, add="+")
         self.root.bind_all("<Button-5>", self._on_global_wheel, add="+")
-        footer = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=BORDER)
-        footer.place(x=22, rely=1.0, y=-56, relwidth=1.0, width=-44, height=38)
+        footer = tk.Frame(self.root, bg=PANEL, highlightthickness=1,
+                          highlightbackground=BORDER)
+        footer.place(x=18, rely=1.0, y=-56, relwidth=1.0, width=-36, height=38)
         tk.Label(footer, textvariable=self.status, bg=PANEL, fg=MUTED,
                  font=(FONT, 10), anchor="w").pack(fill="x", padx=20, pady=8)
-        self.select_section(self.active_section if self.active_section in NAV_ITEMS else "Přehled")
+        self.select_section(self.active_section
+                            if self.active_section in NAV_ITEMS else "Přehled")
+
+    def _sync_chrome(self) -> None:
+        """Hlavička a ttk styly v pevné barvě aktivní sekce."""
+        color = self._active_color()
+        group = next((g for g, items in NAV_GROUPS
+                      if getattr(self, "active_section", "") in items), "DOMŮ")
+        if hasattr(self, "breadcrumb_var"):
+            self.breadcrumb_var.set(
+                f"{group.title()}  ›  {self.active_section}")
+        if getattr(self, "header_bar", None) is not None \
+                and self.header_bar.winfo_exists():
+            self.header_bar.configure(highlightbackground=color)
+        if getattr(self, "refresh_button", None) is not None \
+                and self.refresh_button.winfo_exists():
+            self.refresh_button.configure(
+                bg=color, fg=on_color(color),
+                activebackground=darken(color, 0.75),
+                activeforeground=on_color(color))
+        try:
+            style = ttk.Style()
+            style.configure("Treeview.Heading", background=color,
+                            foreground=on_color(color))
+            style.map("Treeview", background=[("selected", darken(color, 0.35))],
+                      foreground=[("selected", TEXT)])
+            style.configure("TProgressbar", background=color)
+            style.configure("TCombobox", arrowcolor=color)
+            style.map("TNotebook.Tab", background=[("selected", color)],
+                      foreground=[("selected", on_color(color))])
+            for orient in ("Vertical", "Horizontal"):
+                style.configure(f"{orient}.TScrollbar", background=color)
+                style.map(f"{orient}.TScrollbar",
+                          background=[("active", color), ("pressed", color)])
+        except tk.TclError:
+            pass
+
+    def _dot_image(self, color):
+        """Barevná tečka u položky navigace (podle návrhu)."""
+        cache = getattr(self, "_dot_images", None)
+        if cache is None:
+            cache = self._dot_images = {}
+        if color not in cache:
+            image = tk.PhotoImage(width=12, height=12)
+            for y in range(12):
+                for x in range(12):
+                    if (x - 5.5) ** 2 + (y - 5.5) ** 2 <= 20:
+                        image.put(color, (x, y))
+            cache[color] = image
+        return cache[color]
 
     def _draw_nav_items(self) -> None:
         if not hasattr(self, "nav_inner") or not self.nav_inner.winfo_exists():
             return
         query = self.nav_filter_var.get().strip().casefold()
+        if query == "hledat funkci…":
+            query = ""
         for child in self.nav_inner.winfo_children():
             child.destroy()
         self.nav_buttons = {}
         for group, items in NAV_GROUPS:
-            matches = [item for item in items if not query or query in item.casefold()]
+            matches = [item for item in items
+                       if not query or query in item.casefold()]
             if not matches:
                 continue
             color = section_color(group)
-            header = tk.Frame(self.nav_inner, bg=color)
-            header.pack(fill="x", padx=3, pady=(14, 4))
-            tk.Label(header, text=group, bg=color, fg="#04120a",
-                     font=(FONT, 11, "bold")).pack(anchor="w", padx=10, pady=5)
+            # Zaoblený barevný pruh sekce s tmavým názvem.
+            bar = tk.Canvas(self.nav_inner, bg=PANEL, height=36,
+                            highlightthickness=0, bd=0)
+            bar.pack(fill="x", padx=4, pady=(14, 5))
+
+            def draw_bar(_event=None, bar=bar, color=color, group=group):
+                bar.delete("all")
+                width = max(bar.winfo_width(), 50)
+                rounded_rect(bar, 1, 1, width - 2, 35, 12,
+                             fill=color, outline=color)
+                bar.create_text(14, 18, anchor="w", text=group,
+                                fill=on_color(color), font=(FONT, 11, "bold"))
+            bar.bind("<Configure>", draw_bar)
             for name in matches:
                 active = name == self.active_section
-                label = f"{NAV_ICONS.get(name, '•')}  {name}"
                 button = tk.Button(
-                    self.nav_inner, text=label, anchor="w", relief="flat", bd=0,
-                    bg=color if active else PANEL,
-                    fg="#04120a" if active else TEXT,
-                    activebackground=darken(color, 0.45), activeforeground=TEXT,
-                    padx=11, pady=9, font=(FONT, 12, "bold" if active else "normal"),
-                    cursor="hand2", command=lambda n=name: self.select_section(n),
+                    self.nav_inner, text=f"  {name}", anchor="w",
+                    image=self._dot_image(color), compound="left",
+                    relief="flat", bd=0,
+                    bg=darken(color, 0.32) if active else PANEL,
+                    fg=TEXT,
+                    activebackground=darken(color, 0.45),
+                    activeforeground=TEXT,
+                    padx=10, pady=8,
+                    font=(FONT, 11, "bold" if active else "normal"),
+                    cursor="hand2",
+                    highlightthickness=2 if active else 0,
+                    highlightbackground=color,
+                    command=lambda n=name: self.select_section(n),
                 )
-                button.pack(fill="x", padx=3, pady=1)
+                button.pack(fill="x", padx=8, pady=1)
                 self.nav_buttons[name] = button
         self.nav_inner.update_idletasks()
         if hasattr(self, "nav_canvas") and self.nav_canvas.winfo_exists():
@@ -994,6 +1111,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             canvas.xview_moveto(0)
             canvas.yview_moveto(0)
         color = self._active_color()
+        self._sync_chrome()
         for bar in (getattr(self, "content_vscroll", None),
                     getattr(self, "content_hscroll", None),
                     getattr(self, "nav_scroll", None)):
@@ -1173,13 +1291,81 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
                      anchor="w", padx=16, pady=(0, 8))
 
     def _stat(self, parent, title, value, hint):
-        frame = tk.Frame(parent, bg=PANEL, highlightthickness=1, highlightbackground="#222b3b")
+        frame = tk.Frame(parent, bg=PANEL, highlightthickness=2,
+                         highlightbackground=self._active_color())
         frame.pack(side="left", fill="x", expand=True, padx=(0, 10))
         tk.Label(frame, text=title, bg=PANEL, fg=MUTED, font=(FONT, 10, "bold")).pack(anchor="w", padx=14, pady=(12, 0))
-        val = tk.Label(frame, text=value, bg=PANEL, fg=ACCENT, font=(FONT, 19, "bold"))
+        val = tk.Label(frame, text=value, bg=PANEL, fg=self._active_color(),
+                       font=(FONT, 19, "bold"))
         val.pack(anchor="w", padx=14, pady=2)
         tk.Label(frame, text=hint, bg=PANEL, fg=MUTED, font=(FONT, 10)).pack(anchor="w", padx=14, pady=(0, 12))
         return val
+
+    def _mini_card(self, parent, group, title, lines):
+        """Malá karta sekce na Přehledu: barevné záhlaví, černé tělo,
+        klikací položky s barevnou tečkou (podle návrhu)."""
+        color = section_color(group)
+        card = self._card(parent, title, color=color)
+        for label, section in lines:
+            if section is None:
+                tk.Label(card, text=f"●  {label}", bg=PANEL, fg=MUTED,
+                         font=(FONT, 11), anchor="w").pack(
+                             fill="x", padx=16, pady=3)
+                continue
+            row = tk.Frame(card, bg=PANEL)
+            row.pack(fill="x", padx=16, pady=1)
+            tk.Label(row, text="●", bg=PANEL, fg=color,
+                     font=(FONT, 10)).pack(side="left")
+            tk.Button(row, text=f"  {label}", anchor="w", relief="flat", bd=0,
+                      bg=PANEL, fg=TEXT, activebackground=darken(color, 0.3),
+                      activeforeground=TEXT, font=(FONT, 11), cursor="hand2",
+                      highlightthickness=0, padx=2, pady=4,
+                      command=lambda n=section: self.select_section(n),
+                      ).pack(side="left", fill="x", expand=True)
+        tk.Frame(card, bg=PANEL, height=8).pack(fill="x")
+        return card
+
+    def _overview_section_cards(self):
+        rows = [
+            [("ANDROID", "ANDROID · Připojené zařízení",
+              [("Device Intelligence", "Device Intelligence"),
+               ("ROM a oficiální firmware", "ROM"),
+               ("APK Manager", "APK Manager"),
+               ("Zálohování telefonu", "Zálohování telefonu")]),
+             ("FIRMWARE & BOOT", "FIRMWARE & BOOT",
+              [("Firmware Lab", "Firmware Lab"),
+               ("Boot animace s náhledy", "Boot animace"),
+               ("TWRP & Recovery", "TWRP & Recovery"),
+               ("Databáze 55 193 zařízení", "Databáze zařízení")])],
+            [("NÁSTROJE", "NÁSTROJE",
+              [("Ovladače USB", "Ovladače USB"),
+               ("USB Lab", "USB Lab"),
+               ("Kontrola souborů", "Kontrola souborů"),
+               ("Záloha a obnova dat", "Záloha a obnova dat")]),
+             ("VZDÁLENÉ OPERACE", "VZDÁLENÉ OPERACE",
+              [("Vzdálené operace", "Vzdálené operace"),
+               ("Servisní poskytovatelé", "Servisní poskytovatelé"),
+               ("Servisní centrum", "Servisní centrum")]),
+             ("RETRO", "RETRO TELEFONY",
+              [("1 349 modelů offline", None),
+               ("250 tajných kódů", None),
+               ("Retro telefony", "Retro telefony")])],
+            [("WORKFLOW", "WORKFLOW · Co dál",
+              [("1. Zálohovat zařízení", "Zálohování telefonu"),
+               ("2. Zkontrolovat ovladače", "Ovladače USB"),
+               ("3. Servisní workflow", "Servisní workflow")]),
+             ("APPLE", "APPLE / iOS",
+              [("iOS Diagnostika", "iOS Diagnostika"),
+               ("iOS Backup Inspector", "iOS Backup Inspector")])],
+        ]
+        for row_cards in rows:
+            row = tk.Frame(self.content, bg=BG)
+            row.pack(fill="x", pady=(0, 14))
+            for group, title, lines in row_cards:
+                card = self._mini_card(row, group, title, lines)
+                card.pack(side="left", fill="both", expand=True,
+                          padx=(0, 14))
+            # poslední karta v řadě bez pravého okraje navíc nevadí
 
     def _overview(self):
         self.clear_content()
@@ -1189,6 +1375,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.device_stat = self._stat(stats, "ZAŘÍZENÍ", str(len(self.devices)), "Aktuálně detekováno")
         self.adb_stat = self._stat(stats, "ADB", "Kontrola…", "Android Debug Bridge")
         self.fb_stat = self._stat(stats, "FASTBOOT", "Kontrola…", "Bootloader interface")
+        self._overview_section_cards()
 
         conn = self._card(self.content, "Připojená zařízení", "Vyber zařízení pro načtení parametrů. Neautorizované a offline stavy jsou zobrazeny samostatně.")
         conn.pack(fill="both", expand=True, pady=(0, 12))
@@ -17515,9 +17702,11 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
             active = section == name
             group = next((g for g, items in NAV_GROUPS if section in items), "")
             color = section_color(group)
-            button.configure(bg=color if active else PANEL,
-                             fg="#04120a" if active else TEXT,
-                             font=(FONT, 12, "bold" if active else "normal"))
+            button.configure(bg=darken(color, 0.32) if active else PANEL,
+                             fg=TEXT,
+                             highlightthickness=2 if active else 0,
+                             highlightbackground=color,
+                             font=(FONT, 11, "bold" if active else "normal"))
         if name == "Přehled":
             self._overview()
         elif name == "Device Intelligence":

@@ -1,11 +1,12 @@
-"""Centrální téma ACID FLASH (redesign v0.65.0).
+"""Centrální téma ACID FLASH.
 
-Schválený vzhled: Matrix rain pozadí (animované / nehybná tapeta /
-vypnuto), písmo JetBrains Mono přibalené offline, glitch logo a každá
-sekce ve vlastní výrazné pevné barvě jasně odlišené od pozadí
-(střídání/posouvání odstínů bylo na přání odstraněno).
-Výrazné vlastní posuvníky a záložky (AcidScrollbar, AcidNotebook),
-aby šly na Windows dobře vidět i ovládat.
+Barevné schéma podle Tomášova návrhu: černé pozadí s Matrix rain,
+zaoblené karty s barevným záhlavím a okrajem a černým tělem, levá
+navigace s barevnými pruhy sekcí a tečkami u položek, glitch logo,
+písmo JetBrains Mono přibalené offline. Barvy sekcí jsou pevné
+(střídání/posouvání odstínů bylo na přání odstraněno). Výrazné
+vlastní posuvníky a záložky (AcidScrollbar, AcidNotebook), aby šly
+na Windows dobře vidět i ovládat.
 """
 from __future__ import annotations
 
@@ -17,28 +18,35 @@ from pathlib import Path
 FONT_FAMILY = "JetBrains Mono"
 FONT_FALLBACKS = ("Consolas", "DejaVu Sans Mono", "Courier New")
 
-# Základní plochy – tmavé skleněné panely: téměř černé, aby Matrix
-# rain kolem nich i v mezerách jasně prosvítal (Tkinter neumí alfa
-# průhlednost widgetů, sklo dělá barva + stipple na plátnech).
-BG = "#020604"
-PANEL = "#060d0a"
-PANEL2 = "#0b1712"
-TEXT = "#eafff2"
-MUTED = "#9db8a9"
-BORDER = "#24382e"
+# Základní plochy podle návrhu: černé pozadí a černé tělo karet,
+# aby Matrix rain kolem panelů i v mezerách jasně prosvítal
+# (Tkinter neumí alfa průhlednost widgetů, sklo dělá barva panelů
+# a mezery mezi nimi).
+BG = "#010208"
+PANEL = "#05070d"
+PANEL2 = "#0b0f18"
+TEXT = "#f4f6ff"
+MUTED = "#a9b2c6"
+BORDER = "#2a3550"
+# Text na plné barvě sekce (záhlaví karet, pruhy navigace, aktivní
+# záložky a primární tlačítka) je v návrhu tmavý.
+ON_COLOR = "#05070d"
+# Modrá pilulka připojeného zařízení v hlavičce.
+DEVICE_BLUE = "#1f6bff"
+DEVICE_PILL_BG = "#174a9e"
 
-# Každá sekce (skupina navigace) má vlastní výraznou barvu.
+# Pevné barvy sekcí přesně podle přiloženého návrhu.
 SECTION_COLORS = {
-    "DOMŮ": "#00e5cc",              # tyrkysová
-    "VZDÁLENÉ OPERACE": "#ff4d9d",  # růžová
-    "ANDROID": "#39ff6a",           # zelená
-    "FIRMWARE & BOOT": "#33aaff",   # modrá
-    "TERMINÁL & PLATFORM": "#b6ff00",  # limetková
-    "APPLE": "#b26bff",             # fialová
-    "NÁSTROJE": "#ff8a1e",          # oranžová
-    "RETRO": "#ffd21e",             # žlutá
-    "WORKFLOW": "#2effc4",          # mint
-    "PŘEDVOLBY": "#8fa3b8",         # šedomodrá
+    "DOMŮ": "#9b24f2",              # fialová
+    "VZDÁLENÉ OPERACE": "#f5e216",  # žlutá
+    "ANDROID": "#1f7aff",           # modrá
+    "FIRMWARE & BOOT": "#f224eb",   # růžová / magenta
+    "TERMINÁL & PLATFORM": "#20e070",  # zelená
+    "APPLE": "#f33525",             # červená
+    "NÁSTROJE": "#2bf225",          # zelená
+    "RETRO": "#24f262",             # zelená
+    "WORKFLOW": "#7b2ff2",          # fialová
+    "PŘEDVOLBY": "#c084fc",         # světle fialová
 }
 
 BACKGROUND_MODES = ("animated", "static", "off")
@@ -58,7 +66,23 @@ def darken(hex_color: str, factor: float = 0.28) -> str:
 
 def section_color(group: str) -> str:
     """Pevná barva sekce (střídání odstínů bylo odstraněno)."""
-    return SECTION_COLORS.get(group, "#39ff6a")
+    return SECTION_COLORS.get(group, "#24f262")
+
+
+def on_color(_hex_color: str = "") -> str:
+    """Barva textu na plné barvě sekce (v návrhu vždy tmavá)."""
+    return ON_COLOR
+
+
+def rounded_rect(canvas, x1, y1, x2, y2, radius=14, **kwargs):
+    """Zaoblený obdélník na plátně (karty, pruhy sekcí, posuvníky)."""
+    radius = max(0, min(radius, (x2 - x1) // 2, (y2 - y1) // 2))
+    points = [
+        x1 + radius, y1, x2 - radius, y1, x2, y1, x2, y1 + radius,
+        x2, y2 - radius, x2, y2, x2 - radius, y2, x1 + radius, y2,
+        x1, y2, x1, y2 - radius, x1, y1 + radius, x1, y1,
+    ]
+    return canvas.create_polygon(points, smooth=True, **kwargs)
 
 
 def assets_dir() -> Path:
@@ -160,8 +184,11 @@ class MatrixRain(tk.Canvas):
             self._after = None
 
     # -- kreslení ----------------------------------------------------
-    def _color(self, bright: bool = False) -> str:
-        return "#eafff2" if bright else "#27d95f"
+    def _color(self, bright: bool = False, column=None) -> str:
+        if bright:
+            return "#dbeafe"
+        # Déšť v návrhu svítí modře a fialově na černém pozadí.
+        return (column or {}).get("color", "#2563eb")
 
     def _reset(self) -> None:
         self.stop()
@@ -177,6 +204,8 @@ class MatrixRain(tk.Canvas):
                 "y": self._rng.uniform(-height, height),
                 "speed": self._rng.uniform(2.2, 5.2),
                 "length": self._rng.randint(8, 20),
+                "color": self._rng.choice(
+                    ("#2f6bff", "#2563eb", "#8b3dff", "#1f7aff")),
                 "items": [],
             })
         if self.mode == "static":
@@ -195,7 +224,7 @@ class MatrixRain(tk.Canvas):
                     self.create_text(
                         column["x"], yy, anchor="n",
                         text=self._rng.choice(self.GLYPHS),
-                        fill=self._color(bright=(i == 0)),
+                        fill=self._color(bright=(i == 0), column=column),
                         font=(FONT_FAMILY, 15, "bold" if i == 0 else "normal"))
 
     def _tick(self) -> None:
@@ -216,7 +245,7 @@ class MatrixRain(tk.Canvas):
                     column["items"].append(self.create_text(
                         column["x"], yy, anchor="n",
                         text=self._rng.choice(self.GLYPHS),
-                        fill=self._color(bright=(i == 0)),
+                        fill=self._color(bright=(i == 0), column=column),
                         font=(FONT_FAMILY, 15, "bold" if i == 0 else "normal")))
         self._after = self.after(self.FPS_MS, self._tick)
 
@@ -233,7 +262,7 @@ class AcidScrollbar(tk.Canvas):
     MIN_THUMB = 44
 
     def __init__(self, parent, orient="vertical", command=None,
-                 color="#39ff6a", **kwargs):
+                 color="#24f262", **kwargs):
         self.orient = orient
         self._command = command
         self.color = color
@@ -288,23 +317,23 @@ class AcidScrollbar(tk.Canvas):
         length, thick = self._length(), self.THICKNESS
         start, end = self._thumb()
         if self.orient == "vertical":
-            self.create_rectangle(3, 3, thick - 3, length - 3,
-                                  fill=PANEL, outline=BORDER)
-            self.create_rectangle(4, start + 3, thick - 4, end - 3,
-                                  fill=self.color, outline=TEXT, width=1)
+            rounded_rect(self, 3, 3, thick - 3, length - 3, 10,
+                         fill=PANEL, outline=BORDER)
+            rounded_rect(self, 4, start + 3, thick - 4, end - 3, 9,
+                         fill=self.color, outline=TEXT, width=1)
             mid = (start + end) // 2
             for dy in (-7, 0, 7):
                 self.create_line(8, mid + dy, thick - 8, mid + dy,
-                                 fill="#04120a", width=2)
+                                 fill=ON_COLOR, width=2)
         else:
-            self.create_rectangle(3, 3, length - 3, thick - 3,
-                                  fill=PANEL, outline=BORDER)
-            self.create_rectangle(start + 3, 4, end - 3, thick - 4,
-                                  fill=self.color, outline=TEXT, width=1)
+            rounded_rect(self, 3, 3, length - 3, thick - 3, 10,
+                         fill=PANEL, outline=BORDER)
+            rounded_rect(self, start + 3, 4, end - 3, thick - 4, 9,
+                         fill=self.color, outline=TEXT, width=1)
             mid = (start + end) // 2
             for dx in (-7, 0, 7):
                 self.create_line(mid + dx, 8, mid + dx, thick - 8,
-                                 fill="#04120a", width=2)
+                                 fill=ON_COLOR, width=2)
 
     def _fraction_at(self, pos):
         length = self._length()
@@ -356,14 +385,14 @@ class AcidNotebook(tk.Frame):
     API jako ttk.Notebook: add(child, text=...), select(index|child).
     """
 
-    def __init__(self, parent, color="#39ff6a", **kwargs):
+    def __init__(self, parent, color="#24f262", **kwargs):
         super().__init__(parent, bg=BG, **kwargs)
         self.color = color
         self._tabs = []          # (child, button)
         self._selected = -1
         self._bar = tk.Frame(self, bg=BG)
         self._bar.pack(fill="x", pady=(0, 8))
-        self._page = tk.Frame(self, bg=BG, highlightthickness=2,
+        self._page = tk.Frame(self, bg=PANEL, highlightthickness=2,
                               highlightbackground=color)
         self._page.pack(fill="both", expand=True)
         self._bar.bind("<Configure>", lambda _e: self._relayout())
@@ -372,10 +401,10 @@ class AcidNotebook(tk.Frame):
         index = len(self._tabs)
         button = tk.Button(
             self._bar, text=text.strip(), relief="flat", bd=0,
-            bg=PANEL2, fg=TEXT, activebackground=darken(self.color, 0.45),
+            bg=PANEL, fg=TEXT, activebackground=darken(self.color, 0.45),
             activeforeground=TEXT, padx=18, pady=11,
             font=(FONT_FAMILY, 12, "bold"), cursor="hand2",
-            highlightthickness=2, highlightbackground=BORDER,
+            highlightthickness=2, highlightbackground=self.color,
             command=lambda i=index: self.select(i))
         self._tabs.append((child, button))
         if self._selected < 0:
@@ -413,9 +442,9 @@ class AcidNotebook(tk.Frame):
         for i, (child, button) in enumerate(self._tabs):
             active = i == self._selected
             button.configure(
-                bg=self.color if active else PANEL2,
-                fg="#04120a" if active else TEXT,
-                highlightbackground=self.color if active else BORDER)
+                bg=self.color if active else PANEL,
+                fg=ON_COLOR if active else TEXT,
+                highlightbackground=self.color)
             if active:
                 child.pack(in_=self._page, fill="both", expand=True,
                            padx=4, pady=4)

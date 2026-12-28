@@ -4,7 +4,6 @@ from pathlib import Path
 
 from src.ui.theme import (
     BACKGROUND_MODES, SECTION_COLORS, assets_dir, darken, section_color,
-    shift_hue,
 )
 
 
@@ -17,14 +16,11 @@ class ThemeTests(unittest.TestCase):
                       "WORKFLOW"):
             self.assertIn(group, SECTION_COLORS)
 
-    def test_hue_shift_keeps_sections_distinct(self):
-        for offset in (0, 45, 90, 180, 270):
-            shifted = [section_color(g, offset) for g in SECTION_COLORS]
-            self.assertEqual(len(shifted), len(set(shifted)))
-
-    def test_shift_hue_full_circle(self):
-        self.assertEqual(shift_hue("#39ff6a", 360), "#39ff6a")
-        self.assertNotEqual(shift_hue("#39ff6a", 90), "#39ff6a")
+    def test_section_colors_are_fixed(self):
+        # Střídání odstínů odstraněno: barva sekce je vždy stejná.
+        for group, color in SECTION_COLORS.items():
+            self.assertEqual(section_color(group), color)
+        self.assertEqual(section_color("NEZNÁMÁ"), "#39ff6a")
 
     def test_darken(self):
         self.assertEqual(darken("#ffffff", 0.0), "#000000")

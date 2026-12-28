@@ -1,5 +1,10 @@
 # ACID FLASH
 
+## Version 0.68.0 - Mobile Pairing Protocol 2
+
+- Pairing server for the Android app **ACID FLASH APK** (v0.2.0, repository waldwmar/ACID-FLASH-apk): QR pairing with a token on the local network, phone registration, operation status, on-phone confirmation of sensitive operations and receiving backup packages from the phone (`src/core/mobile_pairing.py`).
+- Protocol 2 for full PC↔phone compatibility: two-way file transfer (offer from PC / receive from phone), APK queue from PC with download to the phone and install-result reporting, list of backups on the PC downloadable to the phone for restore, shared operation/transfer history, cancelling an operation from the phone, a callback for phone requests (backup/install/debloat/reboot) into the desktop UI and path-traversal protection. Sensitive desktop operations still wait for confirmation on the phone; no account-lock/FRP bypasses.
+
 ## Version 0.67.0 - Phone Backup
 
 - New **Zálohování telefonu** tab (68th module, ANDROID section): one-click full backup with selectable parts, contacts to vCard/CSV, SMS and call history to CSV/JSON, whole-phone settings and a read-only account overview, apps with all their data (APKs including splits plus, with root, data from /data/data and /data/user_de; restore to another phone with owner/SELinux context and compatibility checks), incremental file backup (photos/music/videos) with a SHA-256 index, backup of all saved Wi-Fi passwords with root from WifiConfigStore.xml with encrypted or unencrypted export (unencrypted by default with a warning) and a QR guide without root, and password-manager/authenticator guides with storing your own export in the package.

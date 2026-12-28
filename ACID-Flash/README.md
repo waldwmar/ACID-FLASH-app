@@ -1,5 +1,16 @@
 # ACID FLASH
 
+## Version 0.69.0 - Windows test fixes, downloads tab, auto-update
+
+- Reverted the guide buttons (Návod CZ / Verze a odkazy / Automatizace) on all tabs.
+- Wide, clearly visible scrollbars in section colors (navigation, page content vertically and horizontally, trees and text), mouse wheel anywhere, Shift+wheel horizontally; in-page tabs with full names, clearly highlighted active tab and wrapping into rows.
+- Color cycling removed; fixed section colors per the approved design (Domů purple, Vzdálené operace yellow, Android blue, Firmware & Boot magenta, Apple red, Nástroje/Retro green, Workflow purple), black cards with colored headers.
+- After install/first run the app offers to download all additional files and databases from official sources with SHA-256 verification; button in Settings to check and download everything later.
+- More transparent glass interface with the original green Matrix rain visible around panels, readable text; JetBrains Mono font restored on Windows; large OBNOVIT button in the header.
+- Fixed USB phone connection (repeated USB-debugging authorization popup and disconnect): single canonical adb binary for the whole app including scrcpy, stable key, no kill-server on refresh, authorization wait with Czech guide, automatic retry and grace period.
+- Automatic app update: checks the latest GitHub Release from any installed version, downloads the installer, verifies SHA-256 against SHA256SUMS.txt and runs it after confirmation.
+- New Ke stažení tab: 200 manual-download items (drivers, databases, tools, ROM/recovery, GApps, retro, other) with official links, target folders in the app, exact Czech install/copy guides, download-into-app for direct file links and import of manually downloaded files to the right place.
+
 ## Version 0.68.0 - Mobile Pairing Protocol 2
 
 - Pairing server for the Android app **ACID FLASH APK** (v0.2.0, repository waldwmar/ACID-FLASH-apk): QR pairing with a token on the local network, phone registration, operation status, on-phone confirmation of sensitive operations and receiving backup packages from the phone (`src/core/mobile_pairing.py`).

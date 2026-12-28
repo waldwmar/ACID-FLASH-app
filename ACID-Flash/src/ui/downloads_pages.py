@@ -1,9 +1,13 @@
 """Záložka Ke stažení: ruční odkazy na vše, co se nestahuje samo."""
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
+import threading
 import tkinter as tk
 import webbrowser
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from src.core import downloads_catalog as dc
 from src.ui.theme import BG, FONT_FAMILY as FONT, MUTED, PANEL, PANEL2, TEXT
@@ -92,6 +96,15 @@ class DownloadsPagesMixin:
                      self._dl_open, True).pack(side="left")
         self._button(actions, "Kopírovat odkaz",
                      self._dl_copy).pack(side="left", padx=8)
+        actions2 = tk.Frame(detail, bg=PANEL)
+        actions2.pack(fill="x", padx=14, pady=(0, 12))
+        self._dl_download_btn = self._button(
+            actions2, "Stáhnout do aplikace", self._dl_download, True)
+        self._dl_download_btn.pack(side="left")
+        self._button(actions2, "Importovat stažený soubor…",
+                     self._dl_import).pack(side="left", padx=8)
+        self._button(actions2, "Otevřít cílovou složku",
+                     self._dl_open_target).pack(side="left")
         self._dl_refresh()
 
     def _dl_set_category(self, name):
@@ -143,9 +156,66 @@ class DownloadsPagesMixin:
             if item.size:
                 lines.append(f"Velikost: {item.size}")
             lines += ["", "Odkaz:",
-                      item.url or "— oficiální veřejný odkaz neexistuje —"]
+                      item.url or "— oficiální veřejný odkaz neexistuje —",
+                      "", "Kam soubor patří a návod:",
+                      dc.install_guide(item)]
             widget.insert("end", "\n".join(lines))
         widget.configure(state="disabled")
+        if hasattr(self, "_dl_download_btn"):
+            self._dl_download_btn.configure(
+                state="normal" if item is not None
+                and dc.is_direct_download(item) else "disabled")
+
+    def _dl_download(self):
+        item = self._dl_selected()
+        if item is None:
+            return
+        self.status.set(f"Stahuji do aplikace: {item.name}…")
+        def worker():
+            try:
+                dest = dc.download_into_app(item)
+                message = f"Staženo do {dest}"
+            except Exception as exc:
+                message = f"Stažení se nepodařilo: {exc}"
+            self.root.after(0, lambda: self.status.set(message))
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _dl_import(self):
+        item = self._dl_selected()
+        if item is None:
+            return
+        path = filedialog.askopenfilename(
+            title=f"Vyber stažený soubor: {item.name}", parent=self.root)
+        if not path:
+            return
+        try:
+            dest = dc.import_file(item, path)
+        except Exception as exc:
+            messagebox.showerror("Ke stažení", str(exc), parent=self.root)
+            return
+        self.status.set(f"Importováno do {dest}")
+        messagebox.showinfo(
+            "Ke stažení",
+            f"Soubor je uložený na správném místě:\n{dest}\n\n"
+            + dc.install_guide(item), parent=self.root)
+
+    def _dl_open_target(self):
+        item = self._dl_selected()
+        if item is None:
+            return
+        target = dc.target_dir(item)
+        target.mkdir(parents=True, exist_ok=True)
+        try:
+            if sys.platform.startswith("win"):
+                os.startfile(target)  # noqa: S606 - otevření složky
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", str(target)])
+            else:
+                subprocess.Popen(["xdg-open", str(target)])
+        except Exception as exc:
+            messagebox.showinfo("Ke stažení", f"Cílová složka:\n{target}\n{exc}",
+                                parent=self.root)
+        self.status.set(f"Cílová složka: {target}")
 
     def _dl_open(self):
         item = self._dl_selected()

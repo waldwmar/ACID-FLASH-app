@@ -22,12 +22,20 @@ FONT_FALLBACKS = ("Consolas", "DejaVu Sans Mono", "Courier New")
 # aby Matrix rain kolem panelů i v mezerách jasně prosvítal
 # (Tkinter neumí alfa průhlednost widgetů, sklo dělá barva panelů
 # a mezery mezi nimi).
-BG = "#010208"
-PANEL = "#05070d"
-PANEL2 = "#0b0f18"
-TEXT = "#f4f6ff"
-MUTED = "#a9b2c6"
-BORDER = "#2a3550"
+BG = "#000300"
+# Průhledné „sklo“: Tkinter neumí alfa průhlednost widgetů, proto
+# jsou panely téměř černé s lehkým zeleným nádechem, mezi panely
+# jsou široké mezery a Matrix rain kolem nich i v mezerách jasně
+# prosvítá; text zůstává bílý/světle zelený a dobře čitelný.
+PANEL = "#021006"
+PANEL2 = "#061a0c"
+TEXT = "#f2fff5"
+MUTED = "#b9d6c0"
+BORDER = "#1d5c33"
+GLASS_STIPPLE = "gray75"  # pro plátna nad deštěm (poloprůhledný efekt)
+# Původní zelená barva Matrix rain.
+RAIN_COLORS = ("#00ff41", "#00e639", "#22ff66", "#00b32d", "#7dff9a")
+RAIN_HEAD = "#eaffef"
 # Text na plné barvě sekce (záhlaví karet, pruhy navigace, aktivní
 # záložky a primární tlačítka) je v návrhu tmavý.
 ON_COLOR = "#05070d"
@@ -186,9 +194,9 @@ class MatrixRain(tk.Canvas):
     # -- kreslení ----------------------------------------------------
     def _color(self, bright: bool = False, column=None) -> str:
         if bright:
-            return "#dbeafe"
-        # Déšť v návrhu svítí modře a fialově na černém pozadí.
-        return (column or {}).get("color", "#2563eb")
+            return RAIN_HEAD
+        # Původní zelený Matrix rain na černém pozadí.
+        return (column or {}).get("color", RAIN_COLORS[0])
 
     def _reset(self) -> None:
         self.stop()
@@ -196,7 +204,7 @@ class MatrixRain(tk.Canvas):
         width, height = self.winfo_width(), self.winfo_height()
         if width < 50 or height < 50 or self.mode == "off":
             return
-        step = 19
+        step = 17
         self._columns = []
         for x in range(8, width, step):
             self._columns.append({
@@ -204,8 +212,7 @@ class MatrixRain(tk.Canvas):
                 "y": self._rng.uniform(-height, height),
                 "speed": self._rng.uniform(2.2, 5.2),
                 "length": self._rng.randint(8, 20),
-                "color": self._rng.choice(
-                    ("#2f6bff", "#2563eb", "#8b3dff", "#1f7aff")),
+                "color": self._rng.choice(RAIN_COLORS),
                 "items": [],
             })
         if self.mode == "static":

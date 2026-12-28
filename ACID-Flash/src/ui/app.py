@@ -790,7 +790,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         # --- levý panel: logo + navigace ---------------------------
         nav = tk.Frame(self.root, bg=PANEL, width=342,
                        highlightthickness=2, highlightbackground=DEVICE_BLUE)
-        nav.pack(side="left", fill="y", padx=(18, 14), pady=(18, 70))
+        nav.pack(side="left", fill="y", padx=(28, 20), pady=(28, 82))
         nav.pack_propagate(False)
         brand = tk.Frame(nav, bg=PANEL)
         brand.pack(fill="x", padx=16, pady=(16, 4))
@@ -843,10 +843,10 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         # --- pravý sloupec: horní lišta + obsah --------------------
         right = tk.Frame(self.root, bg=BG)
         right.pack(side="left", fill="both", expand=True,
-                   padx=(0, 18), pady=(18, 70))
+                   padx=(0, 28), pady=(28, 82))
         header = tk.Frame(right, bg=PANEL, highlightthickness=2,
                           highlightbackground=section_color("DOMŮ"))
-        header.pack(fill="x", pady=(0, 14))
+        header.pack(fill="x", pady=(0, 20))
         self.header_bar = header
         self.breadcrumb_var = tk.StringVar(value="Domů  ›  Přehled")
         tk.Label(header, textvariable=self.breadcrumb_var, bg=PANEL, fg=TEXT,
@@ -925,7 +925,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.content_canvas.pack(side="left", fill="both", expand=True)
         self.content = tk.Frame(self.content_canvas, bg=BG)
         self._content_window = self.content_canvas.create_window(
-            (0, 0), window=self.content, anchor="nw")
+            (16, 16), window=self.content, anchor="nw")
         self.content.bind("<Configure>", lambda _e: self._sync_content_scroll())
         self.content_canvas.bind(
             "<Configure>", lambda _e: self._sync_content_scroll())
@@ -935,7 +935,7 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         self.root.bind_all("<Button-5>", self._on_global_wheel, add="+")
         footer = tk.Frame(self.root, bg=PANEL, highlightthickness=1,
                           highlightbackground=BORDER)
-        footer.place(x=18, rely=1.0, y=-56, relwidth=1.0, width=-36, height=38)
+        footer.place(x=28, rely=1.0, y=-66, relwidth=1.0, width=-56, height=38)
         tk.Label(footer, textvariable=self.status, bg=PANEL, fg=MUTED,
                  font=(FONT, 10), anchor="w").pack(fill="x", padx=20, pady=8)
         self.select_section(self.active_section
@@ -1129,10 +1129,26 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
         if canvas is None or not canvas.winfo_exists():
             return
         canvas.update_idletasks()
-        width = max(canvas.winfo_width(), self.content.winfo_reqwidth())
-        height = max(canvas.winfo_height(), self.content.winfo_reqheight())
-        canvas.itemconfigure(self._content_window, width=width, height=height)
+        width = max(canvas.winfo_width(), self.content.winfo_reqwidth() + 32)
+        height = max(canvas.winfo_height(), self.content.winfo_reqheight() + 32)
+        canvas.itemconfigure(self._content_window,
+                             width=width - 32, height=height - 32)
         canvas.configure(scrollregion=(0, 0, width, height))
+        # Slabé zelené znaky Matrix rain v okrajích obsahu, aby déšť
+        # prosvítal i kolem průhledných panelů; text karet je nad ním
+        # na téměř černém skle a zůstává čitelný.
+        canvas.delete("rain-backdrop")
+        if getattr(self, "background_mode", "animated") != "off":
+            import random as _random
+            rng = _random.Random(42)
+            glyphs = "アィウェオカキクケコサシスセソ0123456789ABCDEF"
+            for x in list(range(2, 16, 7)) + list(range(width - 14, width, 7)):
+                for y in range(10, height, 46):
+                    canvas.create_text(
+                        x, y + rng.randint(0, 18), anchor="n",
+                        text=rng.choice(glyphs), fill="#00b32d",
+                        font=(FONT, 11), tags="rain-backdrop")
+            canvas.tag_lower("rain-backdrop")
 
     def _on_global_wheel(self, event):
         """Kolečko myši: navigace modulů, nebo obsah stránky.
@@ -1218,7 +1234,8 @@ class AcidFlashApp(WorkflowPagesMixin, RecoveryPagesMixin, ToolPagesMixin, Backu
                 listing.insert("end", f"\n{category.upper()}\n")
             listing.insert(
                 "end", f"  • {item.name}  (~{item.size_mb:.0f} MB)"
-                + (f" – {item.note}" if item.note else "") + "\n")
+                + (f" – {item.note}" if item.note else "")
+                + f"\n      → uloží se do: {item.target_label}\n")
         listing.configure(state="disabled")
         progress_var = tk.DoubleVar(value=0)
         progress = ttk.Progressbar(dialog, variable=progress_var, maximum=100)

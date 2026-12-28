@@ -3,24 +3,35 @@ import unittest
 from pathlib import Path
 
 from src.ui.theme import (
-    BACKGROUND_MODES, SECTION_COLORS, assets_dir, darken, section_color,
+    BACKGROUND_MODES, DEVICE_BLUE, ON_COLOR, SECTION_COLORS, assets_dir,
+    darken, on_color, section_color,
 )
 
 
 class ThemeTests(unittest.TestCase):
-    def test_every_section_has_own_color(self):
-        colors = list(SECTION_COLORS.values())
-        self.assertEqual(len(colors), len(set(colors)))
+    def test_section_colors_match_design(self):
+        # Pevné schéma podle Tomášova návrhu.
+        self.assertEqual(SECTION_COLORS["DOMŮ"], "#9b24f2")
+        self.assertEqual(SECTION_COLORS["VZDÁLENÉ OPERACE"], "#f5e216")
+        self.assertEqual(SECTION_COLORS["ANDROID"], "#1f7aff")
+        self.assertEqual(SECTION_COLORS["FIRMWARE & BOOT"], "#f224eb")
+        self.assertEqual(SECTION_COLORS["APPLE"], "#f33525")
+        self.assertEqual(SECTION_COLORS["NÁSTROJE"], "#2bf225")
+        self.assertEqual(SECTION_COLORS["RETRO"], "#24f262")
+        self.assertEqual(SECTION_COLORS["WORKFLOW"], "#7b2ff2")
         for group in ("DOMŮ", "VZDÁLENÉ OPERACE", "ANDROID",
                       "FIRMWARE & BOOT", "APPLE", "NÁSTROJE", "RETRO",
                       "WORKFLOW"):
             self.assertIn(group, SECTION_COLORS)
+        # Text na plné barvě sekce je tmavý, pilulka zařízení modrá.
+        self.assertEqual(on_color(SECTION_COLORS["ANDROID"]), ON_COLOR)
+        self.assertEqual(DEVICE_BLUE, "#1f6bff")
 
     def test_section_colors_are_fixed(self):
         # Střídání odstínů odstraněno: barva sekce je vždy stejná.
         for group, color in SECTION_COLORS.items():
             self.assertEqual(section_color(group), color)
-        self.assertEqual(section_color("NEZNÁMÁ"), "#39ff6a")
+        self.assertEqual(section_color("NEZNÁMÁ"), "#24f262")
 
     def test_darken(self):
         self.assertEqual(darken("#ffffff", 0.0), "#000000")

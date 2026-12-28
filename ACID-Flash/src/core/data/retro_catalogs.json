@@ -1,0 +1,1236 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "name": "Phoenix Service Software",
+      "platforms": [
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "purpose": "Servisní flashování a testy Nokia (dead USB, product code).",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Proprietární servisní software; používat jen legálně získanou kopii, ověřit RM typ.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia Care Suite",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60",
+        "Nokia S40 (Asha)"
+      ],
+      "purpose": "Servisní flashování Nokia BB5/Asha, obnova mrtvého přístroje.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Proprietární; zákaz downgrade BB5, záloha PM/certifikátů.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "JAF (Just Another Flasher)",
+      "platforms": [
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40"
+      ],
+      "purpose": "Flashování Nokia DCT4/BB5 přes servisní box.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Vyžaduje box/dongle; ověřit MCU/PPM/CNT kombinaci.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "ATF (Advance Turbo Flasher)",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "purpose": "Flashování a servis Nokia BB5 přes box.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Vyžaduje box; záloha RPL/PM před zásahem.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "BEST (BB5 Easy Service Tool)",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "purpose": "Servis a flashování Nokia BB5 (Infinity).",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Vyžaduje dongle; zákaz downgrade BB5.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "XS++",
+      "platforms": [
+        "Sony Ericsson A1"
+      ],
+      "purpose": "Flashování SE A1 (MAIN/FS), GDFS záloha, customize.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit CID; záloha GDFS, po flashi finalizace.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "SETool2 Lite",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "purpose": "Flashování SE A1/A2, VKP patche, GDFS záloha.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit CID/CDA; záloha GDFS/TA.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "A2Uploader",
+      "platforms": [
+        "Sony Ericsson A2"
+      ],
+      "purpose": "Flashování a souborový přístup SE A2 (DB3150+).",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit CID a CDA region; záloha TA/GDFS.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "FAR Manager + jdflasher/SEFP2",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "purpose": "Souborový přístup do FS, VKP patche, customize.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Pluginy třetích stran; záloha GDFS před patchem.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "seftool",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "purpose": "Otevřený nástroj pro práci se SE firmware balíčky.",
+      "license_type": "open",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit kompatibilitu s CID; záloha GDFS.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "OptiFlash",
+      "platforms": [
+        "Samsung SGH"
+      ],
+      "purpose": "Flashování Samsung SGH BIN/TFS přes UART/USB.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "BIN a TFS ze stejné verze; záloha EEPROM.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "OneNAND Downloader",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G"
+      ],
+      "purpose": "Flashování Samsung OneNAND modelů.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit SGH typ; záloha fullflash/EEPROM.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "RSD Lite",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "purpose": "Flashování Motorola .shx/.sbf balíčků.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit bootloader; záloha PDS/fullflash.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "PST (Product Support Tool)",
+      "platforms": [
+        "Motorola P2K"
+      ],
+      "purpose": "Servisní nástroj Motorola P2K (seem, flex).",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Seem edity jen po záloze PDS.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "P2KTools",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05"
+      ],
+      "purpose": "Souborový přístup, seem editor, zálohy P2K.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Záloha seem/PDS před úpravou.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "GSMulti",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "purpose": "Flashování LG .bin/.mot firmware.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit model a region; záloha NV.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "LGMDP",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "purpose": "Flashování a NV záloha/obnova LG.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Po flashi obnovit NV položky ze zálohy.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "x65flasher",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "purpose": "Fullflash záloha/obnova Siemens x65/x75.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Záloha fullflash, EEPROM a bootcore před zásahem.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "PapuaUtils",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "purpose": "Servis Siemens SGOLD (hash, EEPROM, bootcore).",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Chyba v bootcore/EEPROM může přístroj znefunkčnit; zálohovat.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "V_Klay",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)"
+      ],
+      "purpose": "Aplikace VKP patchů a fullflash práce Siemens.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Patch musí sedět k přesné SW verzi; záloha fullflash.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "WinSwup",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "purpose": "Oficiální aktualizace Siemens firmware (.exe balíčky).",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit variantu přístroje a SW verzi; nabít baterii.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "MTK Flash Tool (SP Flash Tool / feature varianty)",
+      "platforms": [
+        "MTK feature"
+      ],
+      "purpose": "Flashování MTK feature přes scatter/fullflash.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Špatný scatter = brick; záloha fullflash a NVRAM.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "ResearchDownload",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "purpose": "Flashování Spreadtrum .pac balíčků.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": ".pac musí sedět k přesnému modelu; záloha NV.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "spd_dump",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "purpose": "Otevřený nástroj pro dump/flash Spreadtrum zařízení.",
+      "license_type": "open",
+      "bundled": false,
+      "url": "https://github.com/ilyakurdyukov/spreadtrum_flash",
+      "warning": "Experimentální; záloha fullflash/NV před zápisem.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Miracle Box / Infinity Box",
+      "platforms": [
+        "MTK feature",
+        "Spreadtrum feature"
+      ],
+      "purpose": "Servisní boxy pro MTK/Spreadtrum feature telefony.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Vyžaduje box/dongle; záloha fullflash/NVRAM.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Gammu / Wammu",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Sony Ericsson A1",
+        "Samsung SGH"
+      ],
+      "purpose": "Otevřená správa kontaktů/SMS/záloh přes AT a proprietární protokoly.",
+      "license_type": "open",
+      "bundled": false,
+      "url": "https://wammu.eu/gammu/",
+      "warning": "Podpora závisí na modelu a kabelu; jen čtení/záloha je bezpečné.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "gnokii",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40"
+      ],
+      "purpose": "Otevřený nástroj pro Nokia telefony (kontakty, SMS, logo).",
+      "license_type": "open",
+      "bundled": false,
+      "url": "https://www.gnokii.org/",
+      "warning": "Starší projekt; ověřit podporu modelu a kabelu.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "obexftp / OpenOBEX",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Nokia BB5 / S40"
+      ],
+      "purpose": "Přenos souborů přes OBEX (Bluetooth/USB).",
+      "license_type": "open",
+      "bundled": false,
+      "url": "https://dev.zuckschwerdt.org/openobex/",
+      "warning": "Jen přenos souborů; neflashuje firmware.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Zadig",
+      "platforms": [
+        "MTK feature",
+        "Spreadtrum feature",
+        "Nokia BB5 / S40"
+      ],
+      "purpose": "Instalace WinUSB/libusb ovladače pro servisní režimy.",
+      "license_type": "open",
+      "bundled": true,
+      "url": "https://zadig.akeo.ie/",
+      "warning": "Přepsání ovladače může rozbít běžné připojení; použít jen pro servisní režim a mít bod obnovení.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Dejan flasher / Wintesla (historické)",
+      "platforms": [
+        "Nokia DCT3"
+      ],
+      "purpose": "Historické flashování DCT3 přes servisní kabel/box.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Jen pro DCT3; ověřit MCU/PPM kombinaci a jazykovou verzi.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "MultiLoader",
+      "platforms": [
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "purpose": "Flashování Samsung 3G/bada firmware balíčků.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit GT/SGH model a CSC region; záloha před flashováním.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Alcatel OTU (One Touch Upgrade)",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "purpose": "Oficiální aktualizace Alcatel One Touch.",
+      "license_type": "proprietary",
+      "bundled": false,
+      "url": "",
+      "warning": "Ověřit přesný OT model a PID; nabít baterii.",
+      "verified_date": "2026-12-28"
+    }
+  ],
+  "firmware_sources": [
+    {
+      "name": "Internet Archive (archive.org)",
+      "url": "https://archive.org/",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Samsung SGH",
+        "Motorola P2K",
+        "Siemens x65/x75 (SGOLD)"
+      ],
+      "warning": "Archivní kopie firmware; ověřit hash a přesný model/RM/CID před použitím.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "mrcrab.net",
+      "url": "https://mrcrab.net/",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60",
+        "Samsung GT (feature/bada)"
+      ],
+      "warning": "Nedůvěryhodný zdroj: stahované balíčky mohou obsahovat malware nebo špatné verze; ověřit hash a skenovat.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "TopSony / TopSE",
+      "url": "https://www.topsony.com/",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "warning": "Komunitní archiv SE firmware; ověřit CID/CDA a hash, pozor na reklamy a falešná tlačítka stažení.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "firmware.center",
+      "url": "https://firmware.center/",
+      "platforms": [
+        "Samsung GT (feature/bada)",
+        "MTK feature",
+        "Spreadtrum feature"
+      ],
+      "warning": "Agregátor firmware; ověřit přesný model a hash, skenovat stažené soubory.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "service-gsm (servisní archivy)",
+      "url": "",
+      "platforms": [
+        "Nokia DCT4 / S40",
+        "Samsung SGH",
+        "LG (feature)",
+        "Motorola P2K"
+      ],
+      "warning": "Servisní archivy různého původu; ověřit model, verzi a hash před flashováním.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Hovatek",
+      "url": "https://www.hovatek.com/",
+      "platforms": [
+        "MTK feature",
+        "Spreadtrum feature"
+      ],
+      "warning": "Komunitní firmware a návody pro MTK/Spreadtrum; ověřit přesný model a build, záloha NVRAM/NV.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "GSM Hosting Forum",
+      "url": "https://forum.gsmhosting.com/",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Sony Ericsson A1",
+        "Samsung SGH",
+        "LG (feature)",
+        "Motorola P2K",
+        "MTK feature"
+      ],
+      "warning": "Fórum servisních techniků; soubory od uživatelů ověřit hashem a antivirem, respektovat pravidla fóra.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia firmware archivy (product code balíčky)",
+      "url": "https://archive.org/",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60",
+        "Nokia S40 (Asha)"
+      ],
+      "warning": "Balíček musí sedět k RM typu a product code; zákaz downgrade BB5.",
+      "verified_date": "2026-12-28"
+    }
+  ],
+  "content_sources": [
+    {
+      "name": "Internet Archive – Java ME kolekce",
+      "url": "https://archive.org/",
+      "kind": "Java ME hry a aplikace (JAR/JAD)",
+      "note": "Hledat podle rozlišení displeje a MIDP verze modelu (např. 240x320 MIDP 2.0).",
+      "warning": "Ověřit zdroj a hash; staré JAR mohou obsahovat škodlivý kód.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "JARchive / Java archive kolekce",
+      "url": "https://archive.org/",
+      "kind": "Java ME archiv",
+      "note": "Kolekce JAR her tříděné podle rozlišení a MIDP/CLDC.",
+      "warning": "Stahovat jen z ověřených kolekcí; skenovat soubory.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "dedomil.net",
+      "url": "https://dedomil.net/",
+      "kind": "Java ME hry",
+      "note": "Hry tříděné podle rozlišení displeje; vybrat přesné rozlišení modelu.",
+      "warning": "Pozor na SMS malware a placené SMS v některých hrách; nikdy nezadávat číslo.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "phoneky.com",
+      "url": "https://phoneky.com/",
+      "kind": "Java ME hry a aplikace",
+      "note": "Filtrovat podle modelu/rozlišení a MIDP verze.",
+      "warning": "Pozor na SMS malware, falešná tlačítka stažení a placené SMS.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "mobiles24",
+      "url": "https://www.mobiles24.co/",
+      "kind": "Java ME hry, tapety, zvonění",
+      "note": "Obsah podle rozlišení displeje modelu.",
+      "warning": "Pozor na reklamy, SMS malware a placené SMS.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "rugame.mobi",
+      "url": "https://rugame.mobi/",
+      "kind": "Java ME hry",
+      "note": "Hry podle rozlišení; ověřit MIDP verzi modelu.",
+      "warning": "Pozor na SMS malware a placené SMS; skenovat JAR.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "My Abandonware",
+      "url": "https://www.myabandonware.com/",
+      "kind": "Abandonware hry (včetně mobilních portů)",
+      "note": "Historické hry; mobilní verze ověřit podle platformy a rozlišení.",
+      "warning": "Respektovat autorská práva; stahovat jen legálně dostupný obsah.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Internet Archive – Symbian kolekce",
+      "url": "https://archive.org/",
+      "kind": "Symbian S60 aplikace a hry (SIS/SISX)",
+      "note": "Rozlišit S60 1st/2nd/3rd/5th edition a rozlišení (176x208, 240x320, 360x640).",
+      "warning": "Nepodepsané SIS vyžadují úpravu certifikátů; ověřit zdroj a hash.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "All About Symbian",
+      "url": "https://www.allaboutsymbian.com/",
+      "kind": "Symbian novinky, recenze a archiv aplikací",
+      "note": "Historický zdroj informací o S60 modelech a aplikacích.",
+      "warning": "Starší obsah; ověřit kompatibilitu s edicí S60 a rozlišením.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Internet Archive – Sony Ericsson / Siemens modding kolekce",
+      "url": "https://archive.org/",
+      "kind": "VKP patche, ELF, menu.ml, camdriver, sysgfx",
+      "note": "Patche musí sedět k přesnému modelu a verzi firmwaru.",
+      "warning": "Záloha GDFS/fullflash před aplikací patche; ověřit hash.",
+      "verified_date": "2026-12-28"
+    }
+  ],
+  "cables_drivers": [
+    {
+      "name": "Nokia DKU-2",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Datový kabel Pop-Port/USB; pro flashování ověřit režim dead USB.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia CA-53",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Nástupce DKU-2; vhodný pro flashování BB5.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia DKU-5",
+      "platforms": [
+        "Nokia DCT4 / S40"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Sériový převodník v kabelu; vyžaduje ovladač USB-serial.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia CA-42",
+      "platforms": [
+        "Nokia DCT4 / S40"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Nástupce DKU-5; klony mohou mít problémy s ovladači.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia DKE-2",
+      "platforms": [
+        "Nokia BB5 / S60"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "USB kabel pro vybrané S60 modely (např. N95).",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson DCU-60 FastPort",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Standardní FastPort USB kabel pro flashování A1/A2.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson DCU-65 FastPort",
+      "platforms": [
+        "Sony Ericsson A2"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "FastPort kabel pro novější A2 modely.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens DCA-510",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "USB servisní kabel Lumberg s převodníkem; vhodný pro x65flasher.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens DCA-512",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "USB kabel Lumberg; ověřit režim pro flashování.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens DCA-540",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Přímý USB kabel Lumberg pro přenos dat a WinSwup.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Samsung UART jig / 20pin kabel",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Servisní UART kabel/jig pro OptiFlash/OneNAND; ověřit zapojení.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Motorola mini-USB kabel",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Standardní mini-USB; pro RSD Lite ověřit ovladače P2K.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "MTK UART / VCOM kabel",
+      "platforms": [
+        "MTK feature"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "UART kabel nebo USB VCOM režim; ověřit COM port a rychlost.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Spreadtrum USB kabel (micro-USB)",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Standardní micro-USB; servisní režim přes kombinaci kláves.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Zadig / WinUSB ovladač",
+      "platforms": [
+        "MTK feature",
+        "Spreadtrum feature",
+        "Nokia BB5 / S40"
+      ],
+      "bundled": true,
+      "url": "https://zadig.akeo.ie/",
+      "warning": "Přibalený nástroj; přepsání ovladače jen pro servisní režim, mít bod obnovení.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "USBSer (Windows inbox)",
+      "platforms": [
+        "MTK feature",
+        "Spreadtrum feature",
+        "Nokia DCT4 / S40"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Systémový sériový ovladač Windows pro VCOM/UART převodníky.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "pyserial",
+      "platforms": [
+        "MTK feature",
+        "Spreadtrum feature",
+        "Siemens x65/x75 (SGOLD)"
+      ],
+      "bundled": false,
+      "url": "https://pypi.org/project/pyserial/",
+      "warning": "Python knihovna pro sériovou komunikaci; není ovladač.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia Connectivity Cable Driver",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Proprietární ovladač Nokia; instalovat jen legálně získanou kopii.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "SEMC / Gordon's Gate ovladače",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Flash ovladače Sony Ericsson; ověřit podpis a verzi pro Windows.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "MTK VCOM ovladač (Windows Update)",
+      "platforms": [
+        "MTK feature"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Získávat přes Windows Update; ověřit vydavatele a podpis.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Prolific PL2303 ovladač",
+      "platforms": [
+        "Nokia DCT4 / S40",
+        "Siemens x65/x75 (SGOLD)",
+        "MTK feature"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Neredistribuovat; staré čipy HXA nefungují na Windows 10/11, ověřit revizi čipu.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "FTDI / CP210x USB-UART převodník",
+      "platforms": [
+        "MTK feature",
+        "Samsung SGH",
+        "Siemens x65/x75 (SGOLD)"
+      ],
+      "bundled": false,
+      "url": "",
+      "warning": "Univerzální UART převodník pro servisní kabely; ověřit napěťové úrovně (3,3 V).",
+      "verified_date": "2026-12-28"
+    }
+  ],
+  "custom_mods": [
+    {
+      "name": "NokiX",
+      "platforms": [
+        "Nokia DCT3"
+      ],
+      "description": "Modding DCT3 firmwaru (skripty, úpravy menu a funkcí) pro modely jako 3310/3410.",
+      "warning": "Záloha fullflash/EEPROM; patch musí sedět k přesné verzi MCU/PPM.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "PPM modding",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40"
+      ],
+      "description": "Úpravy PPM jazykového balíčku (texty, fonty, grafika).",
+      "warning": "PPM musí sedět k MCU verzi; záloha před flashováním.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Symbian CFW (custom firmware)",
+      "platforms": [
+        "Nokia BB5 / S60"
+      ],
+      "description": "Upravené S60 firmware balíčky (odlehčení, hack certifikátů, čeština).",
+      "warning": "Zákaz downgrade BB5; ověřit RM typ, záloha PM/RPL.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson VKP patche",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "description": "Binární patche MAIN firmwaru (grafika, funkce, odstranění omezení).",
+      "warning": "Patch musí sedět k modelu a verzi MAIN; záloha GDFS.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson ELF pack",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "description": "ELF aplikace a knihovny pro SE A1/A2 (rozšíření funkcí).",
+      "warning": "Vyžaduje příslušný VKP patch; ověřit verzi firmwaru.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson sysgfx",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "description": "Nahrazení systémové grafiky přes sysgfx složku.",
+      "warning": "Záloha původní grafiky; ověřit rozlišení modelu.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson menu.ml",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "description": "Úprava hlavního menu přes menu.ml a ikony.",
+      "warning": "Záloha původního menu.ml; chyba může rozbít menu.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson camdriver",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2"
+      ],
+      "description": "Upravené ovladače kamery (kvalita JPEG, funkce).",
+      "warning": "Camdriver musí sedět k modelu a verzi firmwaru; záloha původního.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Cross-flash K750i ↔ W800i",
+      "platforms": [
+        "Sony Ericsson A1"
+      ],
+      "description": "Flashování firmwaru W800i do K750i (Walkman funkce) a zpět; stejný hardware DB2010.",
+      "warning": "Záloha GDFS; ověřit CID, po flashi finalizace customize.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens V_Klay patche",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)"
+      ],
+      "description": "VKP patche pro Siemens (grafika, funkce, ELF).",
+      "warning": "Patch musí sedět k přesné SW verzi; záloha fullflash.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens FW89 / ELF",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "description": "Upravený firmware FW89 s ELF podporou pro x65/x75 řadu.",
+      "warning": "Záloha fullflash, EEPROM a bootcore; ověřit variantu přístroje.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Motorola seem edit",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05"
+      ],
+      "description": "Úpravy seem záznamů (funkce menu, limity, zobrazení).",
+      "warning": "Záloha seem a PDS; měnit jen zdokumentované bity.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Motorola skins / DRM grafika",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05"
+      ],
+      "description": "Motivy (skins) a úprava DRM grafiky P2K modelů.",
+      "warning": "Záloha původních souborů; ověřit rozlišení modelu.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "MTK resource edit",
+      "platforms": [
+        "MTK feature"
+      ],
+      "description": "Úpravy zdrojů MTK firmwaru (grafika, texty, zvonění) v fullflash obrazu.",
+      "warning": "Záloha fullflash a NVRAM; špatný obraz = brick.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Samsung TFS / grafické patche",
+      "platforms": [
+        "Samsung SGH"
+      ],
+      "description": "Úpravy TFS souborového systému a grafiky SGH modelů.",
+      "warning": "BIN a TFS ze stejné verze; záloha EEPROM/fullflash.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "LG NV / grafické úpravy",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "description": "Úpravy NV položek a grafiky LG feature modelů.",
+      "warning": "Záloha NV před úpravou; ověřit model a region.",
+      "verified_date": "2026-12-28"
+    }
+  ],
+  "guides": [
+    {
+      "name": "Nokia BB5 USB flash (dead USB)",
+      "platforms": [
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60",
+        "Nokia S40 (Asha)"
+      ],
+      "steps": [
+        "Nabij baterii alespoň na 50 % a zálohuj kontakty/data, pokud přístroj žije.",
+        "Ověř RM typ na štítku pod baterií a product code; stáhni balíček MCU+PPM+CNT přesně pro tento RM typ.",
+        "Zálohuj PM a certifikáty (RPL), pokud to nástroj umožňuje.",
+        "V Phoenix/Nokia Care Suite zvol dead USB režim, připoj vypnutý přístroj kabelem CA-53/micro-USB a krátce stiskni zapínání.",
+        "Spusť flashování a během něj neodpojuj kabel ani baterii.",
+        "Po dokončení nech přístroj poprvé nastartovat bez SIM a ověř verzi kódem *#0000#."
+      ],
+      "warnings": [
+        "Zákaz downgrade BB5: nižší verze než nainstalovaná může přístroj trvale znefunkčnit.",
+        "Balíček pro jiný RM typ neflashovat.",
+        "Záloha PM/certifikátů před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Nokia DCT3/DCT4 flash",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data; u DCT3 počítej se servisním kabelem/boxem (bez USB).",
+        "Ověř typ přístroje (např. NHM-5, RH-12) a zvol MCU+PPM (+CNT u DCT4) stejné verze a jazykové PPM.",
+        "Zálohuj EEPROM/PM, pokud to nástroj umožňuje.",
+        "Připoj servisní kabel (DAU-9P/DKU-5/CA-42) a spusť flashování v servisním nástroji.",
+        "Po flashi ověř verzi kódem *#0000# a funkčnost sítě."
+      ],
+      "warnings": [
+        "PPM jazyková verze musí odpovídat regionu.",
+        "Záloha EEPROM/PM před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson A1 flash",
+      "platforms": [
+        "Sony Ericsson A1"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj kontakty/data.",
+        "Zjisti CID a CDA přístroje (servisní menu >*<<*<* nebo identifikační funkce nástroje).",
+        "Zálohuj GDFS v XS++/SETool2 Lite.",
+        "Zvol MAIN+FS stejné verze pro přesný model a CID; připoj vypnutý přístroj s držením C kabelem DCU-60.",
+        "Flashuj MAIN a FS, poté proveď finalizaci (customize) pro správný CDA region.",
+        "Po prvním startu ověř verzi v servisním menu."
+      ],
+      "warnings": [
+        "Bez finalizace může přístroj hlásit chybu konfigurace.",
+        "Záloha GDFS je nutná pro případnou obnovu.",
+        "Ověřit CID a CDA před flashováním."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Sony Ericsson A2 flash",
+      "platforms": [
+        "Sony Ericsson A2"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data.",
+        "Zjisti CID a CDA; zálohuj GDFS/TA v A2Uploaderu.",
+        "Zvol MAIN+FS+CDA balíček pro přesný model a region.",
+        "Připoj vypnutý přístroj s držením C (nebo 2+5 dle modelu) kabelem DCU-60/65.",
+        "Flashuj a proveď finalizaci přes customize.xml pro daný CDA.",
+        "Ověř verzi v servisním menu >*<<*<*."
+      ],
+      "warnings": [
+        "CDA region musí odpovídat FS balíčku.",
+        "Záloha GDFS/TA před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Samsung SGH flash",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data.",
+        "Ověř přesný SGH typ včetně přípony varianty (např. E250 vs E250i).",
+        "Zálohuj EEPROM/fullflash, pokud to nástroj umožňuje.",
+        "Zvol BIN+TFS ze stejné verze firmwaru pro daný typ.",
+        "Připoj UART jig/USB kabel a flashuj v OptiFlash/OneNAND Downloaderu.",
+        "Po flashi ověř verzi kódem *#1234#."
+      ],
+      "warnings": [
+        "BIN a TFS z různých verzí způsobí nestabilitu nebo nefunkčnost.",
+        "Záloha EEPROM/fullflash před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Motorola P2K flash",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data, seem a PDS (P2KTools).",
+        "Zjisti bootloader a SW verzi přístroje.",
+        "Zvol .shx monster pack/reflash pro přesný model a bootloader.",
+        "Připoj mini-USB kabel, přepni do flash režimu (* + # + zapínání) a flashuj v RSD Lite.",
+        "Po flashi ověř verzi a funkčnost sítě."
+      ],
+      "warnings": [
+        "Balíček pro jiný bootloader může přístroj znefunkčnit.",
+        "Záloha PDS/fullflash před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens x65/x75 flash a záloha",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data.",
+        "Připoj DCA-510/512 kabel a v x65flasheru zálohuj fullflash, EEPROM a bootcore.",
+        "Ověř SW variantu přístroje kódem *#06# (další stisk).",
+        "Pro aktualizaci použij WinSwup balíček pro přesnou variantu; pro obnovu zapiš zálohu fullflash.",
+        "Po flashi ověř verzi a funkčnost."
+      ],
+      "warnings": [
+        "Záloha fullflash/EEPROM/bootcore je nutná před jakýmkoli zápisem.",
+        "Špatná varianta WinSwup může rozbít mapování kláves/displeje."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "MTK feature flash",
+      "platforms": [
+        "MTK feature"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data.",
+        "Zjisti přesný model, čip a flash ID; zálohuj fullflash a NVRAM.",
+        "Zvol scatter/fullflash obraz přesně pro tento model a čip.",
+        "Připoj micro-USB/UART kabel do VCOM režimu a flashuj v MTK Flash Toolu.",
+        "Po flashi obnov NVRAM ze zálohy, pokud je to potřeba, a ověř funkčnost."
+      ],
+      "warnings": [
+        "Špatný scatter nebo obraz pro jiný model = brick.",
+        "Záloha fullflash a NVRAM před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Spreadtrum feature flash",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "steps": [
+        "Nabij baterii a zálohuj data.",
+        "Zjisti přesný model a build; zálohuj NV a fullflash (spd_dump).",
+        "Zvol .pac balíček přesně pro tento model a build.",
+        "Připoj micro-USB kabel do servisního režimu a flashuj v ResearchDownloadu.",
+        "Po flashi ověř verzi a funkčnost sítě."
+      ],
+      "warnings": [
+        ".pac pro jiný model/build může přístroj znefunkčnit.",
+        "Záloha NV a fullflash před zásahem."
+      ],
+      "verified_date": "2026-12-28"
+    }
+  ],
+  "other_os": [
+    {
+      "name": "Proč jiný OS na retro telefonu obecně nejde",
+      "platforms": [
+        "Nokia DCT3",
+        "Sony Ericsson A1",
+        "Samsung SGH",
+        "MTK feature"
+      ],
+      "description": "Retro telefony mají uzavřený firmware vázaný na konkrétní čipset, displej, klávesnici a RF část; chybí otevřený bootloader, ovladače i dokumentace, takže portace jiného OS není prakticky možná.",
+      "warning": "Pokus o zápis cizího firmwaru obvykle skončí brickem; vždy zálohovat fullflash/GDFS/CRT.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "OpenEZX (Motorola Linux)",
+      "platforms": [
+        "Motorola Linux (EZX)"
+      ],
+      "description": "Komunitní Linux pro Motorola EZX modely (A780, E680, ROKR E2/E6, RAZR2 V8, Z6) navazující na tovární Linux platformu.",
+      "warning": "Jen pro podporované EZX modely; záloha PDS/fullflash, ověřit bootloader.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Siemens FW89 + ELF",
+      "platforms": [
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "description": "Upravený Siemens firmware s ELF podporou; nejblíže k rozšířitelnému systému na x65/x75 řadě.",
+      "warning": "Záloha fullflash, EEPROM a bootcore; ověřit variantu přístroje.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Symbian CFW",
+      "platforms": [
+        "Nokia BB5 / S60"
+      ],
+      "description": "Upravené S60 balíčky (odlehčení, čeština, hack certifikátů); stále Symbian, ne jiný OS.",
+      "warning": "Zákaz downgrade BB5; ověřit RM typ, záloha PM/RPL.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Cross-flash příbuzných modelů",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Nokia BB5 / S40"
+      ],
+      "description": "Firmware hardwarově shodného modelu (např. K750i ↔ W800i) může přidat funkce; nejde o jiný OS, jen o jinou variantu téhož systému.",
+      "warning": "Jen u ověřeně shodného hardwaru; záloha GDFS/fullflash, ověřit CID/RM.",
+      "verified_date": "2026-12-28"
+    },
+    {
+      "name": "Java ME / ELF jako rozšíření",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Siemens x65/x75 (SGOLD)",
+        "MTK feature"
+      ],
+      "description": "Místo jiného OS lze funkce rozšířit Java ME aplikacemi a ELF programy tam, kde je platforma podporuje.",
+      "warning": "Ověřit MIDP verzi a rozlišení; pozor na SMS malware v JAR souborech.",
+      "verified_date": "2026-12-28"
+    }
+  ]
+}

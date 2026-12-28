@@ -1,0 +1,49 @@
+{
+  "format": "acid-flash-retro-data-v1",
+  "version": 1,
+  "generated_by": "scripts/build_retro_data.py",
+  "links_verified_date": "2026-12-28",
+  "counts": {
+    "models": 1349,
+    "codes": 250,
+    "tools": 32,
+    "firmware_sources": 8,
+    "content_sources": 10,
+    "cables_drivers": 22,
+    "custom_mods": 16,
+    "guides": 9,
+    "other_os": 6
+  },
+  "models_by_brand": {
+    "Alcatel": 72,
+    "Bea-fon": 22,
+    "BenQ-Siemens": 24,
+    "Blaupunkt": 10,
+    "Doro": 25,
+    "Emporia": 15,
+    "Evolveo": 12,
+    "Gigaset": 11,
+    "Huawei": 30,
+    "LG": 89,
+    "MaxCom": 23,
+    "Motorola": 126,
+    "Nokia": 269,
+    "Panasonic": 31,
+    "Philips": 33,
+    "Prestigio": 8,
+    "Sagem": 33,
+    "Samsung": 238,
+    "Sharp": 20,
+    "Siemens": 73,
+    "Sony Ericsson": 138,
+    "Wiko": 15,
+    "ZTE": 20,
+    "myPhone": 12
+  },
+  "sha256": {
+    "retro_models.json.gz": "d023cff66645f36a6d878b6cc9711a8142541e870a01a936a5ef605c730603e9",
+    "retro_codes.json": "11ffb183f78097e7417f1c3f4f286ad081c52c8afc03b3d5b0695d560c10e465",
+    "retro_catalogs.json": "2e344c942a72aad552951fa5499735e98b4208e82624def755934b0a9f5c0d84"
+  },
+  "notes": "Kurátorovaná offline data retro větve; firmware_latest je vyplněné jen u dobře známých modelů. Tajné kódy: jen read-only, servisní menu, stav zámku, šablony oficiálního kódu operátora a tovární reset vlastního zařízení."
+}

@@ -1,0 +1,4758 @@
+{
+  "version": 1,
+  "codes": [
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje (jen čtení).",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#21#",
+      "title": "Stav přesměrování (vše)",
+      "function": "Dotaz na stav bezpodmínečného přesměrování hovorů.",
+      "category": "síťové přesměrování",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**21*<číslo>#",
+      "title": "Zapnout přesměrování (vše)",
+      "function": "Nastaví bezpodmínečné přesměrování na zadané číslo.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##21#",
+      "title": "Zrušit přesměrování (vše)",
+      "function": "Zruší bezpodmínečné přesměrování hovorů.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#61#",
+      "title": "Stav přesměrování (bez odpovědi)",
+      "function": "Dotaz na přesměrování při nepřijetí hovoru.",
+      "category": "síťové přesměrování",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**61*<číslo>**<sekundy>#",
+      "title": "Zapnout přesměrování (bez odpovědi)",
+      "function": "Nastaví přesměrování po zadaném počtu sekund zvonění.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##61#",
+      "title": "Zrušit přesměrování (bez odpovědi)",
+      "function": "Zruší přesměrování při nepřijetí hovoru.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#62#",
+      "title": "Stav přesměrování (nedostupný)",
+      "function": "Dotaz na přesměrování při nedostupnosti.",
+      "category": "síťové přesměrování",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**62*<číslo>#",
+      "title": "Zapnout přesměrování (nedostupný)",
+      "function": "Nastaví přesměrování při nedostupnosti přístroje.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##62#",
+      "title": "Zrušit přesměrování (nedostupný)",
+      "function": "Zruší přesměrování při nedostupnosti.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#67#",
+      "title": "Stav přesměrování (obsazeno)",
+      "function": "Dotaz na přesměrování při obsazené lince.",
+      "category": "síťové přesměrování",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**67*<číslo>#",
+      "title": "Zapnout přesměrování (obsazeno)",
+      "function": "Nastaví přesměrování při obsazené lince.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##67#",
+      "title": "Zrušit přesměrování (obsazeno)",
+      "function": "Zruší přesměrování při obsazené lince.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#002#",
+      "title": "Stav všech přesměrování",
+      "function": "Dotaz na stav všech typů přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování hovorů.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav služby čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*43#",
+      "title": "Zapnout čekající hovor",
+      "function": "Aktivuje službu čekajícího hovoru.",
+      "category": "volání",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "#43#",
+      "title": "Vypnout čekající hovor",
+      "function": "Deaktivuje službu čekajícího hovoru.",
+      "category": "volání",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#30#",
+      "title": "Stav zobrazení čísla volajícího",
+      "function": "Dotaz na CLIP (zobrazení čísla příchozího hovoru).",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#31#",
+      "title": "Stav skrytí vlastního čísla",
+      "function": "Dotaz na CLIR (skrytí vlastního čísla).",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "#31#<číslo>",
+      "title": "Volání se skrytým číslem",
+      "function": "Jednorázově skryje vlastní číslo pro tento hovor.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*31#<číslo>",
+      "title": "Volání se zobrazeným číslem",
+      "function": "Jednorázově zobrazí vlastní číslo pro tento hovor.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#76#",
+      "title": "Stav zobrazení čísla připojeného",
+      "function": "Dotaz na COLP (číslo, ke kterému byl hovor spojen).",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#77#",
+      "title": "Stav skrytí čísla připojeného",
+      "function": "Dotaz na COLR.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#87#",
+      "title": "Stav uživatelské signalizace",
+      "function": "Dotaz na UUS (uživatelská signalizace).",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#33#",
+      "title": "Stav zákazu odchozích hovorů",
+      "function": "Dotaz na zákaz odchozích hovorů (barring).",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**33*<heslo sítě>#",
+      "title": "Zapnout zákaz odchozích hovorů",
+      "function": "Aktivuje zákaz odchozích hovorů heslem sítě od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##33*<heslo sítě>#",
+      "title": "Zrušit zákaz odchozích hovorů",
+      "function": "Zruší zákaz odchozích hovorů heslem sítě od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#35#",
+      "title": "Stav zákazu příchozích hovorů",
+      "function": "Dotaz na zákaz příchozích hovorů.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**35*<heslo sítě>#",
+      "title": "Zapnout zákaz příchozích hovorů",
+      "function": "Aktivuje zákaz příchozích hovorů heslem sítě od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##35*<heslo sítě>#",
+      "title": "Zrušit zákaz příchozích hovorů",
+      "function": "Zruší zákaz příchozích hovorů heslem sítě od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#330#",
+      "title": "Stav zákazu mezinárodních hovorů",
+      "function": "Dotaz na zákaz mezinárodních odchozích hovorů.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**330*<heslo sítě>#",
+      "title": "Zapnout zákaz mezinárodních hovorů",
+      "function": "Aktivuje zákaz mezinárodních hovorů heslem sítě.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##330*<heslo sítě>#",
+      "title": "Zrušit zákaz mezinárodních hovorů",
+      "function": "Zruší zákaz mezinárodních hovorů heslem sítě.",
+      "category": "zabezpečení SIM",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#351#",
+      "title": "Stav zákazu příchozích v roamingu",
+      "function": "Dotaz na zákaz příchozích hovorů v roamingu.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**351*<heslo sítě>#",
+      "title": "Zapnout zákaz příchozích v roamingu",
+      "function": "Aktivuje zákaz příchozích hovorů v roamingu heslem sítě.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##351*<heslo sítě>#",
+      "title": "Zrušit zákaz příchozích v roamingu",
+      "function": "Zruší zákaz příchozích hovorů v roamingu heslem sítě.",
+      "category": "zabezpečení SIM",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#353#",
+      "title": "Stav zákazu mezinárodních kromě domovské",
+      "function": "Dotaz na zákaz mezinárodních hovorů kromě do domovské země.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**353*<heslo sítě>#",
+      "title": "Zapnout zákaz mezinárodních kromě domovské",
+      "function": "Aktivuje tento zákaz heslem sítě od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "##353*<heslo sítě>#",
+      "title": "Zrušit zákaz mezinárodních kromě domovské",
+      "function": "Zruší tento zákaz heslem sítě od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#04#",
+      "title": "Stav PIN zámku SIM",
+      "function": "Dotaz na stav požadavku PIN kódu SIM.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**04*<starý PIN>*<nový PIN>*<nový PIN>#",
+      "title": "Změna PIN kódu SIM",
+      "function": "Změní PIN kód vlastní SIM karty.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**042*<starý PIN2>*<nový PIN2>*<nový PIN2>#",
+      "title": "Změna PIN2 kódu SIM",
+      "function": "Změní PIN2 kód vlastní SIM karty.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#05#",
+      "title": "Stav PUK zámku SIM",
+      "function": "Dotaz na stav odblokování SIM přes PUK.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**05*<PUK>*<nový PIN>*<nový PIN>#",
+      "title": "Odblokování SIM přes PUK",
+      "function": "Odblokuje vlastní SIM kódem PUK od operátora a nastaví nový PIN.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "**052*<PUK2>*<nový PIN2>*<nový PIN2>#",
+      "title": "Odblokování PIN2 přes PUK2",
+      "function": "Odblokuje PIN2 kódem PUK2 od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Obecný GSM",
+      "platforms": [
+        "GSM"
+      ],
+      "code": "*#147#",
+      "title": "Poslední hovor / zůstatek (někteří operátoři)",
+      "function": "U některých operátorů zobrazí informace o posledním hovoru.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "3GPP TS 22.030 (GSM MMI kódy)"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#0000#",
+      "title": "Verze firmwaru",
+      "function": "Zobrazí verzi firmwaru, datum a typ přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#92702689#",
+      "title": "Servisní informace (warranty)",
+      "function": "Zobrazí sériové číslo, datum výroby a servisní údaje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#2820#",
+      "title": "Bluetooth adresa",
+      "function": "Zobrazí Bluetooth adresu přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#62209526#",
+      "title": "WLAN MAC adresa",
+      "function": "Zobrazí MAC adresu WLAN rozhraní (modely s Wi-Fi).",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#7370#",
+      "title": "Tovární reset (S60)",
+      "function": "Kompletní reset vlastního přístroje do továrního stavu, smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#7780#",
+      "title": "Obnovení továrního nastavení",
+      "function": "Obnoví tovární nastavení; u S60 bez smazání většiny dat, přesto zálohovat.",
+      "category": "tovární reset",
+      "risk": 2,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#7370925538#",
+      "title": "Reset peněženky (Wallet)",
+      "function": "Resetuje aplikaci Peněženka a její data na vlastním přístroji.",
+      "category": "tovární reset",
+      "risk": 2,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#335738#",
+      "title": "Smazání MMS nastavení",
+      "function": "Smaže uložená MMS nastavení a zprávy ve schránce k odeslání.",
+      "category": "nastavení",
+      "risk": 2,
+      "data_loss": true,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#7760#",
+      "title": "Výrobní číslo (ESN)",
+      "function": "Zobrazí výrobní číslo přístroje u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#67705646#",
+      "title": "Vymazání LCD zobrazení",
+      "function": "Smaže operátorské logo / LCD text u starších modelů.",
+      "category": "nastavení",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#147#",
+      "title": "Informace o posledním hovoru",
+      "function": "U vybraných modelů zobrazí údaje o posledním hovoru.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+1#",
+      "title": "Vstup oficiálního kódu operátora (zámek 1)",
+      "function": "Šablona pro zadání kódu, který majiteli vydal operátor; písmena p/w/+ se zadávají opakovaným stiskem *.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+2#",
+      "title": "Vstup oficiálního kódu operátora (zámek 2)",
+      "function": "Šablona pro zadání kódu od operátora pro druhý zámek.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+3#",
+      "title": "Vstup oficiálního kódu operátora (zámek 3)",
+      "function": "Šablona pro zadání kódu od operátora pro třetí zámek.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+4#",
+      "title": "Vstup oficiálního kódu operátora (zámek 4)",
+      "function": "Šablona pro zadání kódu od operátora pro čtvrtý zámek.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+5#",
+      "title": "Vstup oficiálního kódu operátora (zámek 5)",
+      "function": "Šablona pro zadání kódu od operátora pro pátý zámek.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+6#",
+      "title": "Vstup oficiálního kódu operátora (zámek 6)",
+      "function": "Šablona pro zadání kódu od operátora pro šestý zámek.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "#pw+<kód od operátora>+7#",
+      "title": "Vstup oficiálního kódu operátora (zámek 7)",
+      "function": "Šablona pro zadání kódu od operátora pro sedmý zámek.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#5511#",
+      "title": "Servisní informace DCT3 (1)",
+      "function": "Zobrazí servisní údaje u vybraných DCT3 modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#5512#",
+      "title": "Servisní informace DCT3 (2)",
+      "function": "Zobrazí servisní údaje u vybraných DCT3 modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#5513#",
+      "title": "Servisní informace DCT3 (3)",
+      "function": "Zobrazí servisní údaje u vybraných DCT3 modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#5514#",
+      "title": "Servisní informace DCT3 (4)",
+      "function": "Zobrazí servisní údaje u vybraných DCT3 modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Nokia",
+      "platforms": [
+        "Nokia DCT3",
+        "Nokia DCT4 / S40",
+        "Nokia BB5 / S40",
+        "Nokia BB5 / S60"
+      ],
+      "code": "*#5515#",
+      "title": "Servisní informace DCT3 (5)",
+      "function": "Zobrazí servisní údaje u vybraných DCT3 modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": ">*<<*<*",
+      "title": "Servisní menu",
+      "function": "Otevře servisní menu: informace o SW, testy displeje/klávesnice/zvuku. Šipky jsou směr joysticku/ovladače.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "<**<",
+      "title": "Stav zámků SIM",
+      "function": "Zobrazí stav zámků sítě/SIM (jen čtení).",
+      "category": "stav zámku",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": ">*<<*<*>*<<*<*",
+      "title": "Servisní menu (dlouhá varianta)",
+      "function": "Alternativní sekvence servisního menu u některých modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "*#0000#",
+      "title": "Jazyk / verze (některé modely)",
+      "function": "U některých modelů zobrazí verzi nebo nastaví jazyk.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "904059",
+      "title": "Servisní informace (starší modely)",
+      "function": "U starších modelů vstup do servisních informací přes nabídku.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "<**<*<kód od operátora>",
+      "title": "Vstup oficiálního kódu operátora",
+      "function": "Po zobrazení zámků lze zadat kód, který majiteli vydal operátor.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "*#21#",
+      "title": "Stav přesměrování",
+      "function": "Dotaz na stav přesměrování hovorů.",
+      "category": "síťové přesměrování",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "**04*<starý PIN>*<nový PIN>*<nový PIN>#",
+      "title": "Změna PIN kódu SIM",
+      "function": "Změní PIN kód vlastní SIM.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "**05*<PUK>*<nový PIN>*<nový PIN>#",
+      "title": "Odblokování SIM přes PUK",
+      "function": "Odblokuje vlastní SIM kódem PUK od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "*#05#",
+      "title": "Stav PUK zámku SIM",
+      "function": "Dotaz na stav odblokování SIM přes PUK.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sony Ericsson",
+      "platforms": [
+        "Sony Ericsson A1",
+        "Sony Ericsson A2",
+        "Sony Ericsson UIQ"
+      ],
+      "code": "*#04#",
+      "title": "Stav PIN zámku SIM",
+      "function": "Dotaz na stav požadavku PIN kódu SIM.",
+      "category": "zabezpečení SIM",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#1234#",
+      "title": "Verze firmwaru",
+      "function": "Zobrazí verzi firmwaru (SW verze).",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#12345#",
+      "title": "Verze firmwaru (rozšířená)",
+      "function": "Zobrazí verzi firmwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#2222#",
+      "title": "Verze hardwaru",
+      "function": "Zobrazí verzi hardwaru / FTA SW.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#1111#",
+      "title": "FTA SW verze",
+      "function": "Zobrazí FTA software verzi.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0000#",
+      "title": "Verze / reset jazyka",
+      "function": "U některých modelů zobrazí verzi nebo resetuje jazyk.",
+      "category": "informace",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*8378#",
+      "title": "Servisní menu (starší SGH)",
+      "function": "Otevře servisní menu starších SGH modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*8378#",
+      "title": "Servisní menu (novější SGH)",
+      "function": "Otevře servisní menu novějších SGH modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*377#",
+      "title": "Chybový protokol EEPROM",
+      "function": "Zobrazí chybový protokol EEPROM.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*377#",
+      "title": "Chybový protokol EEPROM (novější)",
+      "function": "Zobrazí chybový protokol EEPROM u novějších modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*523#",
+      "title": "Kontrast displeje",
+      "function": "Nastavení kontrastu displeje v servisním režimu.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*523#",
+      "title": "Kontrast displeje (novější)",
+      "function": "Nastavení kontrastu displeje u novějších modelů.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*636#",
+      "title": "Stav paměti",
+      "function": "Zobrazí stav paměti přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*636#",
+      "title": "Stav paměti (novější)",
+      "function": "Zobrazí stav paměti u novějších modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*842#",
+      "title": "Test vibrací",
+      "function": "Test vibračního motorku.",
+      "category": "test hardwaru",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*842#",
+      "title": "Test vibrací (novější)",
+      "function": "Test vibračního motorku u novějších modelů.",
+      "category": "test hardwaru",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*926#",
+      "title": "Informace o baterii",
+      "function": "Zobrazí informace o baterii / debug údaje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*926#",
+      "title": "Informace o baterii (novější)",
+      "function": "Zobrazí informace o baterii u novějších modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*289#",
+      "title": "Frekvence zvonění",
+      "function": "Nastavení frekvence zvonění v servisním režimu.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*289#",
+      "title": "Frekvence zvonění (novější)",
+      "function": "Nastavení frekvence zvonění u novějších modelů.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*778#",
+      "title": "Servisní tabulka SIM",
+      "function": "Zobrazí servisní tabulku SIM.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*778#",
+      "title": "Servisní tabulka SIM (novější)",
+      "function": "Zobrazí servisní tabulku SIM u novějších modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*782#",
+      "title": "Datum / čas RTC",
+      "function": "Zobrazí datum a čas reálných hodin.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*782#",
+      "title": "Datum / čas RTC (novější)",
+      "function": "Zobrazí datum a čas u novějších modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*364#",
+      "title": "Watchdog informace",
+      "function": "Zobrazí watchdog / debug informace.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*364#",
+      "title": "Watchdog informace (novější)",
+      "function": "Zobrazí watchdog informace u novějších modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*667#",
+      "title": "Debug režim",
+      "function": "Přepne debug režim u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0206*667#",
+      "title": "Debug režim (novější)",
+      "function": "Přepne debug režim u novějších modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#8999*228#",
+      "title": "Stav baterie",
+      "function": "Zobrazí stav a napětí baterie.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0289#",
+      "title": "Test zvonění",
+      "function": "Test vyzváněcího tónu.",
+      "category": "test hardwaru",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0228#",
+      "title": "Stav baterie (krátký kód)",
+      "function": "Zobrazí stav baterie.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0523#",
+      "title": "Kontrast displeje (krátký kód)",
+      "function": "Nastavení kontrastu displeje.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0636#",
+      "title": "Stav paměti (krátký kód)",
+      "function": "Zobrazí stav paměti.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0842#",
+      "title": "Test vibrací (krátký kód)",
+      "function": "Test vibračního motorku.",
+      "category": "test hardwaru",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0926#",
+      "title": "Debug informace (krátký kód)",
+      "function": "Zobrazí debug informace.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0778#",
+      "title": "Servisní tabulka SIM (krátký kód)",
+      "function": "Zobrazí servisní tabulku SIM.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0782#",
+      "title": "Datum / čas RTC (krátký kód)",
+      "function": "Zobrazí datum a čas reálných hodin.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0364#",
+      "title": "Watchdog informace (krátký kód)",
+      "function": "Zobrazí watchdog informace.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#0667#",
+      "title": "Debug režim (krátký kód)",
+      "function": "Přepne debug režim.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*#7465625#",
+      "title": "Stav zámků",
+      "function": "Zobrazí stav zámků sítě/SIM (jen čtení).",
+      "category": "stav zámku",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "#7465625*638*<kód od operátora>#",
+      "title": "Vstup oficiálního kódu operátora",
+      "function": "Šablona pro zadání kódu, který majiteli vydal operátor.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*2767*3855#",
+      "title": "Plný tovární reset",
+      "function": "Okamžitý kompletní reset vlastního přístroje bez potvrzení; smaže všechna uživatelská data.",
+      "category": "tovární reset",
+      "risk": 4,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "warning_only",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*2767*2878#",
+      "title": "Vlastní reset (custom)",
+      "function": "Reset uživatelských nastavení vlastního přístroje; zálohovat data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*2767*927#",
+      "title": "Reset WAP nastavení",
+      "function": "Resetuje WAP nastavení do továrních hodnot.",
+      "category": "nastavení",
+      "risk": 2,
+      "data_loss": true,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*2767*226372#",
+      "title": "Reset nastavení kamery",
+      "function": "Resetuje nastavení kamery.",
+      "category": "nastavení",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Samsung",
+      "platforms": [
+        "Samsung SGH",
+        "Samsung SGH 3G",
+        "Samsung GT (feature/bada)"
+      ],
+      "code": "*2767*688#",
+      "title": "Reset mobilního TV nastavení",
+      "function": "Resetuje nastavení mobilní TV u vybraných modelů.",
+      "category": "nastavení",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "2945#*#",
+      "title": "Servisní menu",
+      "function": "Otevře servisní menu vybraných LG modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "2945#*7101#",
+      "title": "Menu zámku SIM",
+      "function": "Otevře nabídku zámku SIM; zde se zadává kód vydaný operátorem majiteli.",
+      "category": "stav zámku",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "1809#*990#",
+      "title": "Servisní menu (KU990 a příbuzné)",
+      "function": "Otevře servisní menu modelů řady KU990.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "2945#*990#",
+      "title": "Servisní menu (varianta 990)",
+      "function": "Alternativní vstup do servisního menu řady 990.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "3845#*990#",
+      "title": "Testovací menu (990)",
+      "function": "Otevře testovací menu řady 990.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "3845#*7101#",
+      "title": "Testovací menu (7101)",
+      "function": "Otevře testovací menu vybraných modelů.",
+      "category": "test hardwaru",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "277634#*#",
+      "title": "Servisní menu (starší modely)",
+      "function": "Otevře servisní menu starších LG modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "2945#*20001#",
+      "title": "Tovární reset (vybrané modely)",
+      "function": "Reset vlastního přístroje do továrního stavu; smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "2945#*20002#",
+      "title": "Reset nastavení (vybrané modely)",
+      "function": "Reset nastavení vlastního přístroje.",
+      "category": "tovární reset",
+      "risk": 2,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "LG",
+      "platforms": [
+        "LG (feature)",
+        "LG 3G"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "##33284#",
+      "title": "Testovací režim (DEBUG)",
+      "function": "Zapne testovací / debug zobrazení u vybraných P2K modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "##786#",
+      "title": "Informace o přístroji (RUN)",
+      "function": "Zobrazí informace o přístroji a době používání.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "*#9999#",
+      "title": "Verze softwaru",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "073887*",
+      "title": "Servisní nabídka (starší modely)",
+      "function": "Vstup do servisní nabídky starších modelů po zadání bezpečnostního kódu majitele.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "048263*",
+      "title": "Servisní nabídka (varianta)",
+      "function": "Alternativní vstup do servisní nabídky starších modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "##7764726",
+      "title": "Programovací nabídka (PROGRM)",
+      "function": "Otevře programovací nabídku; měnit jen hodnoty, kterým rozumíte, po záloze.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "*#307#",
+      "title": "Servisní informace",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "#073887*<kód od operátora>",
+      "title": "Vstup oficiálního kódu operátora",
+      "function": "Šablona pro zadání kódu, který majiteli vydal operátor, u vybraných modelů.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Motorola",
+      "platforms": [
+        "Motorola P2K",
+        "Motorola P2K05",
+        "Motorola Linux (EZX)"
+      ],
+      "code": "**04*<starý PIN>*<nový PIN>*<nový PIN>#",
+      "title": "Změna PIN kódu SIM",
+      "function": "Změní PIN kód vlastní SIM.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI a verze",
+      "function": "Zobrazí IMEI; další stisk zobrazí verzi SW a variantu.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0606#",
+      "title": "Stav zámků",
+      "function": "Zobrazí stav zámků sítě/SIM (jen čtení).",
+      "category": "stav zámku",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0607#",
+      "title": "Stav zámků (varianta)",
+      "function": "Zobrazí stav zámků u vybraných modelů.",
+      "category": "stav zámku",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0000#",
+      "title": "Verze / jazyk",
+      "function": "U některých modelů zobrazí verzi nebo nastaví jazyk.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0055#",
+      "title": "Nastavení jazyka",
+      "function": "Nastaví jazyk nabídky u vybraných modelů.",
+      "category": "nastavení",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0081#",
+      "title": "Servisní informace (1)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0082#",
+      "title": "Servisní informace (2)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0083#",
+      "title": "Servisní informace (3)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0084#",
+      "title": "Servisní informace (4)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0085#",
+      "title": "Servisní informace (5)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0086#",
+      "title": "Servisní informace (6)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0087#",
+      "title": "Servisní informace (7)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0088#",
+      "title": "Servisní informace (8)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Siemens",
+      "platforms": [
+        "Siemens (EGOLD)",
+        "Siemens x65/x75 (SGOLD)",
+        "BenQ-Siemens"
+      ],
+      "code": "*#0003*<kód od operátora>#",
+      "title": "Vstup oficiálního kódu operátora",
+      "function": "Šablona pro zadání kódu, který majiteli vydal operátor.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "###337*07#",
+      "title": "Tovární reset",
+      "function": "Reset vlastního přístroje do továrního stavu; smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "###847#",
+      "title": "Verze firmwaru",
+      "function": "Zobrazí verzi firmwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "###765#",
+      "title": "Servisní informace",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "*#837#",
+      "title": "Verze softwaru",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "*#3228#",
+      "title": "Servisní informace (varianta)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "*#0000#",
+      "title": "Verze / jazyk",
+      "function": "U některých modelů zobrazí verzi nebo nastaví jazyk.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "###765*05#<kód od operátora>",
+      "title": "Vstup oficiálního kódu operátora",
+      "function": "Šablona pro zadání kódu, který majiteli vydal operátor, u vybraných modelů.",
+      "category": "oficiální kód operátora",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Alcatel",
+      "platforms": [
+        "Alcatel One Touch"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#900#",
+      "title": "Verze softwaru",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#9000#",
+      "title": "Servisní informace",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#337#",
+      "title": "Servisní menu",
+      "function": "Otevře servisní menu u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#3377#",
+      "title": "Stav zámků",
+      "function": "Zobrazí stav zámků sítě/SIM u vybraných modelů (jen čtení).",
+      "category": "stav zámku",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#7489#",
+      "title": "Servisní informace (varianta)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#7489*337#",
+      "title": "Tovární reset (vybrané modely)",
+      "function": "Reset vlastního přístroje do továrního stavu; smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Philips",
+      "platforms": [
+        "Philips"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "*#9999#",
+      "title": "Verze softwaru",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "*#369#",
+      "title": "Servisní menu",
+      "function": "Otevře servisní / engineering menu u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "52824**",
+      "title": "Tovární reset (vybrané modely)",
+      "function": "Reset vlastního přístroje do továrního stavu; smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "**04*<starý PIN>*<nový PIN>*<nový PIN>#",
+      "title": "Změna PIN kódu SIM",
+      "function": "Změní PIN kód vlastní SIM.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Panasonic",
+      "platforms": [
+        "Panasonic"
+      ],
+      "code": "**05*<PUK>*<nový PIN>*<nový PIN>#",
+      "title": "Odblokování SIM přes PUK",
+      "function": "Odblokuje vlastní SIM kódem PUK od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "platforms": [
+        "Sharp"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "platforms": [
+        "Sharp"
+      ],
+      "code": "*01763*6371#",
+      "title": "Servisní menu / reset nabídka",
+      "function": "Otevře servisní nabídku u řady GX; reset vlastního přístroje jen po záloze.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "platforms": [
+        "Sharp"
+      ],
+      "code": "*01763*3640#",
+      "title": "Stav zámků (GX řada)",
+      "function": "Zobrazí stav zámků u vybraných GX modelů (jen čtení).",
+      "category": "stav zámku",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "shows_status",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "platforms": [
+        "Sharp"
+      ],
+      "code": "*01763*3641#",
+      "title": "Servisní informace (GX řada)",
+      "function": "Zobrazí servisní informace u vybraných GX modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "platforms": [
+        "Sharp"
+      ],
+      "code": "*01763*3642#",
+      "title": "Servisní informace (GX řada, varianta)",
+      "function": "Zobrazí servisní informace u vybraných GX modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sharp",
+      "platforms": [
+        "Sharp"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sagem",
+      "platforms": [
+        "Sagem"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sagem",
+      "platforms": [
+        "Sagem"
+      ],
+      "code": "22663262326",
+      "title": "Servisní menu",
+      "function": "Vstup do servisního menu u vybraných modelů (hotline menu).",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sagem",
+      "platforms": [
+        "Sagem"
+      ],
+      "code": "*#0000#",
+      "title": "Verze / jazyk",
+      "function": "U některých modelů zobrazí verzi nebo nastaví jazyk.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sagem",
+      "platforms": [
+        "Sagem"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sagem",
+      "platforms": [
+        "Sagem"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Sagem",
+      "platforms": [
+        "Sagem"
+      ],
+      "code": "**05*<PUK>*<nový PIN>*<nový PIN>#",
+      "title": "Odblokování SIM přes PUK",
+      "function": "Odblokuje vlastní SIM kódem PUK od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#3646633#",
+      "title": "Engineer menu (MTK)",
+      "function": "Otevře engineer menu; některé položky (RF/audio kalibrace, NVRAM) mohou přístroj znefunkčnit.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#66*#",
+      "title": "Tovární test / reset nabídka",
+      "function": "Otevře tovární testovací nabídku; reset vlastního přístroje smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#8375#",
+      "title": "Verze softwaru",
+      "function": "Zobrazí verzi softwaru a build.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#87#",
+      "title": "Test hardwaru",
+      "function": "Otevře automatický test hardwaru u vybraných modelů.",
+      "category": "test hardwaru",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#8002#",
+      "title": "Servisní informace (varianta)",
+      "function": "Zobrazí servisní informace u vybraných MTK modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#8003#",
+      "title": "Servisní informace (varianta 2)",
+      "function": "Zobrazí servisní informace u vybraných MTK modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#1234#",
+      "title": "Verze softwaru (varianta)",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#1111#",
+      "title": "Servisní informace (varianta 3)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#2222#",
+      "title": "Servisní informace (varianta 4)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#3333#",
+      "title": "Servisní informace (varianta 5)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#4444#",
+      "title": "Servisní informace (varianta 6)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#5555#",
+      "title": "Servisní informace (varianta 7)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#6666#",
+      "title": "Servisní informace (varianta 8)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#7777#",
+      "title": "Servisní informace (varianta 9)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#8888#",
+      "title": "Servisní informace (varianta 10)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#9999#",
+      "title": "Verze softwaru (varianta 2)",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "MTK",
+      "platforms": [
+        "MTK feature"
+      ],
+      "code": "*#3646633# (položky RF/NVRAM)",
+      "title": "Engineer menu – rizikové položky",
+      "function": "Položky RF kalibrace a NVRAM v engineer menu mohou přístroj znefunkčnit; jen číst, neměnit bez zálohy NVRAM.",
+      "category": "servisní menu",
+      "risk": 4,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#83781#",
+      "title": "Engineer menu (Spreadtrum)",
+      "function": "Otevře engineer menu; rizikové položky mohou přístroj znefunkčnit.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#*#83781#*#*",
+      "title": "Engineer menu (varianta)",
+      "function": "Alternativní vstup do engineer menu.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#8375#",
+      "title": "Verze softwaru",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#87#",
+      "title": "Test hardwaru",
+      "function": "Otevře test hardwaru u vybraných modelů.",
+      "category": "test hardwaru",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#66*#",
+      "title": "Tovární test / reset nabídka",
+      "function": "Otevře tovární testovací nabídku; reset smaže uživatelská data.",
+      "category": "tovární reset",
+      "risk": 3,
+      "data_loss": true,
+      "lock_effect": "factory_reset",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Spreadtrum",
+      "platforms": [
+        "Spreadtrum feature"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "*#*#2846579#*#*",
+      "title": "Servisní menu (novější modely)",
+      "function": "Otevře servisní menu u novějších Huawei modelů.",
+      "category": "servisní menu",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "*#*#4636#*#*",
+      "title": "Informace o přístroji (novější modely)",
+      "function": "Zobrazí informace o přístroji a baterii u novějších modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "**04*<starý PIN>*<nový PIN>*<nový PIN>#",
+      "title": "Změna PIN kódu SIM",
+      "function": "Změní PIN kód vlastní SIM.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "**05*<PUK>*<nový PIN>*<nový PIN>#",
+      "title": "Odblokování SIM přes PUK",
+      "function": "Odblokuje vlastní SIM kódem PUK od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "Huawei",
+      "platforms": [
+        "Huawei (staré feature)"
+      ],
+      "code": "*#0000#",
+      "title": "Verze / jazyk",
+      "function": "U některých modelů zobrazí verzi nebo nastaví jazyk.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*#06#",
+      "title": "Zobrazení IMEI",
+      "function": "Zobrazí IMEI přístroje.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*983*3640#",
+      "title": "Engineer menu (ZTE)",
+      "function": "Otevře engineer menu; rizikové položky mohou přístroj znefunkčnit.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "medium",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*983*378#",
+      "title": "Servisní informace (ZTE)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*983*1275#",
+      "title": "Verze softwaru (ZTE)",
+      "function": "Zobrazí verzi softwaru u vybraných modelů.",
+      "category": "informace",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*983*837#",
+      "title": "Servisní informace (ZTE, varianta)",
+      "function": "Zobrazí servisní informace u vybraných modelů.",
+      "category": "servisní menu",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*983*3641#",
+      "title": "Engineer menu (ZTE, varianta)",
+      "function": "Alternativní vstup do engineer menu.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*983*3642#",
+      "title": "Engineer menu (ZTE, varianta 2)",
+      "function": "Alternativní vstup do engineer menu.",
+      "category": "servisní menu",
+      "risk": 3,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "warning_only",
+      "confidence": "low",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "*#43#",
+      "title": "Stav čekajícího hovoru",
+      "function": "Dotaz na stav čekajícího hovoru.",
+      "category": "volání",
+      "risk": 0,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "##002#",
+      "title": "Zrušit všechna přesměrování",
+      "function": "Zruší všechny typy přesměrování.",
+      "category": "síťové přesměrování",
+      "risk": 1,
+      "data_loss": false,
+      "lock_effect": "none",
+      "policy": "allow",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    },
+    {
+      "brand": "ZTE",
+      "platforms": [
+        "ZTE (staré feature)"
+      ],
+      "code": "**05*<PUK>*<nový PIN>*<nový PIN>#",
+      "title": "Odblokování SIM přes PUK",
+      "function": "Odblokuje vlastní SIM kódem PUK od operátora.",
+      "category": "zabezpečení SIM",
+      "risk": 2,
+      "data_loss": false,
+      "lock_effect": "official_code_entry",
+      "policy": "allow_with_warning",
+      "confidence": "high",
+      "sources": [
+        "veřejné servisní souhrny a manuály výrobce"
+      ]
+    }
+  ]
+}

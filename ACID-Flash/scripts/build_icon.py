@@ -15,27 +15,30 @@ SIZES = (16, 24, 32, 48, 64, 128, 256)
 
 
 def draw_icon(size: int = 256) -> Image.Image:
+    """Glitch logo ACID FLASH (schválený návrh č. 4): blesk s RGB posunem."""
     scale = size / 256
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
+
     def box(x0, y0, x1, y1):
         return [x0 * scale, y0 * scale, x1 * scale, y1 * scale]
-    # Zaoblené pozadí
-    draw.rounded_rectangle(box(8, 8, 248, 248), radius=48 * scale,
-                           fill=(11, 16, 20, 255), outline=(65, 199, 185, 255),
+
+    draw.rounded_rectangle(box(8, 8, 248, 248), radius=40 * scale,
+                           fill=(5, 10, 8, 255), outline=(57, 255, 106, 255),
                            width=max(1, round(6 * scale)))
-    # Telefon
-    draw.rounded_rectangle(box(78, 34, 178, 222), radius=20 * scale,
-                           fill=(20, 31, 37, 255), outline=(155, 229, 100, 255),
-                           width=max(1, round(7 * scale)))
-    draw.rounded_rectangle(box(92, 58, 164, 186), radius=8 * scale,
-                           fill=(11, 16, 20, 255))
-    # Blesk (flash)
-    bolt = [(140, 66), (104, 132), (128, 132), (112, 180), (156, 112), (130, 112)]
+    bolt = [(150, 30), (82, 142), (122, 142), (100, 226), (178, 108),
+            (136, 108)]
+    # RGB glitch posun: růžová a tyrkysová kopie pod hlavní zelenou.
+    for dx, color in ((-9, (255, 46, 136, 255)), (9, (0, 229, 255, 255))):
+        draw.polygon([((x + dx) * scale, y * scale) for x, y in bolt],
+                     fill=color)
     draw.polygon([(x * scale, y * scale) for x, y in bolt],
-                 fill=(155, 229, 100, 255))
-    # Kapka kyseliny
-    draw.ellipse(box(112, 196, 144, 214), fill=(65, 199, 185, 255))
+                 fill=(57, 255, 106, 255))
+    # Glitch pruhy přes logo
+    for y, x0, x1, color in ((70, 30, 120, (255, 46, 136, 200)),
+                             (150, 140, 226, (0, 229, 255, 200)),
+                             (196, 36, 104, (57, 255, 106, 200))):
+        draw.rectangle(box(x0, y, x1, y + 9), fill=color)
     return img
 
 

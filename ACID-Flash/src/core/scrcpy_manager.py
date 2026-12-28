@@ -36,8 +36,12 @@ class ScrcpyManager:
         executable: str | Path | None = None,
         run: Callable | None = None,
         popen: Callable | None = None,
+        adb_path: str | Path | None = None,
     ) -> None:
         self.executable = str(executable) if executable else ""
+        # Stejná adb binárka jako zbytek aplikace (env ADB), jinak
+        # scrcpy zabije cizí adb server a telefon znovu žádá povolení.
+        self.adb_path = str(adb_path) if adb_path else ""
         self._run = run or subprocess.run
         self._popen = popen or subprocess.Popen
         self._process = None
@@ -115,7 +119,12 @@ class ScrcpyManager:
         if self.is_running():
             raise ScrcpyError("Tento správce už má spuštěnou scrcpy relaci. Nejprve ji ukonči.")
         command = self.command(serial, options)
+        from src.core.device_state import adb_environment
+        env = adb_environment()
+        if self.adb_path:
+            env["ADB"] = self.adb_path
         kwargs = {
+            "env": env,
             "stdin": subprocess.DEVNULL,
             "stdout": subprocess.DEVNULL,
             "stderr": subprocess.DEVNULL,

@@ -25,7 +25,7 @@ class SettingsStore:
                 "python_path", "unpack_bootimg_path", "avbtool_path", "theme_name",
                 "android_enterprise_id", "android_service_account_file", "scrcpy_path",
                 "provider_octoplus_path", "provider_chimera_path", "provider_unlocktool_path",
-                "background_mode", "font_scale", "first_run_downloads",
+                "background_mode", "font_scale", "first_run_downloads", "auto_update_check",
                 "miunlock_path", "miforge_cli_path", "payload_dumper_go_path",
             )
             return {key: str(data[key]) for key in allowed if isinstance(data.get(key), str)}
@@ -40,7 +40,7 @@ class SettingsStore:
                 "python_path", "unpack_bootimg_path", "avbtool_path", "theme_name",
                 "android_enterprise_id", "android_service_account_file", "scrcpy_path",
                 "provider_octoplus_path", "provider_chimera_path", "provider_unlocktool_path",
-            "background_mode", "font_scale", "first_run_downloads",
+            "background_mode", "font_scale", "first_run_downloads", "auto_update_check",
                 "miunlock_path", "miforge_cli_path", "payload_dumper_go_path",
         }
         existing = self.load()

@@ -1,11 +1,19 @@
 """Read-only Android device discovery and diagnostics for ACID Flash."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
+
+
+def _adb_env() -> dict:
+    """Stabilní prostředí klíče adb serveru (viz device_state)."""
+    from src.core.device_state import adb_environment
+    return adb_environment()
 
 
 @dataclass
@@ -46,6 +54,7 @@ class DeviceService:
                 text=True,
                 errors="replace",
                 timeout=timeout,
+                env=_adb_env(),
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             return proc.stdout or "", proc.stderr or "", proc.returncode
@@ -99,6 +108,26 @@ class DeviceService:
                         devices.append(Device(serial, "Fastboot", "connected", " ".join(parts[1:])))
             if "ERROR:" in combined and not devices:
                 errors.append(combined)
+        # Zařízení offline/unauthorized po restartu serveru: krátce
+        # počkej a zeptej se znovu. Žádné kill-server – to by znovu
+        # vyvolalo popup povolení ladění USB.
+        if self.adb and any(d.state.casefold() in ("offline", "unauthorized")
+                            for d in devices):
+            time.sleep(1.2)
+            out, _err, _ = self._run([self.adb, "devices", "-l"])
+            refreshed = []
+            for line in out.splitlines()[1:]:
+                parts = line.strip().split()
+                if len(parts) >= 2 and not line.strip().startswith("*"):
+                    lowered = line.casefold()
+                    mode = "Recovery ADB" if ("recovery" in lowered
+                            or parts[1].casefold() == "sideload") else "ADB"
+                    refreshed.append(Device(parts[0], mode, parts[1],
+                                            " ".join(parts[2:])))
+            if refreshed:
+                known = {d.serial for d in refreshed}
+                devices = refreshed + [d for d in devices
+                                       if d.serial not in known]
         return devices, errors
 
     def device_info(self, device: Device) -> dict[str, str]:

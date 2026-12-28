@@ -1,0 +1,469 @@
+{
+ "guides": {
+  "magisk": [
+   {
+    "body": "1. Zálohuj data a stáhni stock boot.img/init_boot.img z přesného firmwaru telefonu.\n2. Nainstaluj Magisk APK z oficiálních releases.\n3. V Magisku: Install → Select and Patch a File → vyber stock image.\n4. Patchnutý magisk_patched*.img přenes do PC.\n5. Flashni přes fastboot do boot/init_boot (podle zařízení) a restartuj.\n6. Otevři Magisk a dokonči dodatečné nastavení, pokud si o něj řekne.",
+    "title": "Instalace Magisku krok za krokem"
+   },
+   {
+    "body": "V aplikaci Magisk: Update → Direct Install (doporučeno) a restart. Před aktualizací vypni problémové moduly a měj po ruce stock boot image pro obnovu.",
+    "title": "Aktualizace Magisku"
+   },
+   {
+    "body": "Modul je ZIP s module.prop. Instalace: Magisk → Modules → Install from storage, nebo v ACID FLASH přes ADB (magisk --install-module). Zapnutí/vypnutí a odebrání se projeví po restartu. Modul běží s rootem – instaluj jen z důvěryhodných zdrojů a po kontrole ZIPu.",
+    "title": "Moduly: instalace a správa"
+   },
+   {
+    "body": "Zygisk zapni v Magisk → Settings → Zygisk a restartuj. DenyList: Configure DenyList → vyber aplikace. Při použití Zygisk Next musí být vestavěný Zygisk vypnutý. Skrývání rootu není záruka pro bankovní aplikace.",
+    "title": "Zygisk a DenyList"
+   },
+   {
+    "body": "• Bootloop po modulu: nastartuj do safe mode (podržení hlasitosti dolů při startu podle zařízení) nebo odeber modul z recovery smazáním /data/adb/modules/<id>.\n• Magisk zmizel po OTA: znovu patchni nový boot image.\n• Root nefunguje v aplikaci: zkontroluj MagiskSU oprávnění a DenyList.",
+    "title": "Řešení problémů a bootloop"
+   },
+   {
+    "body": "• Systemless: změny se překrývají při startu, systémový oddíl se nemění.\n• Ramdisk: část boot image, kam se Magisk instaluje.\n• Zygisk: běh kódu modulů v procesech aplikací.\n• DenyList/SuList: řízení, které aplikace root uvidí.",
+    "title": "Pojmy"
+   }
+  ],
+  "orangefox": [
+   {
+    "body": "1. Zálohuj data – odemčení bootloaderu obvykle telefon vymaže.\n2. Ověř přesný codename a stáhni ZIP jen pro něj z orangefox.download. Čti poznámky maintainera (ROM, šifrování FBEv1/FBEv2).\n3. Odemkni bootloader oficiální cestou výrobce.\n4. Z ZIPu vytáhni recovery.img a zkus dočasný boot přes fastboot, pokud to zařízení dovolí.\n5. Trvalá instalace: flash recovery.img do recovery/recovery_ab, pak v OrangeFox flashni celý ZIP (dokončí instalaci a doplňky).\n6. Restartuj přímo do recovery a ověř dešifrování /data.",
+    "title": "Instalace OrangeFox krok za krokem"
+   },
+   {
+    "body": "Stáhni novější ZIP pro stejný codename a flashni ho v OrangeFox jako běžný ZIP. Po aktualizaci ověř nastavení, téma a dešifrování.",
+    "title": "Aktualizace OrangeFox"
+   },
+   {
+    "body": "OrangeFox: Záloha → vyber oddíly (Boot, Recovery, Data, System/Vendor) a zálohu zkopíruj do PC. Obnova přes Restore. Nepoužívej zálohu z jiného zařízení.",
+    "title": "Záloha a obnova"
+   },
+   {
+    "body": "V OrangeFox: Menu → ADB Sideload, pak adb sideload balicek.zip z PC. ZIP z úložiště instaluj přes tlačítko Instalovat. Ověř určení balíčku pro zařízení a Android.",
+    "title": "Sideload a instalace ZIP"
+   },
+   {
+    "body": "• Nevidí interní úložiště: špatná varianta šifrování (FBEv1/FBEv2) nebo ROM – stáhni správný build.\n• Bootloop: vrať stock recovery/boot z přesného firmwaru.\n• Po flashi jen img chybí doplňky: flashni celý OrangeFox ZIP z recovery.\n• Stahuj jen z orangefox.download – jiné zdroje nejsou oficiální.",
+    "title": "Řešení problémů"
+   },
+   {
+    "body": "• recovery / recovery_ab: cíl flashování podle zařízení a slotů.\n• A/B sloty: dvě kopie systému (_a/_b); některé buildy se flashují do obou slotů.\n• vendor_boot: u novějších zařízení může recovery sídlit zde.\n• vbmeta/AVB: ověřování podpisů; špatný vbmeta brání startu.\n• FBEv1/FBEv2: verze šifrování dat; build recovery musí odpovídat ROM.",
+    "title": "Pojmy: oddíly, A/B sloty, vbmeta, šifrování"
+   }
+  ],
+  "twrp": [
+   {
+    "body": "1. Zálohuj data – odemčení bootloaderu obvykle telefon vymaže.\n2. Ověř přesný codename (např. v Device Intelligence) a stáhni build jen pro něj z twrp.me.\n3. Odemkni bootloader oficiální cestou výrobce.\n4. Restartuj do fastbootu a nejdřív zkus dočasný boot: fastboot boot twrp.img (nic se nezapisuje).\n5. Pokud TWRP naběhne a vidí úložiště, flashni trvale do recovery (nebo podle návodu pro zařízení do boot/vendor_boot).\n6. Hned po flashi restartuj přímo do recovery, jinak stock ROM může recovery přepsat.\n7. Udělej zálohu boot/recovery a ověř dešifrování /data.",
+    "title": "Instalace TWRP krok za krokem"
+   },
+   {
+    "body": "Stáhni novější .img pro stejný codename, v TWRP zvol Install → Install Image → Recovery, nebo flashni přes fastboot. Po aktualizaci znovu ověř dešifrování a zálohu. Nikdy neflashuj build pro jiný model.",
+    "title": "Aktualizace TWRP"
+   },
+   {
+    "body": "V TWRP: Backup → vyber Boot, Recovery, System/Vendor podle potřeby a Data. Zálohu zkopíruj do PC. Obnova: Restore → vyber zálohu. Záloha z jiného zařízení/ROM nemusí fungovat a může způsobit bootloop.",
+    "title": "Záloha a obnova"
+   },
+   {
+    "body": "V TWRP: Advanced → ADB Sideload, pak z PC adb sideload balicek.zip. ZIP z interního úložiště: Install → vyber soubor. Před instalací ověř, pro jaké zařízení a Android je balíček určený.",
+    "title": "ADB sideload a instalace ZIP"
+   },
+   {
+    "body": "• TWRP nevidí interní úložiště: problém dešifrování /data – zkus novější build, správný PIN/heslo, nebo zálohu přes OTG/PC. Formát dat smaže vše.\n• Bootloop po flashi: vrať stock boot/recovery z přesného firmwaru.\n• Recovery se přepsalo stock: po flashi restartuj hned do recovery.\n• Dotyk nefunguje: špatný build pro codename/revizi.",
+    "title": "Řešení problémů"
+   },
+   {
+    "body": "• recovery: samostatný oddíl pro recovery (starší zařízení).\n• boot / init_boot: jádro a ramdisk; u A/B zařízení bývá recovery součástí bootu (recovery-as-boot).\n• vendor_boot: vendor ramdisk, u některých zařízení cíl recovery.\n• A/B sloty: dvě kopie systému (_a/_b) pro bezproblémové OTA; flashuj správný slot.\n• vbmeta: ověřování podpisů (AVB); špatný vbmeta může zabránit startu.\n• FBE šifrování: data jsou šifrovaná klíčem z PINu/hesla; recovery je musí umět dešifrovat.",
+    "title": "Pojmy: oddíly, A/B sloty, vbmeta, šifrování"
+   }
+  ],
+  "shrp": [
+   {
+    "title": "Instalace SHRP krok za krokem",
+    "body": "1. Odemčený bootloader a záloha dat.\n2. Stáhni build pro přesný codename z oficiálního zdroje (záložka Verze).\n3. Telefon do fastbootu, rozpoznaj zařízení v záložce Instalace.\n4. Nejdřív dočasný boot bez zápisu a ověř dotyk/úložiště/dešifrování.\n5. Trvalý flash jen po opsaném potvrzení FLASH a kontrole oddílu/slotu.\nSHRP ZIP se po flashi recovery.img doinstaluje v recovery pro plnou funkčnost."
+   },
+   {
+    "title": "Aktualizace SHRP",
+    "body": "Novější build pro stejný codename flashni stejným postupem jako instalaci. Před aktualizací záloha boot/recovery a dat. Po aktualizaci ověř dešifrování /data."
+   },
+   {
+    "title": "Záloha a obnova",
+    "body": "V recovery zálohuj boot, recovery a data (Nandroid), zálohu zkopíruj mimo telefon. Kritické oddíly EFS/persist zálohuje záložka Kritické oddíly. Obnova jen na stejný model a kompatibilní ROM."
+   },
+   {
+    "title": "Sideload a instalace ZIP",
+    "body": "Apply update / Sideload v recovery, pak v aplikaci záložka GApps → Instalace, nebo ADB sideload ZIPu. ZIP instaluj jen z důvěryhodných zdrojů a pro přesný model/ROM."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Recovery nevidí úložiště: špatný build pro šifrování ROM. Bootloop: návrat stock boot/recovery. Dotyk nefunguje: build pro jiný codename/revizi. Vždy měj stock firmware po ruce."
+   },
+   {
+    "title": "Pojmy: oddíly, A/B sloty, vbmeta, šifrování",
+    "body": "Recovery může být samostatný oddíl, nebo součást boot/vendor_boot (A/B zařízení). vbmeta ověřuje podpisy; při flashi custom recovery může být potřeba vbmeta s vypnutou verifikací podle návodu pro model. FBE šifrování /data musí build umět dešifrovat, jinak neuvidí interní úložiště."
+   }
+  ],
+  "pitchblack": [
+   {
+    "title": "Instalace PitchBlack krok za krokem",
+    "body": "1. Odemčený bootloader a záloha dat.\n2. Stáhni build pro přesný codename z oficiálního zdroje (záložka Verze).\n3. Telefon do fastbootu, rozpoznaj zařízení v záložce Instalace.\n4. Nejdřív dočasný boot bez zápisu a ověř dotyk/úložiště/dešifrování.\n5. Trvalý flash jen po opsaném potvrzení FLASH a kontrole oddílu/slotu.\nPitchBlack se instaluje jako ZIP přes stávající recovery, nebo flash recovery.img podle návodu pro model."
+   },
+   {
+    "title": "Aktualizace PitchBlack",
+    "body": "Novější build pro stejný codename flashni stejným postupem jako instalaci. Před aktualizací záloha boot/recovery a dat. Po aktualizaci ověř dešifrování /data."
+   },
+   {
+    "title": "Záloha a obnova",
+    "body": "V recovery zálohuj boot, recovery a data (Nandroid), zálohu zkopíruj mimo telefon. Kritické oddíly EFS/persist zálohuje záložka Kritické oddíly. Obnova jen na stejný model a kompatibilní ROM."
+   },
+   {
+    "title": "Sideload a instalace ZIP",
+    "body": "Apply update / Sideload v recovery, pak v aplikaci záložka GApps → Instalace, nebo ADB sideload ZIPu. ZIP instaluj jen z důvěryhodných zdrojů a pro přesný model/ROM."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Recovery nevidí úložiště: špatný build pro šifrování ROM. Bootloop: návrat stock boot/recovery. Dotyk nefunguje: build pro jiný codename/revizi. Vždy měj stock firmware po ruce."
+   },
+   {
+    "title": "Pojmy: oddíly, A/B sloty, vbmeta, šifrování",
+    "body": "Recovery může být samostatný oddíl, nebo součást boot/vendor_boot (A/B zařízení). vbmeta ověřuje podpisy; při flashi custom recovery může být potřeba vbmeta s vypnutou verifikací podle návodu pro model. FBE šifrování /data musí build umět dešifrovat, jinak neuvidí interní úložiště."
+   }
+  ],
+  "lineage_recovery": [
+   {
+    "title": "Instalace LineageOS Recovery krok za krokem",
+    "body": "1. Odemčený bootloader a záloha dat.\n2. Stáhni build pro přesný codename z oficiálního zdroje (záložka Verze).\n3. Telefon do fastbootu, rozpoznaj zařízení v záložce Instalace.\n4. Nejdřív dočasný boot bez zápisu a ověř dotyk/úložiště/dešifrování.\n5. Trvalý flash jen po opsaném potvrzení FLASH a kontrole oddílu/slotu.\nLineageOS Recovery se flashuje do recovery/boot podle wiki modelu; po flashi restartuj přímo do recovery a pokračuj sideloadem ROM."
+   },
+   {
+    "title": "Aktualizace LineageOS Recovery",
+    "body": "Novější build pro stejný codename flashni stejným postupem jako instalaci. Před aktualizací záloha boot/recovery a dat. Po aktualizaci ověř dešifrování /data."
+   },
+   {
+    "title": "Záloha a obnova",
+    "body": "V recovery zálohuj boot, recovery a data (Nandroid), zálohu zkopíruj mimo telefon. Kritické oddíly EFS/persist zálohuje záložka Kritické oddíly. Obnova jen na stejný model a kompatibilní ROM."
+   },
+   {
+    "title": "Sideload a instalace ZIP",
+    "body": "Apply update / Sideload v recovery, pak v aplikaci záložka GApps → Instalace, nebo ADB sideload ZIPu. ZIP instaluj jen z důvěryhodných zdrojů a pro přesný model/ROM."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Recovery nevidí úložiště: špatný build pro šifrování ROM. Bootloop: návrat stock boot/recovery. Dotyk nefunguje: build pro jiný codename/revizi. Vždy měj stock firmware po ruce."
+   },
+   {
+    "title": "Pojmy: oddíly, A/B sloty, vbmeta, šifrování",
+    "body": "Recovery může být samostatný oddíl, nebo součást boot/vendor_boot (A/B zařízení). vbmeta ověřuje podpisy; při flashi custom recovery může být potřeba vbmeta s vypnutou verifikací podle návodu pro model. FBE šifrování /data musí build umět dešifrovat, jinak neuvidí interní úložiště."
+   }
+  ]
+ },
+ "note": "Offline katalog. Online se stahují jen soubory a aktualizace katalogu z oficiálních zdrojů.",
+ "tools": {
+  "magisk": {
+   "addons": [
+    {
+     "description": "Framework pro Xposed moduly přes Zygisk/Riru.",
+     "name": "LSPosed",
+     "url": "https://github.com/LSPosed/LSPosed/releases"
+    },
+    {
+     "description": "Modul pro Play Integrity; funkčnost se mění podle Googlu, sleduj oficiální vydání.",
+     "name": "Play Integrity Fix",
+     "url": "https://github.com/chiteroman/PlayIntegrityFix/releases"
+    }
+   ],
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+   ],
+   "description": "Systemless root, moduly, Zygisk a DenyList. Instaluje se patchováním boot/init_boot obrazu.",
+   "device_page": "https://github.com/topjohnwu/Magisk/releases",
+   "devices": "https://github.com/topjohnwu/Magisk/releases",
+   "module_repos": [
+    {
+     "description": "Velký komunitní repozitář modulů pro MMRL a podporované aplikace.",
+     "index": "https://magisk-modules-alt-repo.github.io/json-v2/json/modules.json",
+     "name": "Magisk Modules Alt Repo",
+     "url": "https://github.com/Magisk-Modules-Alt-Repo"
+    },
+    {
+     "description": "Správce modulů a repozitářů na telefonu.",
+     "name": "MMRL",
+     "url": "https://github.com/DerGoogler/MMRL"
+    },
+    {
+     "description": "Samostatná implementace Zygisk pro Magisk/KernelSU/APatch.",
+     "name": "Zygisk Next",
+     "url": "https://github.com/Dr-TSNG/ZygiskNext/releases"
+    },
+    {
+     "description": "Zygisk modul pro skrývání rootu aplikacím z DenyListu (jen oficiální vydání autora).",
+     "name": "Shamiko",
+     "url": "https://github.com/LSPosed/LSPosed.github.io/releases"
+    }
+   ],
+   "name": "Magisk & Zygisk",
+   "official": "https://github.com/topjohnwu/Magisk",
+   "settings": [
+    {
+     "description": "Umožňuje modulům běžet v procesech aplikací. Vypni při použití Zygisk Next.",
+     "key": "zygisk",
+     "name": "Zygisk"
+    },
+    {
+     "description": "Seznam aplikací, před kterými se Magisk skrývá.",
+     "key": "denylist",
+     "name": "DenyList"
+    },
+    {
+     "description": "Režim, kdy root vidí jen povolené aplikace (podle verze Magisku).",
+     "key": "sulist",
+     "name": "SuList"
+    }
+   ],
+   "short": "Magisk",
+   "source": "https://github.com/topjohnwu/Magisk",
+   "versions": [
+    {
+     "note": "Stabilní vydání z oficiálních GitHub releases.",
+     "url": "https://github.com/topjohnwu/Magisk/releases",
+     "version": "nejnovější stable"
+    },
+    {
+     "note": "Vývojová větev pro testování; vyšší riziko chyb.",
+     "url": "https://github.com/topjohnwu/Magisk/releases",
+     "version": "canary"
+    },
+    {
+     "note": "Jen při kompatibilitě se starším Androidem/moduly.",
+     "url": "https://github.com/topjohnwu/Magisk/releases",
+     "version": "starší verze"
+    }
+   ]
+  },
+  "orangefox": {
+   "addons": [
+    {
+     "description": "Barvy, téma a rozvržení se nastavují přímo v recovery (Nastavení → Vzhled).",
+     "name": "Témata a vzhled OrangeFox",
+     "url": "https://wiki.orangefox.tech/en/guides"
+    },
+    {
+     "description": "Správce souborů, terminál, záloha, sideload a nástroje pro Magisk jsou vestavěné.",
+     "name": "Doplňky v recovery",
+     "url": "https://wiki.orangefox.tech/en/guides"
+    }
+   ],
+   "allowed_hosts": [
+    "orangefox.download",
+    "orangefox.tech",
+    "sourceforge.net",
+    "downloads.sourceforge.net"
+   ],
+   "description": "Custom recovery postavené na TWRP s vlastním rozhraním, správcem souborů a nástroji pro MIUI/custom ROM.",
+   "device_page": "https://orangefox.download/device/{codename}",
+   "devices": "https://orangefox.download/",
+   "name": "OrangeFox",
+   "official": "https://orangefox.tech/",
+   "settings": [
+    {
+     "description": "Ukládá se do /sdcard/Fox/.fox_settings (podle verze). Aplikace umí soubor načíst a zálohovat přes ADB, pokud je recovery spuštěné.",
+     "key": "of_settings",
+     "name": "Nastavení OrangeFox"
+    },
+    {
+     "description": "Build musí odpovídat ROM a verzi šifrování (FBEv1/FBEv2). Špatný build neuvidí interní úložiště.",
+     "key": "decrypt",
+     "name": "Dešifrování /data"
+    }
+   ],
+   "short": "OrangeFox",
+   "source": "https://gitlab.com/OrangeFox",
+   "versions": [
+    {
+     "note": "Novější řada pro podporovaná zařízení a novější Android.",
+     "url": "https://orangefox.download/",
+     "version": "R12.x"
+    },
+    {
+     "note": "Stabilní řada pro starší zařízení/ROM.",
+     "url": "https://orangefox.download/",
+     "version": "R11.x"
+    },
+    {
+     "note": "Testovací buildy; čti poznámky maintainera pro konkrétní codename.",
+     "url": "https://orangefox.download/",
+     "version": "beta"
+    }
+   ]
+  },
+  "twrp": {
+   "addons": [
+    {
+     "description": "Vzhled se mění souborem ui.zip ve složce TWRP/theme na interním úložišti. Používej jen téma pro stejnou verzi a rozlišení.",
+     "name": "Témata TWRP (ui.zip)",
+     "url": "https://twrp.me/"
+    },
+    {
+     "description": "Aplikace Team Win pro stažení a flash recovery na rootnutém zařízení.",
+     "name": "Oficiální TWRP App",
+     "url": "https://twrp.me/app/"
+    },
+    {
+     "description": "Root se po instalaci recovery obvykle instaluje přes Magisk; viz záložka Magisk & Zygisk.",
+     "name": "Magisk ZIP/APK",
+     "url": "https://github.com/topjohnwu/Magisk/releases"
+    }
+   ],
+   "allowed_hosts": [
+    "twrp.me",
+    "dl.twrp.me",
+    "eu.dl.twrp.me"
+   ],
+   "description": "Team Win Recovery Project – dotykové custom recovery pro zálohy, instalaci ZIPů a opravy systému.",
+   "device_page": "https://eu.dl.twrp.me/{codename}/",
+   "devices": "https://twrp.me/Devices/",
+   "name": "TWRP & Recovery",
+   "official": "https://twrp.me/",
+   "settings": [
+    {
+     "description": "Jazyk, časová zóna, jas, vibrace a volby zálohy se ukládají do /sdcard/TWRP/.twrps. Aplikace umí soubor načíst a zálohovat přes ADB, pokud je recovery spuštěné.",
+     "key": "twrp_settings",
+     "name": "Nastavení TWRP (.twrps)"
+    },
+    {
+     "description": "Pokud TWRP nevidí interní úložiště, obvykle neumí dešifrovat data dané ROM/Androidu. Neformátuj data, dokud nemáš zálohu.",
+     "key": "decrypt",
+     "name": "Dešifrování /data"
+    }
+   ],
+   "short": "TWRP",
+   "source": "https://github.com/TeamWin",
+   "versions": [
+    {
+     "note": "Nejnovější oznámená řada (Android 12.1 větev); konkrétní build závisí na zařízení.",
+     "url": "https://twrp.me/Devices/",
+     "version": "3.7.1"
+    },
+    {
+     "note": "Starší řada pro zařízení bez novějšího buildu.",
+     "url": "https://twrp.me/Devices/",
+     "version": "3.7.0"
+    },
+    {
+     "note": "Jen pokud pro codename neexistuje novější oficiální build.",
+     "url": "https://twrp.me/Devices/",
+     "version": "3.6.x a starší"
+    }
+   ]
+  },
+  "shrp": {
+   "name": "SHRP",
+   "short": "SHRP",
+   "description": "Sky Hawk Recovery Project – custom recovery na TWRP s vlastním rozhraním a doplňky.",
+   "official": "https://shrp.github.io/",
+   "devices": "https://sourceforge.net/projects/shrp/files/",
+   "device_page": "https://sourceforge.net/projects/shrp/files/{codename}/",
+   "source": "https://github.com/SHRP",
+   "allowed_hosts": [
+    "sourceforge.net",
+    "downloads.sourceforge.net",
+    "github.com"
+   ],
+   "versions": [
+    {
+     "version": "3.x",
+     "note": "Buildy pro podporované codename na SourceForge.",
+     "url": "https://sourceforge.net/projects/shrp/files/"
+    }
+   ],
+   "addons": [
+    {
+     "name": "Témata SHRP",
+     "description": "Vzhled se nastavuje přímo v recovery.",
+     "url": "https://shrp.github.io/"
+    }
+   ],
+   "settings": [
+    {
+     "key": "decrypt",
+     "name": "Dešifrování /data",
+     "description": "Build musí odpovídat ROM a šifrování; špatný build neuvidí úložiště."
+    }
+   ]
+  },
+  "pitchblack": {
+   "name": "PitchBlack",
+   "short": "PitchBlack",
+   "description": "PitchBlack Recovery Project – TWRP recovery s tmavým rozhraním a nástroji navíc.",
+   "official": "https://pitchblackrecovery.com/",
+   "devices": "https://pitchblackrecovery.com/devices",
+   "device_page": "https://pitchblackrecovery.com/devices/{codename}",
+   "source": "https://github.com/PitchBlackRecoveryProject",
+   "allowed_hosts": [
+    "pitchblackrecovery.com",
+    "sourceforge.net",
+    "downloads.sourceforge.net",
+    "github.com"
+   ],
+   "versions": [
+    {
+     "version": "4.x",
+     "note": "Buildy pro podporované codename na oficiálním webu.",
+     "url": "https://pitchblackrecovery.com/devices"
+    }
+   ],
+   "addons": [
+    {
+     "name": "Doplňky PitchBlack",
+     "description": "Správce souborů, terminál a nástroje v recovery.",
+     "url": "https://pitchblackrecovery.com/"
+    }
+   ],
+   "settings": [
+    {
+     "key": "decrypt",
+     "name": "Dešifrování /data",
+     "description": "Build musí odpovídat ROM a šifrování; špatný build neuvidí úložiště."
+    }
+   ]
+  },
+  "lineage_recovery": {
+   "name": "LineageOS Recovery",
+   "short": "LineageOS Recovery",
+   "description": "Oficiální recovery LineageOS: sideload, factory reset, aktualizace OTA. Jednoduché a spolehlivé.",
+   "official": "https://lineageos.org/",
+   "devices": "https://download.lineageos.org/",
+   "device_page": "https://download.lineageos.org/devices/{codename}",
+   "source": "https://github.com/LineageOS",
+   "allowed_hosts": [
+    "download.lineageos.org",
+    "lineageos.org"
+   ],
+   "versions": [
+    {
+     "version": "podle ROM",
+     "note": "Recovery se stahuje spolu s buildem pro codename (recovery.img / boot.img).",
+     "url": "https://download.lineageos.org/"
+    }
+   ],
+   "addons": [
+    {
+     "name": "Wiki LineageOS",
+     "description": "Oficiální návody instalace pro každý model.",
+     "url": "https://wiki.lineageos.org/devices/"
+    }
+   ],
+   "settings": [
+    {
+     "key": "sideload",
+     "name": "ADB sideload",
+     "description": "Apply update → Apply from ADB; hlavní cesta instalace ROM a GApps."
+    }
+   ]
+  }
+ },
+ "updated": "2026-12-28",
+ "version": 1
+}

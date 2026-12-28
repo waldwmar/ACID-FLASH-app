@@ -1,0 +1,881 @@
+{
+ "version": 1,
+ "updated": "2026-12-28",
+ "note": "Offline katalog nástrojů ve stylu TWRP/Magisk/OrangeFox. Proprietární balíčky se nepřibalují, jen odkazují.",
+ "tools": {
+  "kernelsu": {
+   "name": "KernelSU",
+   "short": "KernelSU",
+   "description": "Root v kernelu: správce, LKM/GKI balíčky a moduly kompatibilní s Magisk formátem.",
+   "official": "https://kernelsu.org/",
+   "devices": "https://github.com/tiann/KernelSU/releases",
+   "source": "https://github.com/tiann/KernelSU",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+   ],
+   "versions": [
+    {
+     "version": "poslední stabilní",
+     "note": "Správce APK + LKM balíčky podle KMI z oficiálních releases.",
+     "url": "https://github.com/tiann/KernelSU/releases"
+    },
+    {
+     "version": "AnyKernel3 ZIP",
+     "note": "Pro modely s vlastním kernelem; jen build pro přesný codename.",
+     "url": "https://kernelsu.org/guide/installation.html"
+    }
+   ],
+   "items": [
+    {
+     "name": "Moduly KernelSU",
+     "description": "Sdílený katalog modulů (Magisk formát); instalace přes ksud.",
+     "url": "https://kernelsu.org/guide/module.html"
+    },
+    {
+     "name": "Zygisk Next",
+     "description": "Zygisk pro KernelSU/APatch – závislost pro LSPosed.",
+     "url": "https://github.com/Dr-TSNG/ZygiskNext/releases"
+    },
+    {
+     "name": "Katalog modulů Alt Repo",
+     "description": "Komunitní katalog modulů.",
+     "url": "https://modules.lsposed.org/"
+    }
+   ],
+   "settings": [
+    {
+     "name": "App Profile",
+     "description": "Oprávnění rootu a mount namespace pro jednotlivé aplikace se nastavuje ve správci KernelSU."
+    },
+    {
+     "name": "Umount modulů",
+     "description": "Pro aplikace v profilu lze skrýt mounty modulů; pomáhá kompatibilitě, není to obcházení atestace."
+    }
+   ],
+   "github_repo": "tiann/KernelSU"
+  },
+  "apatch": {
+   "name": "APatch",
+   "short": "APatch",
+   "description": "Root přes patch kernelu (KernelPatch): správce, SuperKey a moduly Magisk formátu.",
+   "official": "https://apatch.dev/",
+   "devices": "https://github.com/bmax121/APatch/releases",
+   "source": "https://github.com/bmax121/APatch",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+   ],
+   "versions": [
+    {
+     "version": "poslední stabilní",
+     "note": "Správce APK z oficiálních releases; patch boot image v telefonu.",
+     "url": "https://github.com/bmax121/APatch/releases"
+    }
+   ],
+   "items": [
+    {
+     "name": "Moduly APatch",
+     "description": "Moduly ve formátu Magisk/KernelSU; instalace přes apd.",
+     "url": "https://apatch.dev/module.html"
+    },
+    {
+     "name": "Zygisk Next",
+     "description": "Zygisk pro APatch – závislost pro LSPosed.",
+     "url": "https://github.com/Dr-TSNG/ZygiskNext/releases"
+    }
+   ],
+   "settings": [
+    {
+     "name": "SuperKey",
+     "description": "Heslo správy APatch. Bezpečně si ho ulož; bez něj se do správy nedostaneš."
+    },
+    {
+     "name": "Oprávněné aplikace",
+     "description": "Seznam aplikací s rootem se spravuje ve správci APatch."
+    }
+   ],
+   "github_repo": "bmax121/APatch"
+  },
+  "lsposed": {
+   "name": "LSPosed",
+   "short": "LSPosed",
+   "description": "Xposed framework přes Zygisk: moduly upravující aplikace a systém, scope per aplikace.",
+   "official": "https://github.com/LSPosed/LSPosed",
+   "devices": "https://modules.lsposed.org/",
+   "source": "https://github.com/LSPosed/LSPosed",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "modules.lsposed.org"
+   ],
+   "versions": [
+    {
+     "version": "poslední stabilní",
+     "note": "Modul ZIP z oficiálních releases; vyžaduje Zygisk.",
+     "url": "https://github.com/LSPosed/LSPosed/releases"
+    },
+    {
+     "version": "Zygisk Next",
+     "note": "Závislost pro KernelSU/APatch (u Magisku stačí vestavěný Zygisk).",
+     "url": "https://github.com/Dr-TSNG/ZygiskNext/releases"
+    }
+   ],
+   "items": [
+    {
+     "name": "Katalog modulů LSPosed",
+     "description": "Oficiální repozitář modulů; načte se online v záložce Moduly.",
+     "url": "https://modules.lsposed.org/"
+    },
+    {
+     "name": "LSPosed Manager",
+     "description": "Správa modulů a scope; otevírá se z oznámení po instalaci.",
+     "url": "https://github.com/LSPosed/LSPosed#manager"
+    }
+   ],
+   "settings": [
+    {
+     "name": "Scope modulu",
+     "description": "Které aplikace modul ovlivní; nastavuje se jen v LSPosed Manageru, co nejužší."
+    },
+    {
+     "name": "Parasitic manager",
+     "description": "Manager běží jako součást systému; po aktualizaci modulu restartuj."
+    }
+   ],
+   "github_repo": "LSPosed/LSPosed",
+   "module_index": "https://modules.lsposed.org/module.json"
+  },
+  "shizuku": {
+   "name": "Shizuku",
+   "short": "Shizuku",
+   "description": "Systémové API pro aplikace bez rootu: služba spuštěná přes ADB nebo wireless debugging.",
+   "official": "https://shizuku.rikka.app/",
+   "devices": "https://github.com/RikkaApps/Shizuku/releases",
+   "source": "https://github.com/RikkaApps/Shizuku",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+   ],
+   "versions": [
+    {
+     "version": "poslední stabilní",
+     "note": "APK z oficiálních releases / Google Play.",
+     "url": "https://github.com/RikkaApps/Shizuku/releases"
+    }
+   ],
+   "items": [
+    {
+     "name": "aShell You",
+     "description": "Terminál s ADB oprávněními přes Shizuku.",
+     "url": "https://github.com/DP-Hridayan/aShellYou"
+    },
+    {
+     "name": "App Ops",
+     "description": "Správa oprávnění a AppOps přes Shizuku.",
+     "url": "https://github.com/RikkaApps/App-Ops-issue-tracker"
+    },
+    {
+     "name": "Ice Box",
+     "description": "Zmrazení aplikací přes Shizuku/Device Owner.",
+     "url": "https://iceboxdoc.catchingnow.com/"
+    },
+    {
+     "name": "Canta",
+     "description": "Odinstalace bloatwaru přes Shizuku.",
+     "url": "https://github.com/samolego/Canta"
+    }
+   ],
+   "settings": [
+    {
+     "name": "Spuštění po restartu",
+     "description": "Bez rootu je po restartu potřeba Shizuku znovu spustit (ADB/wireless)."
+    },
+    {
+     "name": "Oprávněné aplikace",
+     "description": "Každá aplikace si o přístup říká zvlášť; schvaluj jen důvěryhodné."
+    }
+   ],
+   "github_repo": "RikkaApps/Shizuku"
+  },
+  "gapps": {
+   "name": "GApps",
+   "short": "GApps",
+   "description": "Balíčky Google aplikací pro custom ROM. Proprietární – aplikace jen odkazuje a stahuje z oficiálních zdrojů balíčků, nic nepřibaluje.",
+   "official": "https://nikgapps.com/",
+   "devices": "https://nikgapps.com/downloads",
+   "source": "https://github.com/nikgapps",
+   "allowed_hosts": [
+    "nikgapps.com",
+    "sourceforge.net",
+    "downloads.sourceforge.net",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "mindthegapps.com",
+    "litegapps.github.io"
+   ],
+   "versions": [
+    {
+     "version": "NikGapps",
+     "note": "Varianty Core→Full, addony; pro AOSP ROM.",
+     "url": "https://nikgapps.com/downloads"
+    },
+    {
+     "version": "MindTheGapps",
+     "note": "Minimální balíček doporučený pro LineageOS.",
+     "url": "https://mindthegapps.com/"
+    },
+    {
+     "version": "LiteGapps",
+     "note": "Lehké varianty, více architektur.",
+     "url": "https://litegapps.github.io/"
+    },
+    {
+     "version": "FlameGApps",
+     "note": "Basic/Full pro AOSP.",
+     "url": "https://flamegapps.github.io/"
+    }
+   ],
+   "items": [
+    {
+     "name": "NikGapps addony",
+     "description": "Pixel věci, setup wizard atd. jako samostatné ZIPy.",
+     "url": "https://nikgapps.com/addons"
+    },
+    {
+     "name": "Kontrola místa v /system",
+     "description": "Před instalací ověř volné místo; aplikace ho umí načíst.",
+     "url": ""
+    }
+   ],
+   "settings": [
+    {
+     "name": "Varianta balíčku",
+     "description": "Core = minimum (Play služby+obchod), Full = skoro vše. Menší je bezpečnější."
+    },
+    {
+     "name": "Pořadí instalace",
+     "description": "GApps flashuj hned po ROM před prvním spuštěním, jinak pády služeb."
+    }
+   ],
+   "github_repo": "",
+   "packages": [
+    {
+     "name": "NikGapps",
+     "url": "https://nikgapps.com/downloads",
+     "android_versions": [
+      "13",
+      "14",
+      "15",
+      "16"
+     ],
+     "abis": [
+      "arm64-v8a"
+     ],
+     "variants": [
+      {
+       "name": "Core",
+       "size_mb": 250,
+       "description": "Minimum: Play služby, obchod, framework."
+      },
+      {
+       "name": "Basic",
+       "size_mb": 450,
+       "description": "Core + základní Google aplikace."
+      },
+      {
+       "name": "Full",
+       "size_mb": 1200,
+       "description": "Skoro všechny Google aplikace; chce velké /system."
+      }
+     ]
+    },
+    {
+     "name": "MindTheGapps",
+     "url": "https://mindthegapps.com/",
+     "android_versions": [
+      "13",
+      "14",
+      "15"
+     ],
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+     ],
+     "variants": [
+      {
+       "name": "Standard",
+       "size_mb": 350,
+       "description": "Minimální balíček pro LineageOS."
+      }
+     ]
+    },
+    {
+     "name": "LiteGapps",
+     "url": "https://litegapps.github.io/",
+     "android_versions": [
+      "13",
+      "14",
+      "15"
+     ],
+     "abis": [
+      "arm64-v8a",
+      "armeabi-v7a"
+     ],
+     "variants": [
+      {
+       "name": "Lite",
+       "size_mb": 200,
+       "description": "Velmi lehká varianta."
+      },
+      {
+       "name": "Core",
+       "size_mb": 350,
+       "description": "Základní Google služby."
+      }
+     ]
+    },
+    {
+     "name": "FlameGApps",
+     "url": "https://flamegapps.github.io/",
+     "android_versions": [
+      "13",
+      "14",
+      "15"
+     ],
+     "abis": [
+      "arm64-v8a"
+     ],
+     "variants": [
+      {
+       "name": "Basic",
+       "size_mb": 400,
+       "description": "Základ pro AOSP ROM."
+      },
+      {
+       "name": "Full",
+       "size_mb": 1000,
+       "description": "Plný balíček."
+      }
+     ]
+    }
+   ]
+  },
+  "microg": {
+   "name": "microG a alternativní obchody",
+   "short": "microG",
+   "description": "microG jako náhrada Google služeb, F-Droid/Aurora Store/Obtainium pro aplikace bez Google účtu.",
+   "official": "https://microg.org/",
+   "devices": "https://microg.org/download.html",
+   "source": "https://github.com/microg",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "microg.org",
+    "f-droid.org"
+   ],
+   "versions": [
+    {
+     "version": "microG GmsCore",
+     "note": "Náhrada Play služeb; ROM musí podporovat signature spoofing.",
+     "url": "https://microg.org/download.html"
+    },
+    {
+     "version": "F-Droid",
+     "note": "Obchod s open-source aplikacemi.",
+     "url": "https://f-droid.org/"
+    },
+    {
+     "version": "Aurora Store",
+     "note": "Anonymní klient Google Play.",
+     "url": "https://auroraoss.com/"
+    },
+    {
+     "version": "Obtainium",
+     "note": "Aktualizace aplikací přímo z GitHub releases.",
+     "url": "https://github.com/ImranR98/Obtainium/releases"
+    }
+   ],
+   "items": [
+    {
+     "name": "FakeStore",
+     "description": "Prázdná náhrada Play Store pro microG.",
+     "url": "https://microg.org/download.html"
+    },
+    {
+     "name": "DroidGuard Helper",
+     "description": "Pomocník pro SafetyNet/Play Integrity odpovědi microG.",
+     "url": "https://microg.org/download.html"
+    },
+    {
+     "name": "Katalog FOSS aplikací",
+     "description": "Doporučené open-source aplikace ve F-Droidu.",
+     "url": "https://f-droid.org/packages/"
+    }
+   ],
+   "settings": [
+    {
+     "name": "Signature spoofing",
+     "description": "ROM musí povolit podvržení podpisu Google služeb; riziko vysvětleno v návodu."
+    },
+    {
+     "name": "Repozitáře F-Droid",
+     "description": "Další repozitáře přidávej jen z důvěryhodných zdrojů."
+    }
+   ],
+   "github_repo": "ImranR98/Obtainium"
+  },
+  "backup_privacy": {
+   "name": "Zálohy a soukromí",
+   "short": "Zálohy",
+   "description": "Neo Backup, firewall NetGuard/AFWall+ a diagnostika Play Integrity/Widevine jen pro čtení.",
+   "official": "https://github.com/NeoApplications/Neo-Backup",
+   "devices": "https://github.com/NeoApplications/Neo-Backup/releases",
+   "source": "https://github.com/NeoApplications/Neo-Backup",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "f-droid.org"
+   ],
+   "versions": [
+    {
+     "version": "Neo Backup",
+     "note": "Záloha aplikací a dat s rootem (open source).",
+     "url": "https://github.com/NeoApplications/Neo-Backup/releases"
+    },
+    {
+     "version": "NetGuard",
+     "note": "Firewall bez rootu přes VPN.",
+     "url": "https://github.com/M66B/NetGuard/releases"
+    },
+    {
+     "version": "AFWall+",
+     "note": "Root firewall přes iptables.",
+     "url": "https://github.com/ukanth/afwall/releases"
+    },
+    {
+     "version": "Swift Backup",
+     "note": "Proprietární – jen odkaz na oficiální zdroj.",
+     "url": "https://swiftapps.org/"
+    }
+   ],
+   "items": [
+    {
+     "name": "Plán zálohy před flashem",
+     "description": "Propojeno se Servisním workflow: záloha před ROM/root zásahem.",
+     "url": ""
+    },
+    {
+     "name": "App Ops",
+     "description": "Kontrola oprávnění přes Shizuku.",
+     "url": "https://github.com/RikkaApps/App-Ops-issue-tracker"
+    }
+   ],
+   "settings": [
+    {
+     "name": "VPN vs root firewall",
+     "description": "NetGuard (VPN) vs AFWall+ (root/iptables) – vysvětleno v návodu."
+    },
+    {
+     "name": "Play Integrity diagnostika",
+     "description": "Jen čtení stavu; žádné fix moduly ani obcházení atestace."
+    }
+   ],
+   "github_repo": "NeoApplications/Neo-Backup"
+  },
+  "oem_flash": {
+   "name": "OEM flash nástroje",
+   "short": "OEM flash",
+   "description": "Heimdall (open source), Pixel factory průvodce, katalog MiFlash/SP Flash/Odin s návody. Proprietární nástroje se nepřibalují.",
+   "official": "https://glassechidna.com.au/heimdall/",
+   "devices": "https://developers.google.com/android/images",
+   "source": "https://github.com/Benjamin-Dobell/Heimdall",
+   "allowed_hosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "developers.google.com"
+   ],
+   "versions": [
+    {
+     "version": "Heimdall",
+     "note": "Open-source alternativa Odinu (MIT) pro Samsung Download mode.",
+     "url": "https://glassechidna.com.au/heimdall/"
+    },
+    {
+     "version": "Pixel factory image",
+     "note": "Oficiální obrazy Google; průvodce v záložce Instalace.",
+     "url": "https://developers.google.com/android/images"
+    },
+    {
+     "version": "MiFlash",
+     "note": "Proprietární Xiaomi nástroj – jen katalog a návod.",
+     "url": "https://c.mi.com/global/miuidownload/detail/guide/1"
+    },
+    {
+     "version": "SP Flash Tool",
+     "note": "Proprietární MediaTek nástroj – jen katalog a návod.",
+     "url": "https://spflashtool.com/"
+    }
+   ],
+   "items": [
+    {
+     "name": "Odin",
+     "description": "Proprietární Samsung nástroj; katalog a návod, nepřibaluje se.",
+     "url": ""
+    },
+    {
+     "name": "Vlastní protokoly v aplikaci",
+     "description": "Odin/EDL/SP Flash protokoly už ACID FLASH obsahuje v záložkách ROM a Firmware.",
+     "url": ""
+    }
+   ],
+   "settings": [
+    {
+     "name": "Download/EDL/preloader režimy",
+     "description": "Režim podle čipsetu a ovladače – viz záložka Ovladače USB."
+    },
+    {
+     "name": "Anti-rollback",
+     "description": "Neflashuj starší verzi, než jakou má telefon."
+    }
+   ],
+   "github_repo": ""
+  },
+  "critical_partitions": {
+   "name": "Kritické oddíly",
+   "short": "Kritické oddíly",
+   "description": "Záloha a obnova vlastních EFS/modemst/persist/modem oddílů s hashi, manifestem a pojistkami proti cizím zálohám.",
+   "official": "https://source.android.com/docs/core/architecture/partitions",
+   "devices": "",
+   "source": "",
+   "allowed_hosts": [],
+   "versions": [
+    {
+     "version": "Záloha vlastních oddílů",
+     "note": "dd přes root + pull + SHA-256 manifest vedle image.",
+     "url": ""
+    }
+   ],
+   "items": [
+    {
+     "name": "EFS / modemst1+2",
+     "description": "IMEI a síťová data Qualcomm zařízení.",
+     "url": ""
+    },
+    {
+     "name": "persist",
+     "description": "Senzory, kalibrace, Widevine klíče u některých modelů.",
+     "url": ""
+    },
+    {
+     "name": "modem / dsp / bluetooth",
+     "description": "Firmware rádia; záloha před experimenty.",
+     "url": ""
+    },
+    {
+     "name": "nvram / nvdata",
+     "description": "MediaTek NVRAM s IMEI a kalibracemi.",
+     "url": ""
+    }
+   ],
+   "settings": [
+    {
+     "name": "Jen vlastní zařízení",
+     "description": "Obnova cizího EFS/persist ničí IMEI a kalibrace; aplikace ji odmítá podle manifestu."
+    },
+    {
+     "name": "Manifest zálohy",
+     "description": "JSON vedle image: oddíl, hash, serial, codename. Bez něj se neobnovuje."
+    }
+   ],
+   "github_repo": ""
+  },
+  "extras": {
+   "name": "Doplňky a mody",
+   "short": "Doplňky",
+   "description": "Katalog odkazů: custom kernely, GCam porty a configy, audio moduly, boot logo/splash, fonty a emoji.",
+   "official": "https://forum.xda-developers.com/",
+   "devices": "https://www.celsoazevedo.com/files/android/google-camera/",
+   "source": "",
+   "allowed_hosts": [
+    "github.com"
+   ],
+   "versions": [
+    {
+     "version": "Custom kernely",
+     "note": "Jen pro přesný model a ROM; odkazy na oficiální vlákna autorů.",
+     "url": "https://forum.xda-developers.com/"
+    },
+    {
+     "version": "GCam porty",
+     "note": "Porty Google Camera a configy podle modelu.",
+     "url": "https://www.celsoazevedo.com/files/android/google-camera/"
+    }
+   ],
+   "items": [
+    {
+     "name": "Audio moduly (ViPER4Android apod.)",
+     "description": "Proprietární části jen odkazem; instalace jako Magisk modul.",
+     "url": "https://github.com/AndroidAudioMods/ViPER4Android"
+    },
+    {
+     "name": "Boot logo / splash",
+     "description": "Výměna úvodního loga; jen image pro přesný model, záloha stocku nutná.",
+     "url": ""
+    },
+    {
+     "name": "Fonty a emoji jako moduly",
+     "description": "Magisk moduly s fonty/emoji z katalogu modulů.",
+     "url": "https://modules.lsposed.org/"
+    },
+    {
+     "name": "Thermal/charging configy",
+     "description": "Úpravy termálních limitů a nabíjení; riziko přehřátí, jen pro zkušené.",
+     "url": ""
+    }
+   ],
+   "settings": [
+    {
+     "name": "Kompatibilita",
+     "description": "Kernel/GCam/config musí sedět na model, ROM a verzi Androidu."
+    },
+    {
+     "name": "Záloha před modem",
+     "description": "Před každým modem záloha bootu a kritických oddílů."
+    }
+   ],
+   "github_repo": ""
+  }
+ },
+ "guides": {
+  "kernelsu": [
+   {
+    "title": "Instalace KernelSU krok za krokem",
+    "body": "1. Ověř, že máš odemčený bootloader a zálohu dat (odemčení maže data).\n2. Záložka Nastavení/Instalace rozpozná kernel: GKI (5.10+) = LKM balíček podle KMI, non-GKI = kernel pro přesný model.\n3. Stáhni správce a balíček z oficiálních releases (záložka Verze).\n4. Ve správci zvol Patch boot image, vyber stock boot/init_boot pro přesnou verzi ROM.\n5. Patchnutý image flashni přes fastboot (záložka Bootloader & Root) po kontrole codename a slotu.\n6. Po restartu ověř ve správci stav rootu a teprve pak instaluj moduly.\nStock boot si nech po ruce – při bootloopu ho flashneš zpět."
+   },
+   {
+    "title": "Aktualizace KernelSU",
+    "body": "Správce aktualizuj z oficiálních releases. LKM/kernel aktualizuj spolu s ROM – po aktualizaci ROM je potřeba znovu patchnout nový boot image. Moduly před aktualizací zálohuj (seznam v záložce Moduly)."
+   },
+   {
+    "title": "Moduly: instalace a správa",
+    "body": "Moduly mají formát jako Magisk. Instaluj jen z důvěryhodných zdrojů, ZIP můžeš nainstalovat přes ADB tlačítkem v záložce Moduly (ksud module install). Zapnutí/vypnutí a odebrání se projeví po restartu. Při bootloopu moduly zakaž z recovery (složka /data/adb/modules) nebo použij safe mode KernelSU (opakované stisknutí Volume Down při bootu)."
+   },
+   {
+    "title": "GKI, KMI a LKM – pojmy",
+    "body": "GKI (Generic Kernel Image) je jednotný kernel Googlu od Androidu 12. KMI (Kernel Module Interface) označuje kompatibilitu modulů, např. android14-6.1. LKM je načítaný modul kernelu – KernelSU se tak nasadí bez kompilace celého kernelu. Non-GKI kernely výrobce LKM balíček nepřijmou; potřebují kernel zkompilovaný s KernelSU pro přesný model."
+   },
+   {
+    "title": "Řešení problémů a bootloop",
+    "body": "Bootloop po patchi: flashni stock boot/init_boot přes fastboot. Bootloop po modulu: zakaž moduly (safe mode / recovery). Správce hlásí nepodporovaný kernel: špatný KMI balíček – ověř verzi kernelu v záložce Instalace. Po OTA aktualizaci ROM root zmizí, dokud znovu nepatchneš nový boot."
+   }
+  ],
+  "apatch": [
+   {
+    "title": "Instalace APatch krok za krokem",
+    "body": "1. Odemčený bootloader a záloha dat jsou podmínkou.\n2. Stáhni správce z oficiálních releases a nainstaluj.\n3. Nastav SuperKey a bezpečně si ho ulož.\n4. Ve správci patchni stock boot image pro přesnou verzi ROM.\n5. Patchnutý image flashni přes fastboot po kontrole codename/slotu.\n6. Po restartu ověř root ve správci; teprve pak moduly.\nStock boot měj vždy po ruce pro návrat."
+   },
+   {
+    "title": "Aktualizace APatch",
+    "body": "Správce z oficiálních releases. Po aktualizaci ROM znovu patchni nový boot image. SuperKey se při aktualizaci nemění; když ho zapomeneš, pomůže jen reinstalace patche."
+   },
+   {
+    "title": "Moduly: instalace a správa",
+    "body": "Moduly ve formátu Magisk/KernelSU; instalace přes apd module install tlačítkem v záložce Moduly. Vypnutí/odebrání platí po restartu. Bootloop po modulu řeš zakázáním modulů z recovery nebo návratem stock bootu."
+   },
+   {
+    "title": "SuperKey a oprávnění",
+    "body": "SuperKey je heslo správy APatch – kdo ho zná, ovládá root. Nikomu ho neposílej a neukládej do telefonu v prostém textu. Oprávněné aplikace spravuj ve správci a root dávej jen důvěryhodným."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Patch selže: špatný boot image (jiná verze ROM) nebo nepodporovaný kernel. Bootloop: stock boot přes fastboot. Zapomenutý SuperKey: znovu patchnout boot a nastavit nový. Po OTA root zmizí do nového patche."
+   }
+  ],
+  "lsposed": [
+   {
+    "title": "Instalace LSPosed krok za krokem",
+    "body": "1. Potřebuješ root a Zygisk: Magisk (vestavěný Zygisk), nebo KernelSU/APatch + modul Zygisk Next.\n2. Stáhni LSPosed ZIP z oficiálních releases.\n3. Nainstaluj jako modul (Magisk/KernelSU/APatch záložka Moduly) a restartuj.\n4. Manager otevři z oznámení; ověř, že framework běží.\n5. Teprve pak instaluj Xposed moduly a nastavuj scope."
+   },
+   {
+    "title": "Moduly a scope",
+    "body": "Katalog modulů načteš online v záložce Moduly; APK moduly instaluj přes APK frontu. Každému modulu nastav v LSPosed Manageru co nejužší scope (jen aplikace, které má ovlivnit). Široký scope = pády a bezpečnostní riziko. Po změně scope aplikaci restartuj."
+   },
+   {
+    "title": "Zygisk vs Riru – pojmy",
+    "body": "Riru je starý způsob injekce do Zygote, dnes mrtvý. Zygisk (Magisk) a Zygisk Next (KernelSU/APatch) jsou aktuální cesta. LSPosed běží nad Zygiskem; bez něj se nespustí."
+   },
+   {
+    "title": "Aktualizace a kompatibilita",
+    "body": "LSPosed, Zygisk Next i moduly aktualizuj z oficiálních zdrojů a hlídej kompatibilitu s verzí Androidu. Po velké aktualizaci ROM nejdřív ověř podporu LSPosed, jinak hrozí bootloop."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Manager hlásí neaktivní framework: zkontroluj Zygisk a restart. Modul způsobuje pády: vypni ho v manageru nebo zakaž LSPosed modul z recovery. Bootloop: zakaž moduly rootu (safe mode) a zapínej po jednom."
+   }
+  ],
+  "shizuku": [
+   {
+    "title": "Spuštění Shizuku přes ADB",
+    "body": "1. Nainstaluj Shizuku (záložka Verze / Google Play).\n2. Připoj telefon k PC, povol ladění USB a autorizuj počítač.\n3. V záložce Instalace klikni Spustit Shizuku přes ADB – aplikace spustí startovací skript.\n4. V aplikacích využívajících Shizuku schval přístup.\nPo restartu telefonu je potřeba spuštění zopakovat (nebo použít wireless debugging přímo v telefonu)."
+   },
+   {
+    "title": "Wireless debugging bez PC",
+    "body": "V telefonu: Vývojářské možnosti → Ladění přes Wi-Fi → spárovat kódem v aplikaci Shizuku. Funguje na Androidu 11+ bez počítače, ale po restartu se párování/spuštění opakuje."
+   },
+   {
+    "title": "Oprávněné aplikace",
+    "body": "Každá aplikace si o Shizuku přístup říká zvlášť a ty ho schvaluješ v Shizuku. Dávej ho jen důvěryhodným aplikacím – získají silná systémová oprávnění (ADB úroveň), i když ne root."
+   },
+   {
+    "title": "Katalog aplikací",
+    "body": "aShell You (terminál), App Ops (oprávnění), Canta (bloatware), Ice Box (zmrazení). Odkazy jsou v záložce Moduly; instalace přes APK Manager."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Služba neběží: znovu spusť přes ADB a ověř stav. Startovací skript chybí: otevři aplikaci Shizuku v telefonu, ať si soubory vytvoří. Aplikace Shizuku nevidí: zkontroluj schválení přístupu a verzi Shizuku API."
+   }
+  ],
+  "gapps": [
+   {
+    "title": "Výběr balíčku a varianty",
+    "body": "Podle ROM: LineageOS → MindTheGapps, AOSP → NikGapps/FlameGApps, málo místa → LiteGapps/Core. Varianta Core je minimum pro Play služby a obchod; Full přidává skoro všechny Google aplikace a chce velké /system. Doporučení podle Androidu/ABI/místa spočítá záložka Nastavení. Google aplikace jsou proprietární – stahuj jen z oficiálních zdrojů balíčků."
+   },
+   {
+    "title": "Instalace přes recovery sideload",
+    "body": "1. Flashni ROM, nerestartuj do systému.\n2. V recovery zvol Apply update → Apply from ADB (TWRP/OrangeFox: Sideload).\n3. V záložce Instalace vyber ZIP GApps a potvrď opsáním SIDELOAD.\n4. Po dokončení teprve restartuj do systému a projdi setup.\nGApps po prvním spuštění ROM často způsobí pády služeb – pak je nutný factory reset a instalace ve správném pořadí."
+   },
+   {
+    "title": "Aktualizace GApps",
+    "body": "Google aplikace se aktualizují přes Play Store. Samotný balíček aktualizuj jen spolu s ROM; dirty flash novějšího balíčku stejné řady bývá v pořádku, změna varianty (Core→Full) chce čistou instalaci."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Chyba místa (error 70): menší varianta nebo zvětšení /system. Pády Play služeb: špatné pořadí instalace nebo nesedící verze Androidu balíčku. Setup wizard chybí: doinstaluj addon, nebo projdi nastavení bez účtu a přihlas se později."
+   },
+   {
+    "title": "Pojmy: varianty a addony",
+    "body": "Core/Basic/Full = rozsah balíčku. Addony (NikGapps) přidávají jednotlivé věci (Pixel launcher, setup wizard) jako samostatné ZIPy. Vždy musí sedět verze Androidu a architektura (arm64-v8a)."
+   }
+  ],
+  "microg": [
+   {
+    "title": "microG: co to je a požadavky",
+    "body": "microG nahrazuje Google Play služby open-source implementací (GmsCore, FakeStore). ROM musí podporovat signature spoofing, jinak microG nebude fungovat jako systémová služba. Některé aplikace (banky, DRM) s microG nepojedou. Instalace: balíček z microg.org přes recovery/Magisk modul podle návodu projektu."
+   },
+   {
+    "title": "Signature spoofing a rizika",
+    "body": "Signature spoofing dovolí aplikaci vydávat se za Google služby. V rukou škodlivé aplikace je to bezpečnostní riziko – povoluj jen pro microG a stahuj jen z oficiálního zdroje. ROM bez podpory spoofingu microG plnohodnotně nespustí."
+   },
+   {
+    "title": "F-Droid a Aurora Store",
+    "body": "F-Droid = katalog open-source aplikací s vlastními repozitáři. Aurora Store = anonymní klient Google Play bez účtu. Instalace přes APK Manager; aktualizace hlídají samy. Další repozitáře F-Droidu přidávej jen z důvěryhodných zdrojů."
+   },
+   {
+    "title": "Obtainium",
+    "body": "Obtainium sleduje GitHub releases a aktualizuje aplikace přímo od autorů. Konfiguraci lze exportovat/importovat; sledování aktualizací umí i ACID FLASH v Diagnostice. Hodí se pro aplikace mimo obchody (Magisk, Shizuku, Neo Backup…)."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Aplikace hlásí chybějící Play služby: zkontroluj registraci zařízení v microG a spoofing. Push notifikace nechodí: povol microG běh na pozadí. Aurora Store padá na tokenu: použij anonymní režim nebo vlastní účet na vlastní riziko."
+   }
+  ],
+  "backup_privacy": [
+   {
+    "title": "Záloha před flashem",
+    "body": "Před ROM/root zásahem: záloha dat (Neo Backup s rootem / Swift Backup), záloha kritických oddílů (záložka Kritické oddíly), záloha boot/recovery a seznam modulů. Zálohy ověř (hash) a ulož mimo telefon. Plán propoj se Servisním workflow."
+   },
+   {
+    "title": "Neo Backup",
+    "body": "Open-source záloha aplikací a dat s rootem. Zálohuj APK + data, u citlivých aplikací šifrovaně. Obnova na jinou ROM nemusí u všech aplikací projít – testuj. Stahuj z oficiálních releases/F-Droidu."
+   },
+   {
+    "title": "Firewall: NetGuard vs AFWall+",
+    "body": "NetGuard běží jako VPN bez rootu – filtruje provoz, ale obsadí VPN slot. AFWall+ používá root a iptables – silnější, ale chce root a opatrné nastavení, ať si neodřízneš systémové služby."
+   },
+   {
+    "title": "Play Integrity a Widevine – diagnostika",
+    "body": "Záložka Nastavení načte stav jen pro čtení: verified boot, fingerprint, Widevine. Odemčený bootloader = hardware atestace neprojde a Widevine může spadnout na L3. Legální návrat je jen zamčení bootloaderu se stock firmwarem. Žádné fix moduly tu nejsou."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Záloha se neobnoví: jiná verze aplikace/Androidu, chybí root. Firewall blokuje moc: povol systémové služby a DNS. Aplikace odmítá root zařízení: je to její politika; řešením je oficiální cesta výrobce, ne obcházení atestace."
+   }
+  ],
+  "oem_flash": [
+   {
+    "title": "Heimdall pro Samsung",
+    "body": "Heimdall je open-source alternativa Odinu pro Download mode. Telefon do Download mode (Volume Down + Bixby/Power podle modelu), ověř detekci, flashuj jen firmware pro přesný model a CSC. PIT soubor měň jen když víš proč – špatný PIT brickuje."
+   },
+   {
+    "title": "Pixel factory image průvodce",
+    "body": "1. Stáhni factory image pro přesný codename z developers.google.com.\n2. Záložka Instalace ověří ZIP a sestaví plán; flash-all skript se nikdy nespouští automaticky.\n3. Telefon do fastbootu, ověř codename, slot a anti-rollback.\n4. Flash krok za krokem přes fastboot s potvrzeními; -w maže data.\n5. Po flashi ověř boot a nech druhý slot jako zálohu."
+   },
+   {
+    "title": "MiFlash a SP Flash Tool – katalog",
+    "body": "MiFlash (Xiaomi) a SP Flash Tool (MediaTek) jsou proprietární – aplikace je nepřibaluje, jen odkazuje na oficiální zdroje a návody. Vlastní EDL/SP Flash protokoly má ACID FLASH v záložkách ROM/Firmware. U SP Flash nikdy nepoužívej Format All – smaže NVRAM/IMEI."
+   },
+   {
+    "title": "Režimy Download/EDL/preloader",
+    "body": "Samsung: Download mode. Qualcomm: EDL 9008. MediaTek: preloader/BROM. Každý režim chce jiný ovladač – viz záložka Ovladače USB. Špatný režim/ovladač = zařízení se nehlásí."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Zařízení se nehlásí: kabel, port, ovladač, režim. Flash selže uprostřed: neměň kabel, zkus jiný port a oficiální firmware. Anti-rollback chyba: neflashuj starší verzi. Po flashi bootloop: factory reset z recovery, případně znovu stock firmware."
+   }
+  ],
+  "critical_partitions": [
+   {
+    "title": "Proč zálohovat kritické oddíly",
+    "body": "EFS/modemst nesou IMEI a síťová data, persist kalibrace senzorů a u některých modelů Widevine klíče, nvram u MediaTeku totéž. Poškození = ztráta IMEI/sítě/senzorů a často neopravitelný stav. Zálohuj před každým experimentem s firmwarem."
+   },
+   {
+    "title": "Záloha krok za krokem",
+    "body": "1. Root a připojený telefon přes ADB.\n2. Záložka Instalace: načti seznam oddílů, vyber oddíl a složku.\n3. Aplikace udělá dd přes root, stáhne image a uloží SHA-256 manifest (oddíl, serial, codename).\n4. Zálohu zkopíruj na dvě místa mimo telefon."
+   },
+   {
+    "title": "Obnova a pojistky",
+    "body": "Obnova vyžaduje opsané potvrzení OBNOVIT, manifest vedle image, shodu hashe a shodu serialu i codename se zálohou. Cizí EFS/persist aplikace odmítne – obnova do jiného telefonu ničí IMEI a kalibrace. Po obnově restartuj a ověř IMEI, síť a senzory."
+   },
+   {
+    "title": "Které oddíly zálohovat",
+    "body": "Qualcomm: efs, modemst1, modemst2, fsg, fsc, persist, modem. MediaTek: nvram, nvdata, protect1/2, proinfo. Samsung: efs/sec_efs. Seznam v aplikaci je allowlist – jiné oddíly tu záměrně nejsou."
+   },
+   {
+    "title": "Řešení problémů",
+    "body": "Oddíl se nenašel: jiný název podle výrobce, nebo chybí root. Záloha má nulovou velikost: dd selhal, zkontroluj root oprávnění. Po obnově chybí IMEI: záloha nepatřila tomuto zařízení, nebo je poškozená – servis výrobce."
+   }
+  ],
+  "extras": [
+   {
+    "title": "Custom kernely",
+    "body": "Kernel musí sedět na přesný model, ROM a verzi Androidu. Stahuj jen z oficiálních vláken autorů, před flashem záloha bootu a kritických oddílů. Špatný kernel = bootloop; návrat stock bootem přes fastboot/recovery."
+   },
+   {
+    "title": "GCam porty a configy",
+    "body": "Port Google Camera vybírej podle modelu a čipsetu, config (.xml) podle portu. Odkazy vedou na oficiální stránky autorů portů. Pády řeší jiný config nebo starší port; cam2api musí být povolené."
+   },
+   {
+    "title": "Audio moduly",
+    "body": "ViPER4Android a podobné se instalují jako Magisk moduly; proprietární části jen z oficiálních zdrojů autorů. Po instalaci restart a ověření v aplikaci modulu. Konflikt s jinými audio moduly řeš vypnutím po jednom."
+   },
+   {
+    "title": "Boot logo, splash, fonty, emoji",
+    "body": "Boot logo/splash měň jen image pro přesný model a se zálohou stocku – špatný image může bricknout. Fonty a emoji instaluj jako moduly z katalogu; po změně fontu ověř diakritiku."
+   },
+   {
+    "title": "Thermal a charging configy",
+    "body": "Úpravy termálních limitů a nabíjecích proudů zvyšují riziko přehřátí a degradace baterie. Jen pro zkušené, sleduj teploty a měj zálohu původních configů."
+   }
+  ]
+ }
+}

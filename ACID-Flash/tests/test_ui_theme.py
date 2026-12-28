@@ -3,7 +3,8 @@ import unittest
 from pathlib import Path
 
 from src.ui.theme import (
-    BACKGROUND_MODES, DEVICE_BLUE, ON_COLOR, SECTION_COLORS, assets_dir,
+    BACKGROUND_MODES, DEVICE_BLUE, ON_COLOR, PANEL, RAIN_COLORS,
+    SECTION_COLORS, TEXT, assets_dir,
     darken, on_color, section_color,
 )
 
@@ -36,6 +37,15 @@ class ThemeTests(unittest.TestCase):
     def test_darken(self):
         self.assertEqual(darken("#ffffff", 0.0), "#000000")
         self.assertEqual(darken("#ffffff", 1.0), "#ffffff")
+
+    def test_matrix_rain_is_original_green_and_glass_readable(self):
+        for color in RAIN_COLORS:
+            r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+            self.assertGreater(g, r, color)
+            self.assertGreater(g, b, color)
+        # Téměř černé sklo + bílý text = déšť vidět, text čitelný.
+        self.assertLess(int(PANEL[3:5], 16), 32)
+        self.assertEqual(TEXT, "#f2fff5")
 
     def test_background_modes(self):
         self.assertEqual(BACKGROUND_MODES, ("animated", "static", "off"))

@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from src.core import downloads_catalog as dc
 from src.ui.app import NAV_GROUPS, NAV_ICONS, NAV_ITEMS
@@ -43,6 +45,43 @@ class DownloadsCatalogTests(unittest.TestCase):
         self.assertTrue(all(i.category == "Retro" for i in retro))
         self.assertEqual(dc.search_links("neexistujici-xyz",
                                          items=self.items), [])
+
+    def test_every_item_has_target_and_guide(self):
+        for item in self.items:
+            target = dc.target_dir(item)
+            self.assertTrue(str(target), item.name)
+            guide = dc.install_guide(item)
+            self.assertIn(str(target), guide, item.name)
+            self.assertIn("Cílová složka", guide, item.name)
+
+    def test_target_dirs_by_category(self):
+        by_cat = {}
+        for item in self.items:
+            by_cat.setdefault(item.category, item)
+        self.assertIn("drivers", str(dc.target_dir(by_cat["Ovladače"])))
+        self.assertTrue(str(dc.target_dir(by_cat["Databáze"])).endswith("data"))
+        self.assertIn("tools", str(dc.target_dir(by_cat["Nástroje"])))
+        self.assertIn("rom", str(dc.target_dir(by_cat["ROM a recovery"])))
+
+    def test_import_file_copies_to_target(self):
+        item = self.items[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "soubor.bin"
+            source.write_bytes(b"acid")
+            dest = dc.import_file(item, source, root=Path(tmp) / "root")
+            self.assertTrue(dest.is_file())
+            self.assertEqual(dest.read_bytes(), b"acid")
+            self.assertIn("root", str(dest))
+
+    def test_direct_download_detection(self):
+        direct = dc.DownloadLink("X", "Nástroje", "", "r",
+                                 "https://example.com/tool.zip")
+        page = dc.DownloadLink("Y", "Nástroje", "", "r",
+                               "https://example.com/download")
+        self.assertTrue(dc.is_direct_download(direct))
+        self.assertFalse(dc.is_direct_download(page))
+        with self.assertRaises(ValueError):
+            dc.download_into_app(page)
 
     def test_navigation_entry(self):
         self.assertIn("Ke stažení", NAV_ITEMS)

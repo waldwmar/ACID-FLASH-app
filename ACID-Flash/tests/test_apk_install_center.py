@@ -69,7 +69,7 @@ class InstallCenterTests(unittest.TestCase):
         self.assertEqual([r.status for r in results], ["hotovo", "chyba"])
         self.assertIn("novější", results[1].message)
         self.assertTrue(self.manager.calls[0][2]["grant_permissions"])
-        self.assertEqual(len(json.loads((self.root / "history.json").read_text())), 2)
+        self.assertEqual(len(json.loads((self.root / "history.json").read_text(encoding="utf-8"))), 2)
         self.assertEqual(self.center.retry_failed(), 1)
 
     def test_pasted_paths(self):
